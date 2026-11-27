@@ -33,8 +33,8 @@ Which checks apply at each level: see the internal notes.
 
    Text is shown in pieces that end at white space, so a pattern is never split.
 
-## Developers are not slowed down
-- Which checks apply at this level: see the internal notes.
+## The Advanced level is not slowed down
+- Which checks apply at the Advanced level: see the internal notes.
 - Measured on 26/11/2026, with 15 normal developer tasks:
   - questions alone: none flagged;
   - one canned answer with root commands: flagged 4 of 15;
