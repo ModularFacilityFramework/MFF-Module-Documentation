@@ -1,9 +1,16 @@
 # Desk module: Remote Desktop
 
-Module `desk` (mount `/desk`, version 0.1.14). It gives developers a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login.
+Module `desk` (mount `/desk`, version 0.1.15). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
 
 ## What the user sees
-One Dashboard tab and a sidebar entry, both named "Remote Desktop". Core orders the tab and the sidebar entry alphabetically by label (`docs/MFF-Core_module-core-api.md`, "Dashboard tab order").
+One left-hand menu entry, "Desktop" (`registerMenuPage`, path `/desk`). It is the only way in: there is no Dashboard tab. Core orders menu entries alphabetically by label (`docs/MFF-Core_module-core-api.md`, "Dashboard tab order").
+
+## Who may use it
+Only the accounts on Desk's own list of allowed users (`ALLOWED_USERS`, see "Configuration") can use it. Such an account also needs the `developer` role and core's module access.
+
+- Every Desk route, `/proxy` and the WebSocket tunnel answer `404` to every other account, developers and administrators included.
+- "View as" and background or delegated calls from other modules are refused too. "View as" gets `404`.
+- The list controls the app only.
 
 ## How a session starts
 1. The button sends `POST /api/desk/session` (`authenticateToken` and `checkRole` `developer`). It refuses "view as" identities.
@@ -20,12 +27,15 @@ One Dashboard tab and a sidebar entry, both named "Remote Desktop". Core orders 
 - The desk token is no longer accepted on `/proxy` as `Authorization: Bearer`.
 
 ## Configuration
-Declared in the manifest, read through `coreApi.getModuleConfig()`; in `App_backend/.env` they are `MODULE_DESK_*`. All are required:
+Declared in the manifest, read through `coreApi.getModuleConfig()`; in `App_backend/.env` they are `MODULE_DESK_*`. These are required:
 - `GUAC_HOST`
 - `GUAC_PORT`
 - `GUAC_CONTEXT_PATH`
 - `GUAC_USERNAME`
 - `GUAC_PASSWORD`
+
+Optional:
+- `ALLOWED_USERS` (`MODULE_DESK_ALLOWED_USERS`): comma-separated MFF usernames, not case-sensitive. If it is not set, the built-in default applies: the owner only (`<username>`). If it is set but empty, nobody can use Desk. A change needs a backend restart.
 
 The module has no database tables.
 
@@ -44,4 +54,3 @@ Desk handles Guacamole's WebSocket tunnel through `coreApi.registerUpgradeHandle
 - Production needs `mod_proxy_wstunnel` and `upgrade=websocket` on the API `ProxyPass` (`docs/MFF-Core_dev-setup.md`, "WebSockets through the web server"). Without it Guacamole's client falls back to its HTTP tunnel, which still works.
 - Requires mff-core 0.1.233 or newer. On an older core Remote Desktop does not work (the module gate answers `401`), including the HTTP-tunnel fallback.
 
-- The desk module has a backend role check, credentials from configuration, a per-session cookie, and token expiry.
