@@ -1,10 +1,12 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with two actions on each (upgrade and reboot). This describes commit `b42f5aa` (v0.1.16).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with two actions on each (upgrade and reboot). This describes commit `3362659` (v0.1.17).
 
 **Status:** the module is not yet deployed. On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables.
 
 ## Pages
+A machine may have a nickname (set on Settings). The cards, machine tabs, table, Settings and confirmations show the nickname first with the machine's name next to it; sorting and the Settings search use it too. The typed confirmation for a reboot is still the machine's name.
+
 - **Summary:** a count per traffic light, and cards grouped into Servers, GPU nodes, Storage and Workstations, with problem machines first. The same data is also a sortable table. The title bar has **Refresh all**, which reads every machine again now; while it runs it shows how many are left. Each card of a Linux machine has its own **Refresh** button and the time of its reading ("Reading now…" while it is read). The table has a sortable "Read at" column; its rows have no Refresh button.
 - **One tab per machine:**
   - a title bar with two action buttons, labelled exactly `sudo apt-get update && sudo apt-get -y dist-upgrade && sudo apt-get -y autoremove` and `sudo reboot now`;
@@ -22,7 +24,7 @@ A Refresh button skips the short time for which a reading is reused (55 s on the
 
 Page state and table sorting use core's helpers. A first start seeds the machine list from a bundled file (see the internal notes).
 
-One-time corrections to an already seeded list are applied at the first start after an Update (see the internal notes). Updating needs core's own Update, which adds the column `fleet_machine.munin_address`. The Update to v0.1.15 adds the table `fleet_disk_role`. The Update to v0.1.16 adds the table `fleet_host_key` and five columns of `fleet_machine`.
+One-time corrections to an already seeded list are applied at the first start after an Update (see the internal notes). Updating needs core's own Update, which adds the column `fleet_machine.munin_address`. The Update to v0.1.15 adds the table `fleet_disk_role`. The Update to v0.1.16 adds the table `fleet_host_key` and five columns of `fleet_machine`. The Update to v0.1.17 adds the column `fleet_machine.nickname`.
 
 ## Disc roles
 Each disc (a mounted file system, as Munin's `df` reports it) has a role: **OS**, **cache** or **data storage**. Only OS and cache discs turn amber or red when they fill up, in space or in inodes. A data storage disc never does, however full: filling up is its purpose. SMART, RAID and BeeGFS mount checks are unchanged. Roles belong to mounted file systems, not to the physical drives on the identity card. The role is shown on the Summary cards, in three table columns (OS discs, Cache discs, Data storage; each lists its discs and sorts by the fullest) and on the machine tab's gauges and checks. File systems kept in memory (such as `/run` and `/dev/shm`) count as cache; cards and the table list them only when they are over the limit.
@@ -60,13 +62,17 @@ Default limits (changed on Settings):
 Stale Munin history shows "No history since <date>".
 
 ## Verification
-The buttons of a machine work only once it is verified. This is automatic. At the first connection Fleet reads the machine's SSH host key, logs in with the read key and, if the machine reports the expected hostname, stores the key and marks the machine verified, with the time and "automatic". It tries about 15 s after the backend starts, then hourly for unverified machines (a page showing the machine, or saving it on Settings, tries sooner, at most every 10 minutes per machine). No manual step is needed.
+The buttons of a machine work only once it is verified.
 
-Where a fingerprint was recorded at install for the expected hostname (table `fleet_host_key`, filled from `backend/data/seedMachines.json`), the machine must offer exactly that key, otherwise Fleet does not log in. The record goes with the hostname, so renaming, re-adding or readdressing an entry does not drop it. If the records cannot be loaded at start-up, no new machine is verified.
+**With a recorded fingerprint** this is automatic, with no manual step. Fingerprints recorded at install, per expected hostname, are kept in table `fleet_host_key`, filled from `backend/data/seedMachines.json` (see the internal notes). At the first connection the machine must offer exactly that key, otherwise Fleet does not log in. Fleet then logs in with the read key and, if the machine reports the expected hostname, stores the key and marks the machine verified, with the time and "automatic". The record goes with the hostname, so renaming, re-adding or readdressing an entry does not drop it. If the records cannot be loaded at start-up, no new machine is verified.
 
-A person is needed only when something is wrong: another key than the recorded one, a changed key, or another hostname than expected. The machine is then blocked (buttons off), with a red warning on Settings and on the machine tab showing the old and new fingerprints. Someone with the "Settings" right accepts it on Settings → Verify, after comparing the new fingerprint with the machine's own; for a wrong hostname, accepting also makes the reported name the expected one. A machine also unblocks if the stored key and expected hostname come back, or (hostname) if the expected hostname is corrected on Settings. A changed key is never accepted automatically. It is noticed at the daily identity collection, with "Collect now" or "Verify now", and when a button fails on it. A refused login or no answer raises no warning: Settings shows the last attempt's message. Settings keeps the steps by hand (read host key, accept, Verify now).
+**Without a recorded fingerprint** Fleet never trusts a key by itself, because a successful key login does not prove which machine answered (any SSH server can accept any key). Once the login and the hostname are right, the machine is blocked (buttons off) until someone with the "Settings" right has compared the offered fingerprint with the machine's own and accepted it on Settings → Verify. It is then verified under that person's name.
 
-**Limit:** for machines without a recorded fingerprint, see the internal notes.
+Fleet tries about 15 s after the backend starts, then hourly for unverified machines (a page showing the machine, or saving it on Settings, tries sooner, at most every 10 minutes per machine).
+
+**A person is also needed when something is wrong:** another key than the recorded one, a changed key, or another hostname than expected. Every blocked machine, including one without a record, has a red warning on Settings and on the machine tab with the old and offered fingerprints (there is no old one where nothing was recorded or accepted). Someone with the "Settings" right accepts it on Settings → Verify, after comparing the offered fingerprint with the machine's own; for a wrong hostname, accepting also makes the reported name the expected one. A machine also unblocks if the stored key and expected hostname come back, or (hostname) if the expected hostname is corrected on Settings; a key that Fleet stored by itself must then also match the record for that name, otherwise a person accepts it. A changed key is never accepted automatically. It is noticed at the daily identity collection, with "Collect now" or "Verify now", and when a button fails on it. A refused login or no answer raises no warning: Settings shows the last attempt's message. Settings keeps the steps by hand (read host key, accept, Verify now).
+
+At every start-up Fleet also re-checks keys that it stored by itself: one with no record, or differing from the record, is blocked at once until a person accepts it (v0.1.16 verified machines without a record). Keys accepted by a person are left alone.
 
 ## Access
 There are two layers:
