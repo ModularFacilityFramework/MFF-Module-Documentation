@@ -78,7 +78,8 @@ Only the accounts on Desk's own list of allowed users (`ALLOWED_USERS`, see "Con
 
 ## When the user's sign-in ends
 - With mff-core 0.1.235 or later, Desk registers `coreApi.onUserSignOut` (`docs/MFF-Core_module-core-api.md`, "When a user's sign-in ends"). A logout (even with an expired access token), a run-out sign-in that the browser tries to renew, deactivation, a password reset or deletion revokes all of that user's desk sessions, on every device, and closes their open WebSocket tunnels and in-flight proxy requests.
-- Not every end of a sign-in is reported; the time limit applies.
+- Not every end of a sign-in is reported; the time limit below applies.
+- **The time limit:** the sign-in time is fixed when the desktop is opened, so a changed setting affects only desktops opened later. It is checked on every proxy HTTP request and when a WebSocket tunnel connects or reconnects.
 
 ## Configuration
 Declared in the manifest, read through `coreApi.getModuleConfig()`; in `App_backend/.env` they are `MODULE_DESK_*`. These are required:
@@ -119,7 +120,7 @@ Version 0.1.18 has been run only against a mock core, a fake Guacamole and a scr
 
 ## WebSocket tunnel
 Desk handles Guacamole's WebSocket tunnel through `coreApi.registerUpgradeHandler('/proxy/websocket-tunnel', handler, { identify })` (`docs/MFF-Core_module-core-api.md`, "WebSocket"). The manifest has `"websocket": true`, and the module depends on `ws`.
-- The `identify` callback reads the HttpOnly `desk_rd_session` cookie (the per-session token minted by `POST /session`; it expires with the desktop sign-in). Guacamole's own `token` query parameter therefore passes through untouched.
+- The `identify` callback reads the HttpOnly `desk_rd_session` cookie (the per-session token minted by `POST /session`; it expires with the desktop sign-in, which does not close an open tunnel: see "When the user's sign-in ends"). Guacamole's own `token` query parameter therefore passes through untouched.
 - Core re-checks the user's real identity and module access on every connect.
 - The tunnel also requires the `developer` role on every connect and reconnect, the same as the HTTP `/proxy` routes: `403`, or `503` if the role lookup fails.
 - The backend relays frames to Guacamole's `/websocket-tunnel` with the `guacamole` subprotocol.
