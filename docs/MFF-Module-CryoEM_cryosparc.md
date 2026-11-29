@@ -1,0 +1,76 @@
+# CryoEM module: the cryoSPARC page
+
+Module `cryoem`. A page for managing cryoSPARC's project folders: what there is, how big it is, and (once
+switched on) detaching and removing projects by cryoSPARC's own calls.
+
+**State of this version.** Reading and managing groups is complete. The actions are built and tested against a
+stand-in cryoSPARC only; **none has been run on a real cryoSPARC**. All are switched off by default, and this
+version cannot yet read cryoSPARC's version, so **no action can be sent**. "Delete" (of an attached project) and
+"Remove intermediate files" also need two calls the module does not yet make (reading other projects' job
+settings; seeing that a clear has finished) and refuse until it does.
+
+## What the page shows
+- **Projects:** one table per research group ("Not assigned" first), one row per project folder: files, links
+  (broken ones apart), size on disc, cryoSPARC's project number and the state from cryoSPARC's records. Folders
+  are matched to records by their real path, never by number. "Deleted" is shown only when MFF saw the record
+  earlier and cryoSPARC now answers "not found". A folder never seen with a record shows "No record", which does
+  not mean it is safe to remove. While a disc is not mounted or records cannot be read, nothing is concluded.
+- **Dashboard:** discs, sizes by group (chart), states, and how complete the figures are. Figures are read again
+  when the page comes into focus; folders counted more than 6 hours ago are counted again in the background.
+- Folders start "Not assigned"; a user with the manage permission assigns research groups.
+- Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
+  open confirmation and anything typed in it are not kept.
+
+## Permissions (Setup → Preferences → Access)
+- `cryosparc`: see the page and recount a folder.
+- `cryosparc_manage`: also assign groups, recount everything and use the actions.
+Calls by other modules, background calls and AI are refused. Under "view as" no action can be started.
+
+## Actions
+| Action | Offered on | What cryoSPARC does | Undo |
+|---|---|---|---|
+| Detach | attached | takes the project out of use; files stay | attach again in cryoSPARC (new number) |
+| Remove intermediate files | attached | deletes intermediate outputs, always keeping final results | none |
+| Delete | attached | removes jobs, the whole folder and the records | none |
+| Delete records | detached | removes records only; **files stay, no space is freed** | none |
+
+Before sending anything the server reads the record and folder again and requires: the tested cryoSPARC version;
+the same project as confirmed; an idle project (queued jobs also block all but Detach); no other MFF cryoSPARC
+action under way. **A check that cannot be made counts as failed.** For Delete and Remove intermediate files it
+also requires: the folder really is where the record says, inside a searched place; no project folder or mounted
+disc inside it, and it is inside no other project folder; a complete link check not older than 24 hours ("Recount
+all") showing no link from another project folder into it; and no job of another project naming a file in it.
+
+**These checks cannot see** file paths written inside cryoSPARC's own result files, users of the files outside the
+searched project folders, or a job queued just after the check. Nobody should use a project while it is acted on.
+
+The confirmation lasts 5 minutes. Remove intermediate files asks for the project number; Delete and Delete records
+ask for `DELETE <number>`. Each request is written to a log before it is sent and **is never sent twice**.
+"Accepted" is not "done": the module watches until cryoSPARC shows the result, and notifies the requester. With no
+clear answer, after a restart, or without a result in time, the action shows **Outcome unknown** and that project's
+buttons stay off until it resolves or a manager, having looked in cryoSPARC, marks it checked. After removing
+intermediate files cryoSPARC does not report whether every job succeeded. Each folder's log shows under its row.
+
+## Configuration (the backend's single `.env`, restart needed)
+All names start `MODULE_CRYOEM_CRYOSPARC_`:
+
+| Name | Meaning |
+|---|---|
+| `URL` | cryoSPARC's API address: `https`, or `http` only to the same machine |
+| `EMAIL` | an administrator account made in cryoSPARC for MFF alone |
+| `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
+| `ROOTS` | folders to search for project folders, comma-separated |
+| `MOUNTS` | mount points that must be present |
+| `EXCLUDE` | places never looked at in any way |
+| `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
+| `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
+
+The module makes only the cryoSPARC calls it needs. More about this account: see the internal notes.
+
+## Before an action is switched on
+Try it on a throwaway project made for the purpose, with dummy or copied data and some intermediate files, using
+`TEST_PATH`. There is no test cryoSPARC: never try an action on real data. Switch on one action at a time.
+
+## Tables
+`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log).
+Created when the module is updated and its schema applied.
