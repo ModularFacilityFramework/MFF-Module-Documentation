@@ -33,7 +33,7 @@ Both come from `App_backend/src/core/services/moduleAccessService.js`:
 
 A module request with an expired or refused token gets `401` from the gate before any module code runs (the exceptions are the module's declared `publicRoutes`, and paths it signs in itself with `registerIdentifiedRoute`, where core ignores `Authorization`).
 
-A path in `serviceRoutes` is the one exception to user access: it is answered by a service token alone (`MFF-Core_service-tokens.md`).
+On a path in `serviceRoutes` no user sign-in is accepted: only a service token for that service and module opens it (`MFF-Core_service-tokens.md`).
 
 **WebSocket upgrades** (a module with `"websocket": true` and a handler registered with `coreApi.registerUpgradeHandler`) go through the same checks before the module's handler runs: a login (`Authorization: Bearer` or `?token=`), the module access check (`404` if the user has no access, the same as the HTTP gate), and the page check if the handler was registered with `{ page }`. A developer's "view as" identity is refused (`403`). See `docs/MFF-Core_module-core-api.md`, "WebSocket". A handler with `{ identify }` also refuses another site's `Origin` (`403`) and an account that cannot sign in (`401`).
 
