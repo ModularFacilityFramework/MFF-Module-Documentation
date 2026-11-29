@@ -229,8 +229,8 @@ Other facility programs can give the AI jobs. The first is Nucleo, the job and i
 Rules:
 - **Sign-in:** only a service token that core issues is accepted (manifest `"serviceRoutes"`, core 0.1.238 or newer). People's tokens are refused, and on an older core the routes refuse every request.
 - Each request names the user it acts for. Core checks that this user exists, can sign in and may use the AI module (else `403`). The AI level (Standard or Advanced) follows that user's roles.
-- **Safety, as in the chat:**
-  - the guard checks the text a person typed (`guard_text`) and the whole answer, in pieces of 12,000 characters;
+- **Safety, as in the chat:** Jobs use the same safety settings as the chat.
+  - where the guard runs, it checks the text a person typed (`guard_text`) and the whole answer, in pieces of 12,000 characters;
   - an unsafe request or answer is refused with `422`, with no text returned;
   - for the Standard level, the scope check (on `guard_text`) and the output scan also apply.
 - No tools, no web search and no chats stored, and jobs never change the model. A request with images on a model that cannot read them gets `409`.
