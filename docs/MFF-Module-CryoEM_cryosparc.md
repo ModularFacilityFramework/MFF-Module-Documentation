@@ -3,11 +3,7 @@
 Module `cryoem`. A page for managing cryoSPARC's project folders: what there is, how big it is, and (once
 switched on) detaching and removing projects by cryoSPARC's own calls.
 
-**State of this version.** Reading and managing groups is complete. The actions are built and tested against a
-stand-in cryoSPARC only; **none has been run on a real cryoSPARC**. All are switched off by default, and this
-version cannot yet read cryoSPARC's version, so **no action can be sent**. "Delete" (of an attached project) and
-"Remove intermediate files" also need two calls the module does not yet make (reading other projects' job
-settings; seeing that a clear has finished) and refuse until it does.
+**State of this version** (module 0.1.45 and later). Reading and managing groups is complete. The actions are built and tested against a stand-in cryoSPARC only; **none has been run on a real cryoSPARC**. All are switched off by default. "Delete" (of an attached project) and "Remove intermediate files" check the job settings of every other project, which means reading every job and takes minutes. How the module should do that is not decided yet, so until then **these two work only on the throwaway test folder** (`TEST_PATH`), even when switched on. The tested cryoSPARC version is 5.1.2; with any other, including a patched one, all actions switch off.
 
 ## What the page shows
 - **Projects:** one table per research group ("Not assigned" first), one row per project folder: files, links
@@ -43,6 +39,8 @@ all") showing no link from another project folder into it; and no job of another
 
 **These checks cannot see** file paths written inside cryoSPARC's own result files, users of the files outside the
 searched project folders, or a job queued just after the check. Nobody should use a project while it is acted on.
+
+"Job settings" means each job's path settings and any result files it records by a full path. The confirmation also lists paths that point into the searched folders at places that are no longer there (for example a project's folder before it was moved): the module cannot tell what they meant and does not call them safe.
 
 The confirmation lasts 5 minutes. Remove intermediate files asks for the project number; Delete and Delete records
 ask for `DELETE <number>`. Each request is written to a log before it is sent and **is never sent twice**.
