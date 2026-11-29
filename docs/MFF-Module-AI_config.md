@@ -66,7 +66,10 @@ Core's `WORKSPACE_BASE_DIR` must be set, and "workspace storage" ticked for each
   - The old "MCP servers" section at the bottom of Setup → Tools is gone; the Tools tab now points to Tool servers.
 - **Skills:** short written instructions the AI loads for one kind of task. Only administrators and developers can change them; others with the Setup page get a read-only view. See `docs/MFF-Module-AI_skills.md`.
 - **Safety:** the safety and scope checks, extra server names to hide, added delay and the questions and answers stopped. Changes need administrator or developer. See `docs/MFF-Module-AI_safety.md`.
-- **Limits:** every quota and limit. Changes apply within a few seconds.
+- **Limits:** every quota and limit. Changes apply within a few seconds. For background jobs (see "Background jobs"):
+  - "Background jobs at the same time": default 2, from 0 to 8; 0 stops new jobs.
+  - "Background job queue length": default 20.
+  - "Longest wait for a background job": default 600 s, from 10 to 7200.
 - **Usage:** figures only, no names and no text.
 - **Configuration:** which keys are set (never their values).
 
@@ -218,6 +221,27 @@ Setup -> Model (switch permission as before):
 - Config keys: `MODULE_AI_MSSQL_RO_HOST` (default `127.0.0.1`), `MODULE_AI_MSSQL_RO_PORT` (default 1433), `MODULE_AI_MSSQL_RO_USER`, `MODULE_AI_MSSQL_RO_PASSWORD`, `MODULE_AI_MSSQL_RO_DATABASE`.
 - It runs through `backend/lib/mssql_query.py` with pymssql 2.4.6 (LGPL-2.1) in `/usr/local/ai-dbtools` on the backend host (`tools/<backend host>/dbtools-install.sh`, with a rollback), because the Node driver now needs Node 22.
 
+## Background jobs
+Other facility programs can give the AI jobs. The first is Nucleo, the job and instrument engine, which uses it for image analysis and for writing such as materials and methods. They use two internal routes:
+- `POST /api/ai/internal/complete`: one request, one JSON answer.
+- `GET /api/ai/internal/status`: the loaded model, what it can do, whether a model change is running, and the job lane's running, waiting and maximum.
+
+Rules:
+- **Sign-in:** only a service token that core issues is accepted (manifest `"serviceRoutes"`, core 0.1.238 or newer). People's tokens are refused, and on an older core the routes refuse every request.
+- Each request names the user it acts for. Core checks that this user exists, can sign in and may use the AI module (else `403`). The AI level (Standard or Advanced) follows that user's roles.
+- **Safety, as in the chat:**
+  - the guard checks the text a person typed (`guard_text`) and the whole answer, in pieces of 12,000 characters;
+  - an unsafe request or answer is refused with `422`, with no text returned;
+  - for the Standard level, the scope check (on `guard_text`) and the output scan also apply.
+- No tools, no web search and no chats stored, and jobs never change the model. A request with images on a model that cannot read them gets `409`.
+- The full request and answer format, with error codes, was agreed with Nucleo: see the internal notes (ai-link).
+
+### The job lane
+- Chat questions always go first.
+- A job starts only when no chat question is waiting, and at most "Background jobs at the same time" jobs run at once.
+- A job waits at most the time it asks for, or the "Longest wait for a background job" setting if that is shorter. After that it is refused as busy, and the program tries again later.
+- Jobs do not count against people's question limits.
+
 ## Data
 - Per person, in their workspace: `module-AI/chats/<id>/` (chat.json, messages.jsonl, files/), `module-AI/trash/`, `module-AI/uploads-tmp/`. Folders 0700, files 0600.
 - Database tables: `ai_settings`, `ai_usage`, `ai_storage_users`, `ai_model_switch_log`, `ai_tool_log`, `ai_benchmark_prompts`, `ai_benchmark_runs`, `ai_benchmark_models`, `ai_benchmark_results`. No chat text.
@@ -230,5 +254,6 @@ Setup -> Model (switch permission as before):
   - `ai_tool_use`: one row per tool call (answer id, user, level, tool, target, ok, model keyword); `target` is only what the tool was used on, when that is a shared resource: the doc name (`read_doc`), the skill name or skill/file (`load_skill`, `read_skill_file`), the host name of a web page (`web_read`), the MCP server key (MCP tools), or `'mariadb'` or `'mssql'` (the two database tools). It is never the question, the full arguments or the result. The database tools log their query text separately, in `ai_db_query_log`.
   - `ai_transcribe_log`: one row per recording from the chat's microphone (user, seconds of audio, ms, ok). It holds no text, and the recording is not kept.
   - `ai_db_query_log`: every query of the two database tools (Advanced level only): answer id, user, database (`mariadb` or `mssql`), the query text, rows returned, ms, ok, error. It holds the SQL the AI wrote, not the chat.
+  - `ai_job_log`: one row per job request, refused ones included: the service, purpose (`nucleo:<skill>@<version>`), username and user id, the job and request references, level, kind (text or vision), model, status and error code, image count, tokens, a guard summary, the number of hidden addresses and paths, and queue, first-token and total times. Never the text, the images or the answer.
 - Hourly cleanup (`actsAsUsers` in the manifest): abandoned uploads after a day, deleted chats after the limit "Keep deleted chats". Files of people deleted from MFF are not removed.
 - If the backend is restarted while an answer is being written, that answer is lost; the page offers "Answer it now".
