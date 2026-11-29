@@ -13,9 +13,16 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
   not mean it is safe to remove. While a disc is not mounted or records cannot be read, nothing is concluded.
 - **Dashboard:** discs, sizes by group (chart), states, and how complete the figures are. Figures are read again
   when the page comes into focus; folders counted more than 6 hours ago are counted again in the background.
+- **Add folder:** a user with the manage permission can add folders to search besides the configured ones
+  (module 0.1.46 and later; the same checks as for the Raw data tab's data folders, see
+  `MFF-Module-CryoEM_rawdata.md`). Their projects are listed and their links count in the link check. **Delete
+  and Remove intermediate files are never offered in an added folder**: files are removed only inside
+  configured folders. While an added folder's disc is away nothing on it is concluded. Removing a folder stops
+  the search there and narrows the link check; the confirmation says so.
 - Folders start "Not assigned"; a user with the manage permission assigns research groups.
 - Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
   open confirmation and anything typed in it are not kept.
+  Also kept: the folder panel (open or closed, and a path typed but not added).
 
 ## Permissions (Setup → Preferences → Access)
 - `cryosparc`: see the page and recount a folder.
@@ -59,9 +66,11 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
 | `ROOTS` | folders to search for project folders, comma-separated |
 | `MOUNTS` | mount points that must be present |
-| `EXCLUDE` | places never looked at in any way |
+| `EXCLUDE` | places never looked at in any way (also applies to the Raw data tab and Add folder) |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
+
+`MODULE_CRYOEM_FOLDER_PLACES` (no `CRYOSPARC_` in the name) lists the places folders may be added from, comma-separated. Empty: nothing can be added.
 
 The module makes only the cryoSPARC calls it needs. More about this account: see the internal notes.
 
@@ -70,5 +79,5 @@ Try it on a throwaway project made for the purpose, with dummy or copied data an
 `TEST_PATH`. There is no test cryoSPARC: never try an action on real data. Switch on one action at a time.
 
 ## Tables
-`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log).
+`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log), `cryoem_added_folders`.
 Created when the module is updated and its schema applied.
