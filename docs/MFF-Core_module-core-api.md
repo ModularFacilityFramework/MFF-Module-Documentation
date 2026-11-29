@@ -26,6 +26,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     registerIdentifiedRoute,              // (path, { identify, page? }) - the module's own sign-in for a proxied application, see "Module's own sign-in"
     registerAccessRestriction,            // (allows, { page }?) - limit this module, or one page, to the users your rule accepts, see "Limiting a module or page to named accounts"
     onUserSignOut,                        // (handler) - be told when a user's sign-in ends, see "When a user's sign-in ends: `onUserSignOut(handler)`"
+    serviceTokens, findServiceUser,       // serviceTokens (true) and findServiceUser(req, { username } | { id }): another program's calls to a module's internal routes (core v0.1.238). See MFF-Core_service-tokens.md
     registerProjectsProvider,             // (provider) => void - owner module only, see "Projects"
     projects: { available, access, get, list, status, hasWritableProject, mayCreate },  // every module - see "Projects"
     notify,                               // (userIdOrIds, { title, message, link }) - tell people something happened, see "Projects"

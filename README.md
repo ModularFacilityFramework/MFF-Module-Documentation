@@ -62,6 +62,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Core_module-install-finalize.md`](docs/MFF-Core_module-install-finalize.md) | Module Install / Update / Remove — automatic rebuild and restart |
 | [`MFF-Core_module-access.md`](docs/MFF-Core_module-access.md) | Module access — who can see and use an installed module (and one page within it) |
 | [`MFF-Core_module-ui-guide.md`](docs/MFF-Core_module-ui-guide.md) | Module UI Guide |
+| [`MFF-Core_service-tokens.md`](docs/MFF-Core_service-tokens.md) | Service tokens: another program calling a module |
 
 **Module template**
 
