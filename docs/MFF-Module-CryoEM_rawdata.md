@@ -1,16 +1,20 @@
 # CryoEM module: the Raw data tab
 
-Module `cryoem` (0.1.46 and later). A record of the raw data on disc: the dataset folders, and for scanned ones
+Module `cryoem` (0.1.49 and later). A record of the raw data on disc: the dataset folders, and for scanned ones
 every file with its folder, size, date and a guess at what kind of file it is. Data mining is not part of this
 module; the records are meant as a starting point for it later, and may change.
 
-**State of this version:** built and tested on made-up folder trees. It has not scanned real data, so scan
-times and database size are not known yet, and it has not run in a real core.
+**The module does not scan.** A scanner outside it (CREMP, run by Nucleo) writes the records into the module's
+tables; the tab shows them. What the scanner must do is in `MFF-Module-CryoEM_rawdata-contract.md`.
+
+**State of this version:** built and tested on made-up folder trees, with a stand-in for the scanner. It has not
+shown real data and has not run in a real core. Until the outside scanner is working, nothing is recorded.
 
 ## Read-only
-Scanning lists folders and asks for each entry's size and date. **No file is opened, no link is followed, and
-nothing is written, moved or deleted** in a data folder. A link is recorded as a link. Excluded places are never
-looked at. Another disc mounted inside a folder is passed over and reported.
+The module reads no file listing of the data. Its only disc work is checking a folder or place as it is added. It
+writes nothing in a data folder. Of the scan records it changes only the fields people type over a dataset's
+guessed ones. The scanner's rules (names, sizes and dates only; no file opened, no link followed, excluded places
+never looked at) are in the contract.
 
 ## Data folders ("Add folder")
 Expected layout: data folder / year / dataset folder. A year folder can also be added by itself. Other folders at
@@ -57,28 +61,26 @@ that is not a usable full path, nothing is looked at until it is corrected or th
 Year, place, sample and date can be corrected by hand; only what differs from the guess is stored, so the rest
 still follows the rules. "Back to the guess" removes the corrections.
 
-## Scanning
-Listing the dataset folders does not scan them; a user chooses which to scan.
-- **Quick refresh** lists only folders whose date has changed. It finds files added, removed or renamed, but
-  not a file rewritten in place. A dataset's first scan is always full.
-- **Full scan** reads every size and date again.
+## Scans: what the tab shows
+The "Data folders" table shows, for each folder, the scanner's account of it:
+- **Scan:** Not scanned yet, Scanning (since when), Scanned, Scan incomplete, Scan failed, or The scanner could
+  not reach it, with the scanner's reason.
+- **Last scan:** when the last one ended.
+- **Rescan** (manage permission) only notes that another scan is wanted; the tab then says so until a scan starts.
+  It is off for a folder never scanned, which is waiting already, and for one that may not be looked at or whose
+  disc is away. How the request reaches the scanner is still being decided (see the contract).
+"Scanning" is what the scanner last wrote, not proof that it is still running.
 
-Scans run in the background (two at once, one per file server), can be stopped, and go on after a restart. A
-file or folder is marked **gone** (its record kept) only when the folder that held it was listed without it. A
-folder that cannot be read, or a disc that leaves during a scan, leaves records unchanged and the dataset
-"incomplete", with the reason shown.
-
-**Nightly refresh** is off until switched on in the tab; do that once a first scan has shown how long it takes.
-It runs once a night, started between 01:00 and 05:00 server time: it looks for new dataset folders, then queues
-a quick refresh of the current year's datasets.
+There are no Scan, Stop, "Find datasets" or nightly controls. Removing a folder is the module's only way to tell
+the scanner to leave it. Datasets appear once the scanner records them.
 
 ## File kinds
-Guessed from the name, extension and enclosing folders only: movie, micrograph, gain or defect reference, tilt
-series, metadata, overview image, processing file, log or text, archive, link, other. The commonest
-unrecognised extensions are listed in the tab, to improve the rules. When the rules change, kinds are worked out
-again from the stored names, without a new scan.
+The scanner guesses each file's kind from its name, extension and enclosing folders only: movie, micrograph, gain
+or defect reference, tilt series, metadata, overview image, processing file, log or text, archive, link, other.
+The commonest unrecognised extensions are listed in the tab, to improve the rules (in the contract).
 
 ## Using the tab
+- **Data folders:** the table above the datasets, with each folder's scan state, last scan and Rescan.
 - **Datasets:** grouped by year, with filters, files, size, movies, other kinds, links, last scan and state.
 - **Inside a dataset:** one folder at a time. Folders with more than 20,000 files are sorted, filtered and paged
   by the server.
@@ -92,8 +94,8 @@ added.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
-- `rawdata_manage`: also change the allowed and excluded places, add and remove folders, look for datasets, scan,
-  stop, switch the nightly refresh and correct fields.
+- `rawdata_manage`: also change the allowed and excluded places, add and remove folders, ask for a rescan and
+  correct fields.
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
 ## Configuration
@@ -102,4 +104,6 @@ The tab needs no server setting. The places it may look in are set in the tab ("
 ## Tables
 `cryoem_places`, `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created
 when the module is updated and its schema applied. The year, place, sample and date typed by users are
-hand-made data, as are the places (`cryoem_places`); the directory and file records can be rebuilt by scanning.
+hand-made data, as are the places and added folders; the directory and file records can be rebuilt by scanning.
+Updating from 0.1.46–0.1.48: apply the schema (new columns on `cryoem_added_folders`). Columns no longer used stay
+in the database.

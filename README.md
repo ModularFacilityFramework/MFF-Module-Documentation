@@ -87,6 +87,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-CryoEM_cryosparc.md`](docs/MFF-Module-CryoEM_cryosparc.md) | CryoEM module: the cryoSPARC page |
 | [`MFF-Module-CryoEM_projects.md`](docs/MFF-Module-CryoEM_projects.md) | CryoEM module: projects |
 | [`MFF-Module-CryoEM_rawdata.md`](docs/MFF-Module-CryoEM_rawdata.md) | CryoEM module: the Raw data tab |
+| [`MFF-Module-CryoEM_rawdata-contract.md`](docs/MFF-Module-CryoEM_rawdata-contract.md) | CryoEM "Raw data": table contract for an outside scanner |
 | [`MFF-Module-CryoEM_temcontrol.md`](docs/MFF-Module-CryoEM_temcontrol.md) | CryoEM module: the TemControl page |
 | [`MFF-Module-Crystaleye_projects.md`](docs/MFF-Module-Crystaleye_projects.md) | CrystalEye module: projects |
 | [`MFF-Module-Desk_remote-desktop.md`](docs/MFF-Module-Desk_remote-desktop.md) | Desk module — Remote Desktop |

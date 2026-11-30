@@ -17,19 +17,30 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
   must be inside an allowed place and not excluded; both lists are set in the tab and shared with the Raw data
   tab (module 0.1.48 and later; see "Allowed and excluded places" in `MFF-Module-CryoEM_rawdata.md`). The
   projects in added folders are listed and their links count in the link check. **Delete and Remove intermediate
-  files are never offered in an added folder**: files are removed only inside folders set on the server (`ROOTS`).
+  files are never offered in an added folder**: files are removed only inside the folders listed under "Folders
+  where files may be removed" (next bullet).
   While an added folder's disc is away nothing on it is concluded. Removing a folder stops the search there and
   narrows the link check; the confirmation says so. A folder still listed that may no longer be looked at is a gap
   in the link check, so no files can be removed while it is there.
+- **Folders where files may be removed** and **Discs that must be mounted** (module 0.1.49 and later): two lists
+  in the tab, replacing the server settings `ROOTS` and `MOUNTS`. Only `cryosparc_manage` can change them; each
+  change is kept with who made it, and logged. A folder listed for removals is searched for projects too. To be
+  listed it must be a real folder (no link), on a mounted disc, not excluded, not a system folder, and not overlap
+  one already listed or one added to be searched (remove that first). Its disc is added to the disc list with it.
+  It need not be inside an allowed place. Only a mount point of that moment can be listed as a disc. While a
+  listed disc is not mounted, nothing on it is judged or acted on; take a disc off the list only if it is no longer
+  used. Listing a folder does not switch any action on. With folders listed and no disc listed, the page warns.
 - Folders start "Not assigned"; a user with the manage permission assigns research groups.
 - Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
   open confirmation and anything typed in it are not kept.
-  Also kept: each panel (allowed places, folders, excluded places: open or closed, and a path typed but not added).
+  Also kept: each panel (allowed places, folders, the two lists above, excluded places: open or closed, and a path
+  typed but not added).
 
 ## Permissions (Setup → Preferences → Access)
 - `cryosparc`: see the page and recount a folder.
-- `cryosparc_manage`: also assign groups, recount everything, change the allowed and excluded places, add and
-  remove folders, and use the actions.
+- `cryosparc_manage`: also assign groups, recount everything, change the allowed and excluded places, the folders
+  where files may be removed and the discs that must be mounted, add and remove folders, and use the actions.
+  Give it with care: it decides where files may be removed.
 Calls by other modules, background calls and AI are refused. Under "view as" no action can be started.
 
 ## Actions
@@ -71,12 +82,13 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | `URL` | cryoSPARC's API address: `https`, or `http` only to the same machine |
 | `EMAIL` | an administrator account made in cryoSPARC for MFF alone |
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
-| `ROOTS` | optional: folders searched for project folders besides those added in the tab, comma-separated. **Files are removed only inside these** |
-| `MOUNTS` | mount points that must be present |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
 
-Allowed and excluded places are not server settings: they are set in the tab (see above).
+No folder or disc is a server setting: all the lists are set in the tab (see above). **Updating:** apply the
+schema. Old `ROOTS` and `MOUNTS` lines (and an old `EXCLUDE` line) are copied to their lists once; the lists in the
+tab are what counts afterwards, and an entry removed there stays removed. If an old line has an entry that is not a
+usable full path, nothing is looked at until it is corrected or the line removed. The lines can then be deleted.
 
 The module makes only the cryoSPARC calls it needs. More about this account: see the internal notes.
 
