@@ -80,7 +80,7 @@ The commonest unrecognised extensions are listed in the tab, to improve the rule
 
 Kept per user: view, open dataset and folder, filters, folded years, search, page, each table's sort, and an
 unsaved correction of a dataset's fields.
-Also kept: whether the excluded places and the folder list are open, paths typed in the places boxes but not added, and whether the folder browser is open. MFF-core keeps the browser's last folder and sort.
+Also kept: whether the excluded places and the folder list are open, a path typed under "Excluded places" but not added, and whether the folder browser is open. MFF-core keeps the browser's last folder and sort.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
@@ -89,7 +89,7 @@ Also kept: whether the excluded places and the folder list are open, paths typed
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
 ## Configuration
-The tab has no module setting: the places it may look in are set in the tab ("Excluded places"). Adding a folder needs MFF-core 0.1.244 or later. To send scans it needs MFF-core 0.1.245 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.10.0 or later, and CREMP's scan task installed in it. Nucleo may refuse the person asking; the tab then shows why.
+The tab has no module setting: what it must not look at is set in the tab ("Excluded places"). Adding a folder needs MFF-core 0.1.244 or later. To send scans it needs MFF-core 0.1.245 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.10.0 or later, and CREMP's scan task installed in it. Nucleo may refuse the person asking; the tab then shows why.
 
 ## Tables
 `cryoem_places`, `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created
