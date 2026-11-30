@@ -1,4 +1,4 @@
-# CryoEM "Raw data": table contract for an outside scanner (module 0.1.53, commit 0cdefee, 30/11/2026)
+# CryoEM "Raw data": table contract for an outside scanner (module 0.1.54, commit 0584719, 30/11/2026)
 
 For whoever writes the scanner that fills the Raw data tables (module 0.1.49 and later).
 
@@ -146,19 +146,19 @@ Ask the module's owner for any further column.
 
 ## 4. What may be looked at
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
-- **Nothing outside `/home`** (module 0.1.52 and later): the module accepts and looks at nothing whose path is not inside it, and a data folder is never `/home` itself. The scanner must do the same, comparing the path text before any disc call, whatever a row or an allowed place says (rows made by earlier versions may point elsewhere).
+- **Nothing outside `/home`** (module 0.1.52 and later): the module accepts and looks at nothing whose path is not inside it, and a data folder is never `/home` itself. The scanner must do the same, comparing the path text before any disc call, whatever a row says (rows made by earlier versions may point elsewhere).
 - **`cryoem_rd_state`, row `places`**: `{"usable": true|false, "updatedAt": ms}`. **Look at nothing unless the row
   exists and `usable` is true.** The module writes it about a second after its backend starts and when the value
   changes; `updatedAt` is not a heartbeat. False means an old exclude (or folder, or disc) setting on the server
   cannot be carried into the table, so the lists may be missing a protection.
-- `cryoem_places`, active rows have `removed_at IS NULL`; use kinds `allowed` and `excluded`.
+- `cryoem_places`, active rows have `removed_at IS NULL`; use kinds `excluded` and `allowed`. From module 0.1.54 there is no list of allowed places: the module keeps exactly one `allowed` row of its own, for `/home`, so that a scanner applying the next rule can scan anywhere in `/home`. Rows of that kind left by earlier versions may still be there.
   **Read it, and the `places` row, again before every piece of disc work. If either cannot be read, look at
   nothing.**
 - A folder may be looked at only while it is inside (or equal to) an allowed place and not inside an excluded one.
   "Inside" is on path text with a '/' boundary.
 - **Excluded places are never looked at, not even with stat.** Compare text before any disc call, for every entry.
   They match the path as written.
-- If a place is excluded, an allowed place removed, or the folder removed, stop work that it covers. A result got
+- If a place is excluded or the folder removed, stop work that it covers. A result got
   with older lists must never cause "gone" for what those lists left out, even if the exclusion has been lifted
   since: leave out both the old and the current exclusions when judging.
 
