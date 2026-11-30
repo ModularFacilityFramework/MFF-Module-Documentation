@@ -328,6 +328,17 @@ A module asks Nucleo (the facility's job service, 0.9.0 or later) to run a job, 
 - A module sees and cancels only its own jobs. Core does not decide which user may start or cancel: the module's route checks that first (e.g. `coreApi.requirePage`). Backend only. There is no push: ask `status` or `latest` while a job is unfinished.
 - Server setup (not for users or module admins): `NUCLEO_URL` and `NUCLEO_TOKEN` in `App_backend/.env`, then restart; see MFF-Core_configuration.md.
 
+### Server folders under /home: `coreApi.serverFolders` (backend, core v0.1.244)
+Lets a user pick a folder on the server instead of typing a path (with `coreApi.ui.ServerFolderPicker`). Feature test: `typeof coreApi.serverFolders?.route === 'function'`.
+- `router.get('/server-folders', coreApi.serverFolders.route(pageKeys, { exclude }))`: `pageKeys` is one of the module's manifest pages, or a list (any of them); another name throws at registration. The route signs the user in and refuses whenever the permission cannot be confirmed; calls made by another module (for a user or in the background) are refused. Query: `?path=`.
+- `await coreApi.serverFolders.list(path?, { exclude })` → `{ ok: true, root: '/home', path, parent, folders: [{ name, path }], truncated }`, for a module's own route with its own access rule.
+- `await coreApi.serverFolders.check(path, { exclude })` → `{ ok: true, path }`. A module must call it on the path its "Add folder" route receives, and keep the returned path. An empty path is refused. `/home` itself is accepted: refuse it if your task must not take all of `/home`.
+- Failures never throw: `{ ok: false, reason, error }`, reason `invalid` | `not_found` | `denied` | `timeout` | `busy` | `error` (route statuses 400, 404, 403, 500, 429, 500; a user without the page gets 403 `forbidden`).
+- Nothing outside `/home`, and no `.`, `..` or hidden folder, decided from the text before any disk call. No link below `/home` is listed, followed or accepted, even one that stays inside `/home`.
+- `exclude`: a list of absolute paths, or for `route` a function `(req) => list` (may be async), asked on every request. Nothing at or under an excluded path is listed, looked at or accepted. If the list cannot be had or understood, nothing is shown.
+- Folders are read by a short-lived separate process (8 s limit, at most 8 at once), so a dead disk cannot hang the backend. Folder names only (no sizes or dates), at most 5000 per folder. No file is opened.
+- "The server" is the machine the MFF backend runs on: it lists what the account running the backend can read. A job that scans a chosen folder elsewhere, or as another account, needs the same path to be there and readable. Linux only.
+
 ### Documentation: `coreApi.docs`
 
 Read-only access to these shared docs for a module that needs their text (core v0.1.219). All three are async and never throw.
@@ -565,6 +576,14 @@ For both selects, a stored id that is no longer offered shows "(not available: i
 The pickers and `ShareDialog` have no row cap (core v0.1.216): `UserPicker` and `ShareDialog` send no `limit`, so every matching user and group is offered, A to Z.
 
 The pickers read `GET /directory`, `GET /directory/groups` and `GET /directory/job-positions` (`docs/MFF-Core_api.md`, "Directory").
+
+### Picking a server folder: `ui.ServerFolderPicker` (core v0.1.244)
+A dialog showing the sub-folders under `/home`: breadcrumbs, up and down, the two sort buttons, "Choose this folder".
+`{adding && <coreApi.ui.ServerFolderPicker endpoint="/mx/server-folders" rememberAs="mx.rawdata.addFolder" onChoose={async (path) => { await coreApi.apiPost('/mx/folders', { path }); setAdding(false); }} onCancel={() => setAdding(false)} />}`
+- `endpoint`: a GET route of the module made with `coreApi.serverFolders` (`route()`, or its own route answering like `list()`).
+- `onChoose(path)` may return a promise; a rejection is shown in the dialog, which stays open. The module closes the dialog itself. The backend must check the path again (`check`).
+- `rememberAs` (at most 100 characters): the last folder opened and the sort are kept per user. A remembered folder that is gone falls back to `/home` without an error. Whether the dialog is open is the module's own page state.
+- Optional `title`, `chooseLabel`.
 
 ### `usePageState`: page state persistence
 
