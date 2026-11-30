@@ -1,6 +1,6 @@
 # CrystalEye module: projects
 
-Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`. There are no plates yet: plates will belong to a Science project, and today the list is an empty placeholder. Not deployed.
+Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`. A plate is linked to a Science project (see "Plate links"). Not deployed.
 
 ## Page
 - `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Overview, and Page Access for staff) below it. The chosen project and sub-tab are kept per user.
@@ -19,9 +19,32 @@ With core v0.1.240 or later:
 
 The exact rules for `underModule` are in MFF-Core_module-ui-guide.md.
 
+## Plate links (v0.1.14, not deployed)
+Which MFF project a crystallisation plate belongs to is kept in the module's table `crystaleye_plate_links`: one row per plate barcode, so one project at a time. The plates themselves stay in RockMaker/RockImager. The project's plate list in CrystalEye shows the linked plates. In the Project template a person sees only the plates they linked, unless they own it or are an administrator or developer.
+
+Columns: `barcode`, `rockmaker_plate_id`, `project_id` (MFF project id, not the P-0001 number), `source` (`folder` | `plate` | `mx_request`), `source_ref` (folder: `"<RockMaker TreeNode.ID>:<readable path>"`; mx_request: MX's request id), `linked_by` (MFF user id; empty when a desktop tool wrote the row), `linked_by_name`, `linked_at`, `removed_at`, `removed_by_name`. Times are UTC. Rows are never deleted. The CrystalEye desktop tools are to write the same table through Nucleo (not built). Their writes do not update Science's project item list; how else they differ from MFF's own: see the internal notes.
+
+**Which link replaces which:** a folder link (bulk) never replaces a plate or mx_request link to another project. A plate link (by hand) replaces any link to another project. An mx_request link replaces folder and plate links, never another request's.
+
+**Routes for facility staff** (`developer`, `administrator`, `facility_manager`, `facility_staff`), who also need write access to the target project and to the project a plate is moved or removed from:
+- `GET /crystaleye/plate-links?projectId=&source=`
+- `POST /crystaleye/plate-links` `{projectId, source: "folder"|"plate", folder: {id, path} (folder only), plates: [{barcode, rockmakerPlateId?}]}`, at most 500 plates
+- `DELETE /crystaleye/plate-links/:barcode`
+
+Links to archived projects and to the Project template are refused.
+
+**Routes for the MX module only** (MX lists `crystaleye` in `"requires"` and uses `coreApi.callModule`; MX decides who may fulfil a request):
+- `POST /external/plate-links` `{requestId, projectId, requesterUserId, plates: [{barcode, rockmakerPlateId?}]}`, at most 100 plates. The requester must be able to write in the project; the calling user is recorded as `linked_by`.
+- `GET /external/plate-links?requestId=`
+- `DELETE /external/plate-links/:barcode?requestId=` (only the link that request made)
+
+Answers: `{linked: [barcode], skipped: [{barcode, reason, projectId}], itemsNotUpdated}`. Reasons: `linked_individually`, `in_another_request`, `no_write_access_to_current_project`.
+
+There is no setup screen yet: its layout has not been designed.
+
 ## Backend
-- `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates: [] }`. 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
+- `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
 - When plate creation is added, the server must check: `access.can_write`, the project is neither `is_template` nor archived, and `coreApi.projects.hasWritableProject(req.user)`. In the Project template a person must see only their own plates, unless they own it or are an administrator or developer.
 
 ## Project items
-- `backend/services/projectItems.js` registers (`item_type` `plate`, link `/dashboard?tab=crystaleye`) and removes plate items through Science's `/external` routes (`docs/MFF-Module-Science_projects.md`). Nothing calls it yet.
+- `backend/services/projectItems.js` registers (`item_type` `plate`, link `/dashboard?tab=crystaleye`) and removes plate items through Science's `/external` routes (`docs/MFF-Module-Science_projects.md`).
