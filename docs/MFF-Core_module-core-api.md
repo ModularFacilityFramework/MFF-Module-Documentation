@@ -33,6 +33,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     hasPage, listPageUsers,               // the module's own declared pages: who may open them, see "Projects"
     getModuleConfig,                      // () => Record<string, string> - see below
     docs,                                 // { available, list, read } - read-only shared documentation, see "Documentation"
+    dates,                                // day-month-year date formatting - see "Dates" (core v0.1.247)
     toChartSlices, chartResponse,         // build the data a DrillDownPie loads - see "Charts: the shared drill-down pie"
     apiBasePath,                          // e.g. "/mff-api" - the prefix your own routes are mounted under
     config: {
@@ -372,7 +373,8 @@ You get core's raw connection pool because some things (like the two functions a
     usePageState, clearPageState,              // remember a page's state per user - see "`usePageState`: page state persistence"
     registerProjectsProvider,                  // (provider) => void - owner module only (Science); fallback when the server has no provider, see "Projects"
     useProjectStatus, notifyProjectsChanged,   // does this person have a project; tell core's project components something changed - see "Projects"
-    ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
+    ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
+    dates,                                     // day-month-year date formatting - see "Dates" (core v0.1.247)
     useSortedRows, sortRows, naturalCompare,   // natural table sorting - see "Sortable tables"
     getAllRoles,                               // () => Promise<string[]>
     getAllUsers,                               // (params) => Promise<{success, items, total, page, pages, limit}>
@@ -603,6 +605,24 @@ coreApi.clearPageState('mymodule.jobs.draft');
 
 **Rule:** every page and tab of a module persists the selected tab or sub-tab; the selected year, project, target, job or item; filters, search, sort and columns; open and collapsed sections; and unsaved drafts (call `reset()` after saving a draft). A module must use `coreApi.usePageState` for this and test leave, return and reload. The HTTP routes behind it are in `docs/MFF-Core_api.md` (`/page-state`).
 
+### Dates: `coreApi.dates`, `ui.DateInput`, `ui.DateTimeInput` (core v0.1.247)
+
+**Rule (the user's order, 30/11/2026):** every date shown anywhere (tables, forms, tooltips, exports, e-mails, messages) is day month year. Modules use these; no own date helpers, no `toLocale*()` or `Intl` date formats, no `<input type="date">` or `"datetime-local"`. ISO is for storage and APIs only. A module that must run on an older core checks that `coreApi.dates` and `coreApi.ui.DateInput` exist.
+
+`coreApi.dates` (same functions in the web app and on the server):
+- `formatDate(value, empty = '')` -> `30/11/2026`
+- `formatDateTime(value, empty)` -> `30/11/2026 14:05` (a value with no time stays a date)
+- `formatDateShort(value, empty)` -> `30 Nov 2026`; `formatDateTimeShort` -> `30 Nov 2026 14:05`
+- `toIsoDate(value)` / `toIsoDateTime(value)` -> `2026-11-30` / `2026-11-30T14:05` (ISO) in local time, storage and APIs only (use instead of `toISOString()`, which gives the UTC day)
+- `parseDisplayDate(text)` -> ISO `2026-11-30` (the storage and API value) or null; `parseDisplayDateTime(text)` -> ISO `2026-11-30T14:05` or null. Day first, with `/` `.` `-` or "30 Nov 2026", four-digit year; the first refuses a time, the second requires one
+- `MONTHS_SHORT`
+
+Values read: `Date`, milliseconds, ISO text (a storage and API format), day-first text. ISO with a zone is a moment, shown in the formatter's local time (on the server: the server's time zone). ISO without a zone and day-first text are shown as written. Anything else gives `empty`; the raw value is never shown. A time stored in UTC must therefore reach the formatter with its `Z`.
+
+`coreApi.ui.DateInput` and `ui.DateTimeInput` (web app): show and accept `dd/mm/yyyy` (and 24 h `hh:mm`) on every computer, with a Monday-first calendar. `value` is what the browser's boxes use (ISO `2026-11-30`, `2026-11-30T14:05`), so stored values and APIs do not change. `onChange(value, { text, problem })` receives the value, not an event. The value is `""` while the box is empty, half typed, wrong, or outside `min`/`max`: **a page that saves on each change must not save `""` over a stored date while `text` is not empty.**
+
+Props: `value`, `onChange`, `min`, `max` (a `max` without a time includes that whole day), `id`, `name` (a form gets the ISO value), `title`, `disabled`, `readOnly`, `required`, `autoFocus`, `placeholder`, `className`, `style`, `onBlur`, `aria-label`, `aria-labelledby`, `aria-describedby`, `data-testid`. No `label` prop. A wrong date is said under the box when it loses focus, and an HTML form containing it does not submit.
+
 ### Sortable tables
 
 Core v0.1.223. Frontend only; it adds to `coreApi` and changes nothing else.
@@ -653,7 +673,7 @@ Give **raw** values (a timestamp, a byte count), not the formatted cell text. Us
 **Sorting rules:**
 - Numbers sort by value. This covers decimals, negatives, thousands commas (`1,200`), a leading `£`, `€` or `$`, and a trailing `%`. Exponent form such as `1e3` counts as a number only with type `'number'`, so a code like `2E10` stays text.
 - Text ignores case and accents, and numbers inside text count by value (`item2` before `item10`).
-- Dates sort by date. The sort values accepted are `Date` objects, ISO text with or without a time zone (a storage and API format, not for display), and day-first `dd/MM/yyyy` with an optional time. With type `'date'`, a number is a timestamp.
+- Dates sort by date. The sort values accepted are `Date` objects, ISO text with or without a time zone (a storage and API format, not for display), and day-first `dd/MM/yyyy` or `30 Nov 2026`, with or without a time. With type `'date'`, a number is a timestamp.
 - Empty values come **last** in both directions: `null`, `undefined`, `''`, only spaces, `NaN`, an invalid `Date` and an empty list.
 - Equal rows keep the order they came in.
 - In a mixed column, ascending order is numbers, then dates, then text.

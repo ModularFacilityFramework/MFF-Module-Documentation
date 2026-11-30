@@ -231,7 +231,7 @@ GET /login-logo
 
 Ticket "staff" roles (`developer`, `administrator`, `facility_manager`, `facility_staff`, `facility_superuser`) see and manage everyone's tickets; the base `facility_user` role only sees and can respond to their own.
 
-- `GET /tickets` — Protected — full list for staff, own tickets only otherwise
+- `GET /tickets` — Protected — full list for staff, own tickets only otherwise. As of core v0.1.247 a ticket's `created_date` is `dd/MM/yyyy HH:mm`
 - `POST /tickets` — Protected (any authenticated user) — Body: `{ title, category?, priority?, description }`
 - `PUT /tickets/:id` — Protected, staff only — Body: `{ status }`
 - `POST /tickets/:id/response` — Protected — staff or the ticket's own owner — Body: `{ response }`
@@ -334,7 +334,7 @@ A provider failure answers `500` "The projects request failed".
 - `GET /reports/files-summary` — Protected, `administrator` only — counts/total size by file type, and uploads per day (last 30 days)
 - `GET /reports/groups-distribution` — Protected, `facility_staff`, `facility_manager`, `administrator` or `developer` — chart shape (see `docs/MFF-Core_module-core-api.md`, "Charts: the shared drill-down pie"): members per group. Users without a group are "No group".
 - `GET /reports/job-roles-distribution?groupId=` — same roles — chart shape: **active** users per job position, "Not set" for none. `groupId` omitted = everyone; `groupId=0` = users with no group; a non-integer or negative value is a `400`.
-- `GET /reports/:name.csv` — Protected, `administrator` only — CSV export; `name` must be `users` or `files`. `users.csv` has the columns `first_name,last_name,username,email,status,created_at,id` (it used to be `id,username,email,status,created_at`) and its rows are sorted by name
+- `GET /reports/:name.csv` — Protected, `administrator` only — CSV export; `name` must be `users` or `files`. `users.csv` has the columns `first_name,last_name,username,email,status,created_at,id` (it used to be `id,username,email,status,created_at`) and its rows are sorted by name. As of core v0.1.247, CSV exports write dates as `dd/MM/yyyy HH:mm`
 
 ## Directory (`/directory`)
 
