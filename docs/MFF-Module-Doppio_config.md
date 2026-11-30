@@ -1,16 +1,6 @@
 # doppio module configuration
 
-One config mechanism, no exceptions (`docs/MFF-Core_env-policy.md` is the
-authoritative statement of this rule). There is no such thing as
-"non-database config" as a separate category here: every setting this
-module needs — database credentials included — comes back from the exact
-same `coreApi.getModuleConfig()` call, made once in `backend/index.js`'s
-`register(coreApi)` and passed down to `backend/config/database.js`
-(`DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`) and
-`backend/config/doppioConfig.js` (everything else below) alike. This
-module never reads a file of its own, never calls `dotenv.config()`/
-`dotenv.parse()` on anything of its own — there is exactly one `.env` in
-the whole system, `App_backend/.env`, owned by core.
+Server configuration has one mechanism (`docs/MFF-Core_env-policy.md` is the authoritative statement of this rule). One `coreApi.getModuleConfig()` call, made in `register(coreApi)` in `backend/index.js`, is passed to `backend/config/database.js` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, optional `DB_CONNECTION_LIMIT`) and to `backend/config/doppioConfig.js` (the optional `LOAD_CMD` and `BIN`; its other values are fixed in code). The module never reads a config file of its own and never calls `dotenv.config()` or `dotenv.parse()` on one. There is exactly one `.env`, `App_backend/.env`, owned by core. The job settings are not server configuration: they are set in the app and stored in the table `doppio_settings` (see "Job settings").
 
 Database credentials need no declaration: core's provisioner writes them on Install. No other config value is required. The job settings are set in the app (Doppio setup, see "Job settings"). Only `MODULE_DOPPIO_LOAD_CMD` and `MODULE_DOPPIO_BIN` remain as optional `App_backend/.env` values (restart needed after a change).
 
@@ -18,10 +8,12 @@ Database credentials need no declaration: core's provisioner writes them on Inst
 
 Runs CCP-EM's `doppio-web` as a SLURM job (submitted the same way ABCFold
 submits its own jobs: `coreApi.callModule(token, 'slurm', 'POST',
-'/external/jobs', {workDir, jobName})`, `workDir` from
+'/external/jobs', { body: { workDir, jobName } })`, `workDir` from
 `coreApi.getUserWorkspacePath(req.user)` — see
 `docs/MFF-Module-SLURM_slurm-config.md`), then reverse-proxies the user's
 browser to that job's live `doppio-web` process for the session's lifetime.
+
+**Known fault (v0.1.58): launching does not work.** `backend/routes/sessionRoutes.js` passes `{ workDir, jobName }` as `opts` itself, not as `opts.body`, so no body is sent and SLURM 0.1.52 answers `400 no_body`. The module's own tests used a stand-in that did not check this. Not fixed yet.
 
 SLURM's own external API never creates, reads, or serves `workDir`'s
 contents — this module owns that entirely. `backend/services/doppioSlurm.js`
