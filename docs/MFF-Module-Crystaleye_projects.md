@@ -59,12 +59,15 @@ Tables (a copy of RockMaker, written by a desktop tool; rows are never deleted, 
 - `crystaleye_plates`: `barcode` (unique), `rockmaker_plate_id`, `name`, `folder_node_id` (folder the plate is directly in), `owner_name`, `format`, `created_at`, `last_seen_at`, `gone_at`.
 - `crystaleye_folders`: `node_id` (unique), `parent_node_id`, `name`, `path`, `last_seen_at`, `gone_at`.
 
-## Plate format and screen lists (v0.1.15, not deployed)
-For MX's "Register plate for imaging" form. Read routes for the MX module only (delegated calls; MX decides which of its users may call):
-- `GET /crystaleye/external/containers` → `{containers: [{id, name, rows, columns, drops}], listedAt}`. `id` is RockMaker's container id. Containers that take no drop, or that RockMaker has disabled (from v0.1.16), are left out.
-- `GET /crystaleye/external/screens` → `{screens: [{id, name}], listedAt}`
+## Plate format and screen lists (for MX), read live from RockMaker (v0.1.21, not deployed)
+CrystalEye does not copy or store these lists. Each call to its routes runs a Nucleo quick request through `coreApi.nucleo.quick` (needs core 0.1.246 or later), for the calling user. The module manifest declares them under `"nucleoQuick"`: app `crystaleye`, requests `formats.list`, `screens.list`, `barcode.check`. Nucleo 0.15.0 or later must also allow them (server setup).
 
-They come from the tables `crystaleye_containers` and `crystaleye_screens` (`rockmaker_id`, `name`, for containers also `plate_rows`, `plate_columns`, `max_drops`, `enabled` (RockMaker's own enable flag), then `last_seen_at`, `gone_at`; UTC; rows are never deleted). The module cannot read RockMaker itself: a CrystalEye desktop tool is to fill these tables through Nucleo. That tool is not built yet, so both lists are empty and `listedAt` is null.
+Routes, callable only by the MX module:
+- `GET /crystaleye/external/containers` -> `{ containers:[{id,name,rows,columns,drops}], listedAt }`. Formats that RockMaker has disabled or that take no drop are left out.
+- `GET /crystaleye/external/screens` -> `{ screens:[{id,name,folder}], listedAt }`. Screen names repeat between folders, so show the folder too.
+- `GET /crystaleye/external/barcode-check?barcode=` -> `{ exists, plates:[{barcode,rockmakerPlateId,format}], checkedAt }`. RockMaker ignores case and may have more than one plate for a barcode; link a plate under the returned barcode. `exists` false does not mean the barcode is free. The plate's owner is not returned. 400 for a barcode outside 1-64 of `A-Z a-z 0-9 _ . -`.
+
+`listedAt` and `checkedAt` are when RockMaker was read. A failed read answers 503 (Nucleo not set up or unreachable, or core too old) or 502 (any other failure) with `{ error, reason }`, never an empty list.
 
 ## Scores, crystal marks and scoring setup (v0.1.17, not deployed)
 Three tables for the CrystalEye desktop window, which is to write them through Nucleo (not built yet). The module has no routes or screens for them yet. Rows are never deleted; times are UTC.
