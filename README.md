@@ -90,6 +90,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-CryoEM_rawdata-contract.md`](docs/MFF-Module-CryoEM_rawdata-contract.md) | CryoEM "Raw data": table contract for an outside scanner |
 | [`MFF-Module-CryoEM_temcontrol.md`](docs/MFF-Module-CryoEM_temcontrol.md) | CryoEM module: the TemControl page |
 | [`MFF-Module-Crystaleye_projects.md`](docs/MFF-Module-Crystaleye_projects.md) | CrystalEye module: projects |
+| [`MFF-Module-Crystaleye_views.md`](docs/MFF-Module-Crystaleye_views.md) | CrystalEye module: the Plates tab and scoring setup |
 | [`MFF-Module-Desk_remote-desktop.md`](docs/MFF-Module-Desk_remote-desktop.md) | Desk module — Remote Desktop |
 | [`MFF-Module-Doppio_config.md`](docs/MFF-Module-Doppio_config.md) | doppio module configuration |
 | [`MFF-Module-FLEET_overview.md`](docs/MFF-Module-FLEET_overview.md) | Fleet module: overview, access, configuration and machine setup |

@@ -3,8 +3,8 @@
 Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`. A plate is linked to a Science project (see "Plate links"). Not deployed.
 
 ## Page
-- `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Overview; staff also see Setup, then Page Access) below it. The chosen project and sub-tab are kept per user.
-- Overview lists the plates of the chosen project ("No plates yet in ..."). Nothing project-specific shows until the tabs are ready. Page Access is not per project.
+- `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Plates, called Overview before v0.1.26; staff also see Setup, then Page Access) below it. The chosen project and sub-tab are kept per user.
+- The Plates tab shows the plates of the chosen project (see `MFF-Module-Crystaleye_views.md`). Nothing project-specific shows until the tabs are ready. Page Access is not per project.
 - With an older core the page says "Project tabs need core v0.1.227 or later."
 - There are no create forms yet. When there are, they go inside `coreApi.ui.ProjectTask` and follow `selection.canCreate`.
 
@@ -20,7 +20,7 @@ With core v0.1.240 or later:
 The exact rules for `underModule` are in MFF-Core_module-ui-guide.md.
 
 ## Plate links (v0.1.14, list routes from v0.1.15, not deployed)
-Which MFF project a crystallisation plate belongs to is kept in the module's table `crystaleye_plate_links`: one row per plate barcode, so one project at a time. The plates themselves stay in RockMaker/RockImager. The project's plate list in CrystalEye shows the linked plates. In the Project template a person sees only the plates they linked, unless they own it or are an administrator or developer.
+Which MFF project a crystallisation plate belongs to is kept in the module's table `crystaleye_plate_links`: one row per plate barcode, so one project at a time. The plates themselves stay in RockMaker/RockImager. The project's plate list in CrystalEye shows the linked plates. In the Project template a person sees only the plates they linked, unless they own it or are an administrator or developer. For who sees a plate's details (v0.1.26), see "Who sees a plate's details" in `MFF-Module-Crystaleye_views.md`.
 
 Columns: `barcode`, `rockmaker_plate_id`, `project_id` (MFF project id, not the P-0001 number), `source` (`folder` | `plate` | `mx_request`), `source_ref` (folder: `"<RockMaker TreeNode.ID>:<readable path>"`; mx_request: MX's request id), `linked_by` (MFF user id; empty when a desktop tool wrote the row), `linked_by_name`, `linked_at`, `removed_at`, `removed_by_name`. Times are UTC. Rows are never deleted. The CrystalEye desktop tools are to write the same table through Nucleo (not built). Their writes do not update Science's project item list; how else they differ from MFF's own: see the internal notes.
 
@@ -43,25 +43,25 @@ Answers: `{linked: [barcode], skipped: [{barcode, reason, projectId}], itemsNotU
 
 ## Plate links setup screen (web) (v0.1.20, not deployed)
 CrystalEye module, "Setup" tab, page "Plate links". Shown to facility staff (`developer`, `administrator`, `facility_manager`, `facility_staff`). It does not follow the project tabs at the top.
+
+From v0.1.26 the folders and plates are read live from RockMaker. A user other than the CrystalEye developer is listed their own plates only. If RockMaker cannot be read, linked plates are still shown.
+
 - Left: the RockMaker folder tree with a search box. Each folder shows its number of plates (subfolders included) and its project(s): "P-0007", "P-0007 (2 of 3)" or "2 projects".
 - Right: the plates of the chosen folder and its subfolders (all plates when none is chosen), searchable over every column and sortable: barcode, name, owner, folder, created, MFF project, how linked ("Folder", "This plate", "MX request"). At most 1000 rows are drawn; search or choose a folder to see the rest.
 - Bottom: a searchable, sortable list of the projects that take plates (writable by you, not archived, not the Project template) and the buttons "Link folder", "Link selected plates", "Unlink". The last two act only on ticked plates that are in the table. The screen asks for confirmation before a folder link, before moving plates from another project and before unlinking.
 - Kept per user: chosen folder, open folders, the three searches, ticked plates, chosen project, and the sort of both tables.
 - Dates are shown `dd/MM/yyyy` through core's `coreApi.dates` (core 0.1.247 or later); on an older core the screen leaves dates blank and says so.
-- Deployment needs core's Update (two new tables). RockMaker's plates and folders have to be copied into them by a desktop tool that does not exist yet; until then the screen lists only plates that already have a project, and no folders.
 
 Routes (staff):
-- `GET /crystaleye/setup/plate-links` -> `{ folders:[{id,parentId,name,path}], plates:[{barcode,rockmakerPlateId,name,ownerName,folderId,folderPath,createdAt,link|null}], listedAt, projects:[{id,number,title,ownerLabel,takesPlates}] }`. `listedAt` is null while no plate has been copied.
-- `POST /crystaleye/plate-links/folder` `{ projectId, folderId }` -> `{ linked, skipped, itemsNotUpdated, itemsPending? }`. Links every copied plate in the folder and its subfolders as a folder link; plates linked one by one or by an MX request keep their project (reason `linked_individually`); barcodes that cannot be linked are skipped (`invalid_barcode`). 404 unknown folder; 400 no plates or more than 5000.
+- `GET /crystaleye/setup/plate-links` -> `{ folders:[{id,parentId,name,path}], plates:[{barcode,rockmakerPlateId,name,ownerName,folderId,folderPath,createdAt,link|null}], listedAt, projects:[{id,number,title,ownerLabel,takesPlates}] }`.
+- `POST /crystaleye/plate-links/folder` `{ projectId, folderId }` -> `{ linked, skipped, itemsNotUpdated, itemsPending? }`. Links every plate in the folder and its subfolders, as listed live from RockMaker (v0.1.26), as a folder link; plates linked one by one or by an MX request keep their project (reason `linked_individually`); barcodes that cannot be linked are skipped (`invalid_barcode`). 404 unknown folder; 400 no plates or more than 5000.
 - `POST /crystaleye/plate-links/unlink` `{ barcodes: 1-500 }` -> `{ unlinked, skipped:[{barcode,reason,projectId}], itemsNotUpdated, itemsPending? }`. Reasons: `not_linked`, `no_write_access_to_current_project`, `changed_meanwhile`.
 - Link and unlink calls that change more than 100 Science project listings now answer first and finish the listings afterwards; `itemsPending` says how many. This also applies to `POST /crystaleye/plate-links`.
 
-Tables (a copy of RockMaker, written by a desktop tool; rows are never deleted, `gone_at` marks them):
-- `crystaleye_plates`: `barcode` (unique), `rockmaker_plate_id`, `name`, `folder_node_id` (folder the plate is directly in), `owner_name`, `format`, `created_at`, `last_seen_at`, `gone_at`.
-- `crystaleye_folders`: `node_id` (unique), `parent_node_id`, `name`, `path`, `last_seen_at`, `gone_at`.
+From v0.1.26 no copy of RockMaker's plates and folders is used. The tables `crystaleye_plates` and `crystaleye_folders` remain, unused.
 
 ## Plate format and screen lists (for MX), read live from RockMaker (v0.1.21, not deployed)
-CrystalEye does not copy or store these lists. Each call to its routes runs a Nucleo quick request through `coreApi.nucleo.quick` (needs core 0.1.246 or later), for the calling user. The module manifest declares them under `"nucleoQuick"`: app `crystaleye`, requests `formats.list`, `screens.list`, `barcode.check`. Nucleo 0.15.0 or later must also allow them (server setup).
+CrystalEye does not copy or store these lists. Each call to its routes runs a Nucleo quick request through `coreApi.nucleo.quick` (needs core 0.1.246 or later), for the calling user. The module manifest declares them under `"nucleoQuick"`: app `crystaleye`, requests `formats.list`, `screens.list`, `barcode.check`. Nucleo 0.15.0 or later must also allow them (server setup). v0.1.26 uses more quick requests: see "Needs" in `MFF-Module-Crystaleye_views.md`.
 
 Routes, callable only by the MX module:
 - `GET /crystaleye/external/containers` -> `{ containers:[{id,name,rows,columns,drops}], listedAt }`. Formats that RockMaker has disabled or that take no drop are left out.
@@ -71,15 +71,15 @@ Routes, callable only by the MX module:
 `listedAt` and `checkedAt` are when RockMaker was read. A failed read answers 503 (Nucleo not set up or unreachable, or core too old) or 502 (any other failure) with `{ error, reason }`, never an empty list.
 
 ## Scores, crystal marks and scoring setup (v0.1.17, not deployed)
-Three tables for the CrystalEye desktop window, which is to write them through Nucleo (not built yet). The module has no routes or screens for them yet. Rows are never deleted; times are UTC.
+Three tables for the CrystalEye desktop window, which is to write them through Nucleo (not built yet). Manual scoring and crystal marking are not in MFF yet. The scoring setup has a page and routes from v0.1.26 (see `MFF-Module-Crystaleye_views.md`). Rows are never deleted; times are UTC.
 - `crystaleye_drop_scores`: one row per score a person gives, only ever added (level 0-9, the level's description at the time, the drop, imaging batch, imaging type and picture seen, who and when). A drop's manual result in a batch is its newest row.
 - `crystaleye_crystal_marks`: one row per crystal marked on a picture (position as fractions of width and height, crystal number within the drop, sample name, who and when; removal is recorded, not deleted). Crystal numbers are not guaranteed unique if two people mark the same drop at the same moment.
 - `crystaleye_setup`: one row, "default", shared by the desktop window and the module: a JSON document with the score list (0-9, descriptions and colours), the colour threshold and the mapping of each scoring model's results to the list. With no row, the window's built-in default applies. A level's description is at most 64 characters, because it is stored with each score; anything that edits the setup must enforce this.
 
-Each mapping of a model's result also says whether it is scaled. For the heat map and a drop's best score, a scaled result counts as 9 x the model's own score value (kept within 0-9); otherwise it counts as the mapped level, which also gives the colour of a single result. In the desktop window the heat map is a continuous ramp over 0-9 (`#ffffb2`, `#fecc5c`, `#fd8d3c`, `#f03b20`, `#bd0026`), with no colour below the threshold. This is as reported by the desktop window's session; the module has no screen for it yet.
+Each mapping of a model's result also says whether it is scaled. For the heat map and a drop's best score, a scaled result counts as 9 x the model's own score value (kept within 0-9); otherwise it counts as the mapped level, which also gives the colour of a single result. In the desktop window the heat map is a continuous ramp over 0-9 (`#ffffb2`, `#fecc5c`, `#fd8d3c`, `#f03b20`, `#bd0026`), with no colour below the threshold. This is as reported by the desktop window's session. For the module's own plate map, see "Plate map" in `MFF-Module-Crystaleye_views.md`.
 
 ## Backend
-- `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
+- `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates; from v0.1.26 with facts for each plate, and the answer also has `factsError`). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
 - When plate creation is added, the server must check: `access.can_write`, the project is neither `is_template` nor archived, and `coreApi.projects.hasWritableProject(req.user)`. In the Project template a person must see only their own plates, unless they own it or are an administrator or developer.
 
 ## Project items
