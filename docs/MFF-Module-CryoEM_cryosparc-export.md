@@ -66,7 +66,7 @@ Creating is **off by default**. It is switched on and off in the app, naming the
 - Using the export needs `rawdata` ("Raw data: see") and `cryosparc_export` ("Export to cryoSPARC"). Developers and administrators have `cryosparc_export` until it is granted. It gives none of the cryoSPARC page's powers.
 - Switching creating on or off needs `cryosparc_export` and `cryosparc_manage` ("cryoSPARC: manage").
 - Only a signed-in person acting directly as themselves: not under "view as", and not through background calls, other modules or AI.
-- From v0.1.62 the form shows holders of `cryosparc_export` each cryoSPARC user's matching MFF user name and groups. No e-mail address reaches the browser.
+- The form tells holders of `cryosparc_export` which MFF groups each cryoSPARC user is in (shown as whether they are in the target group). No MFF user name or e-mail address of theirs is sent with it.
 
 ## Safety
 - Nothing is deleted, killed, cleared, restarted, detached or queued a second time.
