@@ -620,7 +620,16 @@ coreApi.clearPageState('mymodule.jobs.draft');
 
 Values read: `Date`, milliseconds, ISO text (a storage and API format), day-first text. ISO with a zone is a moment, shown in the formatter's local time (on the server: the server's time zone). ISO without a zone and day-first text are shown as written. Anything else gives `empty`; the raw value is never shown. A time stored in UTC must therefore reach the formatter with its `Z`.
 
-`coreApi.ui.DateInput` and `ui.DateTimeInput` (web app): show and accept `dd/mm/yyyy` (and 24 h `hh:mm`) on every computer, with a Monday-first calendar. `value` is what the browser's boxes use (ISO `2026-11-30`, `2026-11-30T14:05`), so stored values and APIs do not change. `onChange(value, { text, problem })` receives the value, not an event. The value is `""` while the box is empty, half typed, wrong, or outside `min`/`max`: **a page that saves on each change must not save `""` over a stored date while `text` is not empty.**
+`coreApi.ui.DateInput` and `ui.DateTimeInput` (web app): show and accept `dd/mm/yyyy` (and 24 h `hh:mm`) on every computer, with a Monday-first calendar. `value` is what the browser's boxes use (ISO `2026-11-30`, `2026-11-30T14:05`), so stored values and APIs do not change.
+
+The `onChange` contract (as of v0.1.248):
+
+- `onChange(value, { text, problem })` receives the value, not an event. The value is `""` while the box is empty, half typed, wrong, or outside `min`/`max`. `onChange` is called when the value changes AND on every change of the text while the value is `""` (including the calendar's Clear). Last call: `""` with `text.trim() === ""` is an emptied box; `""` with text is a wrong or half-typed date (`problem` says why) and **must not be saved as empty** (keep `bad = value === "" && text.trim() !== ""` and refuse to save while `bad`).
+- Core v0.1.247 did not call `onChange` again while the value stayed `""`, so this guard needs v0.1.248; `coreApi` has no flag for it.
+- While the page passes the same `value`, the box keeps the typed text; a different `value` replaces it. To empty a box whose value is already `""`, give it a new `key`. The typed text is not remembered across leaving the page.
+- When `min` or `max` changes and typed text becomes allowed, `onChange` gives the value. A value the page already holds is never turned into `""` by a changed limit: the box shows the error and no call is made, so the page and server check limits on save.
+- The box blocks a native HTML form submit while wrong; a Save button that does not submit the form is not blocked.
+- `style` and `className` apply to the text box only, not the calendar button or the wrapper; a wrong date's red border replaces a border given in `style`.
 
 Props: `value`, `onChange`, `min`, `max` (a `max` without a time includes that whole day), `id`, `name` (a form gets the ISO value), `title`, `disabled`, `readOnly`, `required`, `autoFocus`, `placeholder`, `className`, `style`, `onBlur`, `aria-label`, `aria-labelledby`, `aria-describedby`, `data-testid`. No `label` prop. A wrong date is said under the box when it loses focus, and an HTML form containing it does not submit.
 
