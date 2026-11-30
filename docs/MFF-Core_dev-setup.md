@@ -75,7 +75,11 @@ Core v0.1.255. Only for modules that show an application on a second address (`M
    Header always set Content-Security-Policy "frame-ancestors 'self'"
    ```
 4. Open the port.
-5. Check with `curl`: the expected answer is a `404` that carries the `frame-ancestors` header.
+5. Check with `curl` (the host and port here are examples):
+   ```bash
+   curl -sI https://lab.example.org:8443/api/health
+   ```
+   Expected: `404` with `Content-Security-Policy: frame-ancestors ...`, and no `X-Frame-Options`. A `200` means the new virtual host points at `BACKEND_PORT` instead of `APPS_BACKEND_PORT`.
 
 ## After install: modules
 Modules are set up by hand, once the core is installed (with the installer or the manual steps above). The details of what the provisioning account does are in `docs/MFF-Core_module-database-provisioning.md`.
