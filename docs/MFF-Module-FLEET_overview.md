@@ -186,7 +186,7 @@ The backend's OS user must be able to read the key files and `MUNIN_DB_DIR`, and
 
 ## Security
 - **Keys:** the private keys stay as files on the MFF host. Their paths and contents are never sent to the browser.
-- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, the only thing sent is one fixed word: `identity`, `upgrade`, `reboot` or `nvidia` (one more case, after a join: see the internal notes) and, to the Munin master only, two more fixed words for the Munin step. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
+- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, only fixed words are sent as commands; no command text comes from the browser. Some words also take data on standard input: the Munin words (a machine's name, address and port) and `nvidia` (a check request, or a driver version followed by NVIDIA's driver file). See the internal notes. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
 - **Before the buttons work:** the machine must be verified (see "Verification").
 - **Confirmation:** upgrade and Install NVIDIA driver need a confirmation. Reboot needs the exact machine name to be typed.
 - **One at a time:** one action per machine at a time.
@@ -219,7 +219,7 @@ It refuses while an upgrade is running. It keeps the packages, the munin-node co
 - The file `/usr/local/lib/fleet/version` (see "Join fleet"). `--plugins-only` does not write it.
 - `fleet-munin-check`, installed by `install.sh` on every machine and used only on the Munin master. The master's helper is separate, in `agent/munin-master/` (see "Munin master").
 - The accounts `fleetread` (no sudo) and `fleetact`. There are no passwords. The `authorized_keys` files are root-owned, with `restrict`, `from=` and the forced command `/usr/local/sbin/fleet-dispatch`.
-- Narrow sudo rules for the action account; see the internal notes.
+- Narrow sudo rules for the action account, covering only the upgrade, the NVIDIA driver installer and the reboot; see the internal notes.
 - A `fleet-rootfacts` systemd service and timer.
 - The Munin plugins `fleet_updates`, `fleet_reboot`, `fleet_services`, `fleet_raid`, `fleet_temps`, `fleet_netlink` and `fleet_nfs`. `fleet_gpu` is added only where `nvidia-smi` exists. `fleet_nfs` is added only where there are NFS mounts (it reports whether each is mounted and answering, 5 s limit per mount, all at once), `fleet_mounts` only with BeeGFS. A machine set up before `fleet_nfs` existed needs `sh install.sh --plugins-only` again from this version. `fleet_nfs` has only been tested offline with fake mount tables. The BeeGFS mount check matches every mount type starting `beegfs` (a local build shows, for example, `beegfs7-7`).
 - Debian 13 starts munin-node with `ProtectHome=yes`, which hides `/home`, `/root` and `/run/user` from plugins. Only where a BeeGFS or NFS mount is in one of those, `install.sh` adds `/etc/systemd/system/munin-node.service.d/fleet.conf` with `ProtectHome=read-only`, so munin-node plugins on that machine can see those folders read-only. `uninstall.sh` removes it.
