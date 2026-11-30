@@ -1,6 +1,6 @@
 # Desk module: Remote Desktop
 
-Module `desk` (mount `/desk`, version 0.1.22). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
+Module `desk` (mount `/desk`, version 0.1.23). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
 
 ## What the user sees
 One left-hand menu entry, "Desktop" (`registerMenuPage`, path `/desk`). It is the only way in: there is no Dashboard tab. Core orders menu entries alphabetically by label (`docs/MFF-Core_module-core-api.md`, "Dashboard tab order").
@@ -66,14 +66,14 @@ Only the accounts on Desk's own list of allowed users (`ALLOWED_USERS`, see "Con
 
 ## How a session starts
 1. Opening the desktop sends `POST /api/desk/session` (`authenticateToken` and `checkRole` `developer`). It refuses "view as" identities.
-2. The backend mints an in-memory UUID token (it lives as long as a desktop sign-in lasts, see "Configuration tab"; lost when the backend restarts) and returns `openUrl`.
-3. The browser opens `openUrl` in a new tab, at `/api/desk/proxy/?token=...`.
-4. The proxy sets an HttpOnly, SameSite=Strict cookie `desk_rd_session` holding that token (its path is the proxy mount).
+2. The backend mints an in-memory session token (it lives as long as a desktop sign-in lasts, see "Configuration tab"; lost when the backend restarts) and a separate one-time ticket, and returns `openUrl`.
+3. The browser opens `openUrl` in a new tab, at `/api/desk/proxy/?ticket=...`. The ticket works once, within 60 seconds, only for that first page load.
+4. The proxy sets an HttpOnly, SameSite=Strict cookie `desk_rd_session` holding the session token (its path is the proxy mount; also `Secure` when the app is on HTTPS) and redirects to `/api/desk/proxy/`. The session token never appears in a URL. After that, including on reload, the cookie signs the tab in.
 5. The proxy intercepts Guacamole's `POST /api/tokens` and logs in server-side with a service account, so users never see Guacamole's login.
 6. It reverse-proxies everything else to Guacamole (`http-proxy-middleware`).
 
 ## Proxy sign-in
-- The manifest has `"identifiedRoutes": [{"path": "/proxy"}]`. `/proxy` is signed in through `coreApi.registerIdentifiedRoute` with desk's own token (`?token=` on the first hit) or the `desk_rd_session` cookie (`docs/MFF-Core_module-core-api.md`, "Module's own sign-in").
+- The manifest has `"identifiedRoutes": [{"path": "/proxy"}]`. `/proxy` is signed in through `coreApi.registerIdentifiedRoute` with the one-time ticket on the first page load, or the `desk_rd_session` cookie (`docs/MFF-Core_module-core-api.md`, "Module's own sign-in").
 - Core checks module access on every request.
 - The `developer` role is required on every proxy HTTP request and on the WebSocket tunnel.
 - The desk token is no longer accepted on `/proxy` as `Authorization: Bearer`.
@@ -115,7 +115,7 @@ More optional keys, all `MODULE_DESK_*`:
 - If the database cannot be used, the page says so and keeps settings and history in memory until the restart.
 
 ## Verification status
-Versions 0.1.18 to 0.1.22 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
+Versions 0.1.18 to 0.1.23 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
 
 ## Setup outside the module
 - A running Guacamole (guacd and the web app), reachable from the backend.
