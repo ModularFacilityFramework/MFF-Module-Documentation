@@ -19,7 +19,7 @@ With core v0.1.240 or later:
 
 The exact rules for `underModule` are in MFF-Core_module-ui-guide.md.
 
-## Plate links (v0.1.14, not deployed)
+## Plate links (v0.1.14, list routes from v0.1.15, not deployed)
 Which MFF project a crystallisation plate belongs to is kept in the module's table `crystaleye_plate_links`: one row per plate barcode, so one project at a time. The plates themselves stay in RockMaker/RockImager. The project's plate list in CrystalEye shows the linked plates. In the Project template a person sees only the plates they linked, unless they own it or are an administrator or developer.
 
 Columns: `barcode`, `rockmaker_plate_id`, `project_id` (MFF project id, not the P-0001 number), `source` (`folder` | `plate` | `mx_request`), `source_ref` (folder: `"<RockMaker TreeNode.ID>:<readable path>"`; mx_request: MX's request id), `linked_by` (MFF user id; empty when a desktop tool wrote the row), `linked_by_name`, `linked_at`, `removed_at`, `removed_by_name`. Times are UTC. Rows are never deleted. The CrystalEye desktop tools are to write the same table through Nucleo (not built). Their writes do not update Science's project item list; how else they differ from MFF's own: see the internal notes.
@@ -33,7 +33,7 @@ Columns: `barcode`, `rockmaker_plate_id`, `project_id` (MFF project id, not the 
 
 Links to archived projects and to the Project template are refused.
 
-**Routes for the MX module only** (MX lists `crystaleye` in `"requires"` and uses `coreApi.callModule`; MX decides who may fulfil a request):
+**Routes for the MX module only** (MX's tab is named "Register plate for imaging"; MX lists `crystaleye` in `"requires"` and uses `coreApi.callModule`; MX decides who may fulfil a request):
 - `POST /external/plate-links` `{requestId, projectId, requesterUserId, plates: [{barcode, rockmakerPlateId?}]}`, at most 100 plates. The requester must be able to write in the project; the calling user is recorded as `linked_by`.
 - `GET /external/plate-links?requestId=`
 - `DELETE /external/plate-links/:barcode?requestId=` (only the link that request made)
@@ -41,6 +41,13 @@ Links to archived projects and to the Project template are refused.
 Answers: `{linked: [barcode], skipped: [{barcode, reason, projectId}], itemsNotUpdated}`. Reasons: `linked_individually`, `in_another_request`, `no_write_access_to_current_project`.
 
 There is no setup screen yet: its layout has not been designed.
+
+## Plate format and screen lists (v0.1.15, not deployed)
+For MX's "Register plate for imaging" form. Read routes for the MX module only (delegated calls; MX decides which of its users may call):
+- `GET /crystaleye/external/containers` → `{containers: [{id, name, rows, columns, drops}], listedAt}`. `id` is RockMaker's container id. Containers that take no drop are left out.
+- `GET /crystaleye/external/screens` → `{screens: [{id, name}], listedAt}`
+
+They come from the tables `crystaleye_containers` and `crystaleye_screens` (`rockmaker_id`, `name`, for containers also `plate_rows`, `plate_columns`, `max_drops`, then `last_seen_at`, `gone_at`; UTC; rows are never deleted). The module cannot read RockMaker itself: a CrystalEye desktop tool is to fill these tables through Nucleo. That tool is not built yet, so both lists are empty and `listedAt` is null.
 
 ## Backend
 - `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
