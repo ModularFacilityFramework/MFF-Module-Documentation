@@ -70,6 +70,17 @@ Every Doppio session runs in a Science project (`docs/MFF-Module-Science_project
 
 The module registers one Dashboard tab, "Doppio". "Doppio setup" is no longer a separate Dashboard tab: the Doppio window has its own tabs, "Sessions" and "Doppio setup", and the chosen one is saved per user (page-state key `doppio.view`). Anyone who can open the module sees both, as before. In Doppio setup, the screen lets users with `canManageUsers` edit and others only read; the server accepts a save (`PUT /page-access`) from developers and administrators only. An old `?tab=doppio-setup` link no longer names a tab. Not yet seen on a real core.
 
+## Dates (v0.1.57)
+
+Every date shown is day month year (dd/MM/yyyy HH:mm). The module's own "Created" column uses a local helper (`frontend/formatDate.js`) until core's shared formatter is announced.
+
+Doppio's own interface is changed only in what the proxy sends to the browser (`backend/services/doppioDates.js`); the installed Doppio and project files are not edited. Checked against Doppio 1.6.0b1:
+- the UI page gets a script, ahead of Doppio's own, that makes `Date`'s `toLocaleDateString`, `toLocaleString` and `toLocaleTimeString` answer day month year;
+- `project-info` replies have `created` and `modified` reformatted from Pipeliner's year-first text (the file on disk keeps its format);
+- Moorhen's backup names have their time reformatted by one replacement in Doppio's main script. In a Doppio version where that code differs, nothing is replaced and only the date part is day month year.
+
+Not changed: dates inside file contents that Doppio displays as they are (for example Pipeliner's run logs) and timestamps in generated file names. Check these points again when Doppio is upgraded.
+
 ## Config keys
 
 | Variable | Default | Purpose |
