@@ -385,6 +385,10 @@ metadata only, never read back off disk by this module.
 provisions `workDir` (core) owns serving its contents to a caller, if
 that's needed.
 
+**Bad requests (as of 0.1.52).** The route parses the JSON body itself if nothing else has. A request with no usable body gets `400 { error: "Failed to submit job", reason, message }` and nothing is submitted: `no_body` (none, not sent as `Content-Type: application/json`, empty, or not an object), `bad_body` (not readable as JSON; the status can also be another 4xx from the parser, such as 413), `bad_work_dir` (`workDir` missing, blank or not text), `bad_job_name` (`jobName` given but not text). `message` says what Content-Type and Content-Length arrived. With core's `callModule` the body goes in `opts.body`. A failure of `sbatch` is `400 { error, message }` with no `reason`.
+
+**A queued job is never reported as failed (as of 0.1.53).** Once `sbatch` has queued the job the answer is `200 { jobId }`. If the module cannot save its record within 5 seconds, the answer is `200 { jobId, recorded: false, warning }`: the job is queued, so do not submit it again. The module logs every value of the row, holds the record in memory and keeps trying to save it; meanwhile status, cancel and the ownership rule of the read-only views use the held record. If the backend restarts before it is saved, `GET /jobs/:jobId` and cancel answer `404 Unknown job` for that job.
+
 ### `GET /jobs/:jobId`
 
 Current status: `{ jobId, state, reason, exitCode, submittedAt, startedAt,
