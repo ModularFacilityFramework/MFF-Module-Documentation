@@ -128,9 +128,9 @@ Ask the module's owner for any further column.
 - The folder's row cannot show every failure: a job that never starts leaves it unchanged, and a killed job, or a record write that Nucleo refuses, leaves `running`. Only the Nucleo job tells these apart; the module's tab shows the job's state beside the scanner's own account.
 - **A job must not write on a folder removed, or removed and added again, while it ran** (one exception below).
   Every write to a folder's row requires its `id`, `tab = 'rawdata'`, `removed_at IS NULL` and the `added_at` the job read.
-  One exception: a job that has never been able to read the row, so does not know `added_at`, may write the `error` of
-  a scan that cannot run (above) on `id`, `tab` and `removed_at IS NULL` alone. A job that has read the row always
-  requires `added_at`.
+  One exception, only when the job's first read of the row did not succeed, so it does not know `added_at`: it may write
+  the `error`, or the `incomplete` of a job cancelled during that read, on `id`, `tab` and `removed_at IS NULL` alone.
+  Once a job has read the row, every write to it requires `added_at`.
 
 ## 4. What may be looked at
 **Changed in module 0.1.59: the lists of places are gone.** There is no `cryoem_places` table and no `cryoem_rd_state` table or `places` row, and no allowed or excluded places. **Do not read either table**, even where an older database still has them. A scanner that waits for the `places` row, or requires an `allowed` row, would scan nothing: it must change.
