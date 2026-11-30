@@ -64,6 +64,12 @@ Doppio's own interface is changed only in what the proxy sends to the browser (`
 
 From v0.1.58 the proxy also rewrites dates in log text (`logs`, `get-package-logs`, `project-cleanup`) and in printed result text and table cells (`get-job-results`, `get-node-display`, `get-node-summary`): `2026-11-30` becomes `30/11/2026` (times unchanged) and `Mon Nov 30 16:29:26 2026` becomes `Mon 30 Nov 2026 16:29:26` (the first form of each pair is the original text, before the rewrite). Each replacement keeps the text's length, because the interface fetches new log lines by length. Dates inside paths and file names are left alone. Not changed: downloaded files (as on disk), generated file names with compact timestamps, and HTML reports made by job programs. Check these points again when Doppio is upgraded.
 
+## Live view switched off without a separate web address (v0.1.60)
+
+Opening Doppio through MFF is refused unless core provides a web address for proxied applications that is not MFF's own (`coreApi.appsOrigin`, `http(s)://host[:port]`). No released core provides it yet, so the live view is currently off. Reason: see the internal notes. While off, no proxy ticket is issued, tickets and cookies issued earlier are refused, nothing is forwarded to Doppio, and the Doppio tab says why. Sessions can still be launched but not opened.
+
+When an address is provided, further rules apply to the live view: see the internal notes. The sections about the live view below and above apply only then. Tested with a stand-in core, not with a real core or in a browser. The core side is a design that is not built.
+
 ## Job settings (v0.1.58)
 
 Doppio setup has a "Job settings" form, stored in table `doppio_settings` (added by Update's schema step), used by sessions launched after saving. Anyone who can open the module reads it; only developers and administrators save (not while viewing as another user).
@@ -113,6 +119,10 @@ From v0.1.53, when core reports that a user's sign-in has ended (`coreApi.onUser
 
 ## Routes
 
+### `GET /live-view`
+
+`{ available, reason }`: whether a session can be opened through MFF, and if not, why.
+
 ### `POST /sessions`
 
 Any authenticated user with an active workspace (`coreApi.getUserWorkspacePath`).
@@ -137,7 +147,7 @@ ended`/`failed`. Never returns `token`, the proxy ticket, or the raw
 
 ### `POST /sessions/:id/proxy-ticket`
 
-Owner-only, session must be `running`. Returns `{ ticket, expiresAt }`. Needs
+Owner-only, session must be `running`. Returns `{ ticket, expiresAt, url }`. `403` while the live view is off. Needs
 write access on the session's project (`403`), except for adopted template
 sessions. `403` while viewing as another user.
 
@@ -147,7 +157,7 @@ Signed in by core's identified route (see "Security model" above): it is not
 publicly open, and not behind a core login header (an `<iframe src>` can't
 send an `Authorization` header). `401` for a missing, invalid or expired
 ticket, or lost write access to the project; `409` if the session is not
-running. Reverse-proxies to the session's `doppio-web` process.
+running. Reverse-proxies to the session's `doppio-web` process. `403` while the live view is off (one further refusal: see the internal notes).
 
 ### `GET`/`PUT /page-access`
 
