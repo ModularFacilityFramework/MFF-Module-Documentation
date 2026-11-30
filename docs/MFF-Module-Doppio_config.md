@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.65. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.66. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 30/11/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -12,7 +12,7 @@ The manifest has `"requires": ["science"]`, `"actsAsUsers": true` and `"identifi
 
 ## What core must provide
 
-A separate web address for Doppio's pages: `coreApi.appsOrigin` and manifest `"origin": "apps"`. Without it nothing can be started or opened, and the Doppio tab says so. At the time of writing no pushed core version provides it.
+A separate web address for Doppio's pages: `coreApi.appsOrigin` and manifest `"origin": "apps"`, core 0.1.255 or later (see MFF-Core_module-core-api.md, "A second address for proxied applications"). Without it nothing can be started or opened, and the Doppio tab says so.
 
 ## The Doppio window
 
