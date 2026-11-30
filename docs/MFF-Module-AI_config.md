@@ -66,10 +66,14 @@ Core's `WORKSPACE_BASE_DIR` must be set, and "workspace storage" ticked for each
   - The old "MCP servers" section at the bottom of Setup → Tools is gone; the Tools tab now points to Tool servers.
 - **Skills:** short written instructions the AI loads for one kind of task. Only administrators and developers can change them; others with the Setup page get a read-only view. See `docs/MFF-Module-AI_skills.md`.
 - **Safety:** the safety and scope checks, extra server names to hide, added delay and the questions and answers stopped. Changes need administrator or developer. See `docs/MFF-Module-AI_safety.md`.
-- **Limits:** every quota and limit. Changes apply within a few seconds. For background jobs (see "Background jobs"):
-  - "Background jobs at the same time": default 2, from 0 to 8; 0 stops new jobs.
-  - "Background job queue length": default 20.
-  - "Longest wait for a background job": default 600 s, from 10 to 7200.
+- **Limits:** every quota and limit. Changes apply within a few seconds.
+  - "Tool rounds per answer": default 10, 1–30. How many times one answer may use tools and read their results before it must answer (several tools in one round count once).
+  - "Tool uses per answer": default 30, 1–100. All tool uses of one answer together.
+  - Before 0.1.38 these were fixed at 5 rounds and 12 uses. When either limit is reached, the AI answers from what it has, says what is left, and says the person can ask it to continue in the next question.
+  - For background jobs (see "Background jobs"):
+    - "Background jobs at the same time": default 2, from 0 to 8; 0 stops new jobs.
+    - "Background job queue length": default 20.
+    - "Longest wait for a background job": default 600 s, from 10 to 7200.
 - **Usage:** figures only, no names and no text.
 - **Configuration:** which keys are set (never their values).
 
@@ -146,7 +150,9 @@ Setup -> Model (switch permission as before):
 - `web_read` safety, all in the backend:
   - only `http` and `https`, ports 80 and 443, and no `user:password` in the URL;
   - every address of the host name must be public (no private, loopback, link-local, carrier-grade NAT, multicast or reserved IPv4/IPv6). The connection uses the address that was checked, and each redirect (at most 5) is checked again;
-  - HTML or plain text only, at most 2 MB and 15 s.
+  - HTML, plain text, and the JSON, XML or CSV answers of public data services (for example the RCSB Search API); JSON is shown indented. At most 2 MB and 15 s.
+  - A refusal says why, and whether trying again can help. A site that refuses automated readers (HTTP 401, 403 or 429, for example ResearchGate) is not tried again in that answer. A page built by JavaScript (fewer than 200 characters of text, for example ORCID, PDBe entry pages and rcsb.org search pages) is reported as such, and the AI is told to use a data service or a dedicated tool instead. A missing page (404, 410) and a server error (5xx) are named.
+- The web prompt now tells the AI to prefer a dedicated tool (for example the PDBe tool for PDB entries) over web pages.
 - The guard reads the search words and each page part, for the people it is switched on for. A flagged search is refused and a flagged page is withheld.
 - `ai_tool_use` logs `web_read` with the host name only; for `web_search` nothing but the tool name is kept.
 - If the model is out of tool rounds, it is told that no more tool calls are possible and to answer from what it has.
@@ -156,6 +162,9 @@ Setup -> Model (switch permission as before):
   - its function name for the model is `mcp_<family>`; it has two parameters: `operation` (one per server tool, plus `help`) and `arguments` (an object with that operation's parameters);
   - the operation name is the server tool's name without the part all tools of the family share (`ebi-pdbe-`) and without a trailing hash; a name that would be taken twice keeps the full name;
   - the tool's description gives the family's servers, the servers' own short instructions, and one line per operation: its parameters (`?` = optional, `:type` when not text, `=a|b` the allowed values when there are at most 15) and what it does (the first sentence for a family of more than 10 operations, else the whole description, up to 600 characters). The operation `help` with `{"operation": "<name>"}` gives one operation's full description and parameter schema. A call missing a required parameter gets that help back as its error;
+  - The module adds operations of its own to a family. The PDBe family gets `entries_by_author`, listed first: all PDB entries by one person. The name can be given in any form ("Jane Smith", "Smith, J.", "Smith"); accents and name order do not matter. It finds the forms the PDB holds for that surname and first initial (lower-case "surname initials", for example "muller j" and "müller j"). It returns the number of ENTRIES (not molecules: the PDBe search index has one document per molecule) as depositor, and as depositor or author of the entry's primary paper. Both counts come from PDBe and are checked against the RCSB Search API (`audit_author.name`, as RCSB's own author search, and `rcsb_primary_citation.rcsb_authors`); entries found by only one service are named. It lists every PDB id by release year, then each entry with year, method, resolution and title, up to 1000 per call (`start` and `rows` for paging). `scope` "depositor" (default) or "papers" chooses which list. The PDB keeps only surname and initials, so other people with the same surname and initial are included, and the answer says so. The person's name is sent to PDBe (EMBL-EBI) and RCSB.
+  - The PDBe tool's description, and `help` for any of its operations, also say how to count entries in a search (group by `pdb_id`) and how the author fields look (`q_entry_authors`, `q_all_authors`).
+  - A tool-server operation returns at most 9,000 characters, as before; an operation built into the module at most 40,000.
   - it is offered to the AI only when its family is ticked on Setup → Tool servers (or installed on Setup → Tools); its level (and optionally roles) is set on Setup → Tools like any tool;
   - the guard reads the arguments the AI sends and the answer that comes back (an unsafe request is stopped, an unsafe answer withheld);
   - every use is logged per answer in `ai_tool_use` (tool `mcp_<family>`, target `<server key>:<operation>`).
