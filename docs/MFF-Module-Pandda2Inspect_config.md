@@ -99,11 +99,11 @@ tab shows an error above the app.
 decisions" button. Every `.json` file in
 `MODULE_PANDDA2INSPECT_DECISIONS_DIR` in one zip
 (`pandda2inspect_decisions_<timestamp>.zip`, UTC, day first, e.g.
-`pandda2inspect_decisions_10-11-2026_15-20-03-123Z.zip`). Files inside it are
+`pandda2inspect_decisions_10-11-2026_15-20-03-123Z.zip`), built by
+`backend/services/zip.js` rather than a zip dependency. Files inside it are
 named the same way, e.g. `jsmith_05-11-2026_13-40-12-345Z.json` for the stored
 `jsmith_2026-11-05T13-40-12-345Z.json`; a name not made by this module is kept
-as it is, built by `backend/services/zip.js`
-rather than a zip dependency. `404` if no decision has been saved yet,
+as it is. `404` if no decision has been saved yet,
 `400` if the setting isn't configured.
 
 ## `POST /deploy`
