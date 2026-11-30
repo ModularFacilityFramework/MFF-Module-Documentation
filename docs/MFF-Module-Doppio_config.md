@@ -64,9 +64,9 @@ Doppio's own interface is changed only in what the proxy sends to the browser (`
 
 From v0.1.58 the proxy also rewrites dates in log text (`logs`, `get-package-logs`, `project-cleanup`) and in printed result text and table cells (`get-job-results`, `get-node-display`, `get-node-summary`): `2026-11-30` becomes `30/11/2026` (times unchanged) and `Mon Nov 30 16:29:26 2026` becomes `Mon 30 Nov 2026 16:29:26` (the first form of each pair is the original text, before the rewrite). Each replacement keeps the text's length, because the interface fetches new log lines by length. Dates inside paths and file names are left alone. Not changed: downloaded files (as on disk), generated file names with compact timestamps, and HTML reports made by job programs. Check these points again when Doppio is upgraded.
 
-## Live view switched off without a separate web address (v0.1.60)
+## Doppio switched off without a separate web address (v0.1.60, launch from v0.1.61)
 
-Opening Doppio through MFF is refused unless core provides a web address for proxied applications that is not MFF's own (`coreApi.appsOrigin`, `http(s)://host[:port]`). No released core provides it yet, so the live view is currently off. Reason: see the internal notes. While off, no proxy ticket is issued, tickets and cookies issued earlier are refused, nothing is forwarded to Doppio, and the Doppio tab says why. Sessions can still be launched but not opened.
+Opening Doppio through MFF is refused unless core provides a web address for proxied applications that is not MFF's own (`coreApi.appsOrigin`, `http(s)://host[:port]`). No released core provides it yet, so the live view is currently off. Reason: see the internal notes. While off, no proxy ticket is issued, tickets and cookies issued earlier are refused, nothing is forwarded to Doppio, and the Doppio tab says why. From v0.1.61 launching is refused too, before any workspace, database or SLURM step, and the Launch button is off.
 
 When an address is provided, further rules apply to the live view: see the internal notes. The sections about the live view below and above apply only then. Tested with a stand-in core, not with a real core or in a browser. The core side is a design that is not built.
 
@@ -130,7 +130,7 @@ Body: `{ projectId, jobName? }`. Creates the session's `work_dir`, writes `submi
 submits it via `coreApi.callModule(..., 'slurm', 'POST', '/external/jobs',
 ...)`. Returns the new session (never `token`). Refused with `400` (no
 project), `403` (read-only), `404` (unreadable) or `409` (archived, or the
-template). The response may carry `projectWarning`.
+template). The response may carry `projectWarning`. `403` while Doppio is switched off for lack of a separate web address (v0.1.61).
 
 ### `GET /sessions`
 
