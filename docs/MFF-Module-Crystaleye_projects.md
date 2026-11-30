@@ -49,6 +49,12 @@ For MX's "Register plate for imaging" form. Read routes for the MX module only (
 
 They come from the tables `crystaleye_containers` and `crystaleye_screens` (`rockmaker_id`, `name`, for containers also `plate_rows`, `plate_columns`, `max_drops`, `enabled` (RockMaker's own enable flag), then `last_seen_at`, `gone_at`; UTC; rows are never deleted). The module cannot read RockMaker itself: a CrystalEye desktop tool is to fill these tables through Nucleo. That tool is not built yet, so both lists are empty and `listedAt` is null.
 
+## Scores, crystal marks and scoring setup (v0.1.17, not deployed)
+Three tables for the CrystalEye desktop window, which is to write them through Nucleo (not built yet). The module has no routes or screens for them yet. Rows are never deleted; times are UTC.
+- `crystaleye_drop_scores`: one row per score a person gives, only ever added (level 0-9, the level's description at the time, the drop, imaging batch, imaging type and picture seen, who and when). A drop's manual result in a batch is its newest row.
+- `crystaleye_crystal_marks`: one row per crystal marked on a picture (position as fractions of width and height, crystal number within the drop, sample name, who and when; removal is recorded, not deleted). Crystal numbers are not guaranteed unique if two people mark the same drop at the same moment.
+- `crystaleye_setup`: one row, "default", shared by the desktop window and the module: a JSON document with the score list (0-9, descriptions and colours), the colour threshold and the mapping of each scoring model's results to the list. With no row, the window's built-in default applies.
+
 ## Backend
 - `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
 - When plate creation is added, the server must check: `access.can_write`, the project is neither `is_template` nor archived, and `coreApi.projects.hasWritableProject(req.user)`. In the Project template a person must see only their own plates, unless they own it or are an administrator or developer.
