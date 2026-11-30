@@ -118,21 +118,16 @@ Ask the module's owner for any further column.
 `cryoem_places` and `cryoem_added_folders` hold what people set; you never insert or delete in them.
 
 ## 2. How a scan is asked for
-What the module writes today:
-- **Add folder** (also adding a removed one again, on the same row and id): `scan_state='never'`, the other
-  `scan_*` columns and `rescan_requested_at` NULL, `removed_at` NULL, `added_at` = now.
-- **Rescan** (a button per folder): only `rescan_requested_at` = now.
-- A folder (`tab='rawdata'`, `removed_at IS NULL`) is due when `scan_state='never'`, or `rescan_requested_at` is
-  set and later than `scan_started_at` (or that is NULL).
-- **No Stop and no nightly switch** any more, and the module schedules nothing. Stopping a job is Nucleo's cancel;
-  removing the folder (`removed_at`) also means stop. A periodic rescan, if wanted, is for Nucleo/CREMP to schedule.
-- **A folder scan covers all its datasets.** Quick or full is the scanner's choice, recorded in `scanned_mode`:
-  full for a dataset never scanned, else quick, and a full now and then, because quick misses a file rewritten in
-  place.
+**Decided (30/11/2026):** on **Add folder** and on **Rescan** the module sends the scan request to Nucleo through MFF-core. Nothing watches the tables.
 
-**Open point (30/11/2026):** whether the scan is started by watching this table or by the module submitting a job
-through MFF-core is being decided. Do not depend on `rescan_requested_at`. The rest of this contract is the same
-either way.
+**Not built yet:** MFF-core's helper for this does not exist. In modules 0.1.49 and 0.1.50 nothing starts a scan.
+
+- The job: app `cremp`, CREMP's scan task, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>`. While a job with that key has not finished, submitting again returns it and starts no second one.
+- The task scans the folder it is given, if that row has `tab='rawdata'` and `removed_at IS NULL`.
+- **Add folder** (also adding a removed one again, on the same row and id) writes `scan_state='never'`, the other `scan_*` columns NULL, `removed_at` NULL and `added_at` = now.
+- **`rescan_requested_at` will be dropped. A scanner must not declare, read or use it.** In 0.1.49 and 0.1.50 "Rescan" only sets it.
+- There is no Stop and no nightly switch, and the module schedules nothing. Stopping a job is Nucleo's cancel; removing the folder (`removed_at`) also means stop. A periodic rescan, if wanted, is for Nucleo or CREMP to schedule.
+- **A folder scan covers all its datasets.** Quick or full is the scanner's choice, recorded in `scanned_mode`: full for a dataset never scanned, else quick, and a full now and then, because quick misses a file rewritten in place.
 
 ## 3. Folder scan state (`cryoem_added_folders`, shown in the tab)
 | `scan_state` | Meaning (the tab's wording in brackets) |

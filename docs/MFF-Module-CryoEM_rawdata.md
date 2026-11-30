@@ -66,9 +66,7 @@ The "Data folders" table shows, for each folder, the scanner's account of it:
 - **Scan:** Not scanned yet, Scanning (since when), Scanned, Scan incomplete, Scan failed, or The scanner could
   not reach it, with the scanner's reason.
 - **Last scan:** when the last one ended.
-- **Rescan** (manage permission) only notes that another scan is wanted; the tab then says so until a scan starts.
-  It is off for a folder never scanned, which is waiting already, and for one that may not be looked at or whose
-  disc is away. How the request reaches the scanner is still being decided (see the contract).
+- **Rescan** (manage permission) is for asking for another scan. **No scan starts yet:** MFF is to send the request to Nucleo on "Add folder" and "Rescan", and that is not built. Until it is, the button only notes the time it was pressed, and the tab says so. It is off for a folder never scanned, and for one that may not be looked at or whose disc is away.
 "Scanning" is what the scanner last wrote, not proof that it is still running.
 
 There are no Scan, Stop, "Find datasets" or nightly controls. Removing a folder is the module's only way to tell
