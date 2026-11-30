@@ -1,6 +1,6 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `431ae56` (v0.1.26).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with actions on each Linux machine (upgrade and reboot, plus **Install NVIDIA driver** on machines with an NVIDIA GPU) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `431ae56` (v0.1.26).
 
 **Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. 0.1.23 is not deployed. 0.1.26 is not deployed. Join fleet has not been run on a real machine.
 
