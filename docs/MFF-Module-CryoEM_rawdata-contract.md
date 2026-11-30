@@ -1,4 +1,4 @@
-# CryoEM "Raw data": table contract for an outside scanner (module 0.1.51, commit 5dae340, 30/11/2026)
+# CryoEM "Raw data": table contract for an outside scanner (module 0.1.53, commit 0cdefee, 30/11/2026)
 
 For whoever writes the scanner that fills the Raw data tables (module 0.1.49 and later).
 
@@ -123,7 +123,7 @@ Ask the module's owner for any further column.
 - The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row. On "Remove folder" the module cancels the folder's unfinished job, after setting `removed_at`; if it cannot, the task must still stop on seeing `removed_at`.
 - The task scans the folder it is given, if that row has `tab='rawdata'` and `removed_at IS NULL`.
 - **Add folder** (also adding a removed one again, on the same row and id) writes `scan_state='never'`, the other `scan_*` columns NULL, `removed_at` NULL and `added_at` = now.
-- **Sending needs MFF-core 0.1.242 or later with Nucleo set up (Nucleo 0.9.0 or later).** If a request cannot be sent, the folder is still added and the tab says why; "Rescan" asks again. A task must not assume that every added folder has a job.
+- **Sending needs MFF-core 0.1.245 or later with Nucleo set up (Nucleo 0.10.0 or later). Every request names the MFF user who made it (see "Nucleo jobs" in `MFF-Core_module-core-api.md`).** If a request cannot be sent, the folder is still added and the tab says why; "Rescan" asks again. A task must not assume that every added folder has a job.
 - There is no Stop and no nightly switch, and the module schedules nothing. Stopping a job is Nucleo's cancel; removing the folder (`removed_at`) also means stop. A periodic rescan, if wanted, is for Nucleo or CREMP to schedule.
 - **A folder scan covers all its datasets.** Quick or full is the scanner's choice, recorded in `scanned_mode`: full for a dataset never scanned, else quick, and a full now and then, because quick misses a file rewritten in place.
 
@@ -146,6 +146,7 @@ Ask the module's owner for any further column.
 
 ## 4. What may be looked at
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
+- **Nothing outside `/home`** (module 0.1.52 and later): the module accepts and looks at nothing whose path is not inside it, and a data folder is never `/home` itself. The scanner must do the same, comparing the path text before any disc call, whatever a row or an allowed place says (rows made by earlier versions may point elsewhere).
 - **`cryoem_rd_state`, row `places`**: `{"usable": true|false, "updatedAt": ms}`. **Look at nothing unless the row
   exists and `usable` is true.** The module writes it about a second after its backend starts and when the value
   changes; `updatedAt` is not a heartbeat. False means an old exclude (or folder, or disc) setting on the server

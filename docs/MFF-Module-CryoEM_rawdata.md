@@ -16,12 +16,13 @@ guessed ones. The scanner's rules (names, sizes and dates only; no file opened, 
 never looked at) are in the contract.
 
 ## Data folders ("Add folder")
+**Add folder** (module 0.1.52 and later) opens MFF-core's browser of the server's folders, which starts at `/home` and shows nothing above it, no hidden folder, no link and no excluded place. It needs MFF-core 0.1.244 or later; on an older one the button is off. There is no box for typing a path.
+
 Expected layout: data folder / year / dataset folder. A year folder can also be added by itself. Other folders at
 the top level are listed as datasets under "Year not recognised"; folders whose names start with a dot are left
 out. Files lying directly in a data or year folder get a "loose files" row.
 
-A folder can be added only if it is a real folder (not reached through a link), on a mounted disc, inside an
-**allowed place** and not in an **excluded place** (next section). The module remembers the disc it was on: while
+A folder can be added only if it is inside `/home` (and is not `/home` itself), a real folder (not reached through a link), on a mounted disc, inside an **allowed place** and not in an **excluded place** (next section). The module remembers the disc it was on: while
 that disc is not mounted there, nothing on it is judged or marked gone. "Remove folder" only takes it off the
 list; what was recorded and typed is kept and returns if the folder is added again.
 
@@ -30,9 +31,9 @@ Module 0.1.48 and later. Both lists are set in the tab itself, not on the server
 shared by the Raw data and cryoSPARC tabs**; a user with either manage permission can change them. Each change
 is kept with who made it, and written to the server log. Changing a list touches nothing on disc.
 
+- **`/home` is the only root** (module 0.1.52 and later): no allowed place, folder, folder where files may be removed or disc outside it is accepted. One listed earlier is marked "Not used" and nothing in it is looked at. `/home` itself can be an allowed place. Excluded places may be anywhere, since they only narrow what is looked at.
 - **Allowed places:** folders may be added only from these. An added folder is looked at only while an allowed
-  place still covers it. A place to be allowed must be a real folder, not reached through a link, not excluded and
-  not one of the server's system folders. "Add as folder" adds an allowed place as a folder without retyping it.
+  place still covers it. A place to be allowed must be in `/home`, a real folder, not reached through a link and not excluded. "Add as folder" adds an allowed place as a folder without retyping it. It says, like Add folder, whether a scan was asked for.
 - **Excluded places:** never looked at in any way, not even to see whether they exist. They are matched by the
   path as written, so give the real path: a path that goes through a link does not exclude where the link leads.
 - Excluding a place, or removing an allowed place, stops the disc work under way; it is done again, if still
@@ -65,7 +66,7 @@ The "Data folders" table shows, for each folder, the scanner's account of it:
 - **Scan:** Not scanned yet, Scanning (since when), Scanned, Scan incomplete, Scan failed, or The scanner could
   not reach it, with the scanner's reason.
 - **Last scan:** when the last one ended.
-- **Scan job:** under "Scan", Nucleo's job for the folder: queued, running (with its progress), paused, failed or cancelled, with the error. "(last known)" means Nucleo cannot be asked now. A finished job is not shown when the scanner's own account says enough.
+- **Scan job:** under "Scan", Nucleo's job for the folder: queued, running (with its progress), paused, failed or cancelled, with the error. "(last known)" means Nucleo cannot be asked now. This can apply to some jobs only (module 0.1.53); the tab then says not every job could be looked up and shows the others normally. A finished job is not shown when the scanner's own account says enough.
 - **Adding a folder** and **Rescan** (manage permission) ask Nucleo to run the scan. A folder has one unfinished job at a time. If the request cannot be sent, the folder stays added, the tab says why, and Rescan asks again. Rescan is off while a job is under way, for a folder that may not be looked at or whose disc is away, and where MFF-core is too old to send jobs.
 "Scanning" is what the scanner last wrote, not proof that it is still running.
 
@@ -86,8 +87,7 @@ The commonest unrecognised extensions are listed in the tab, to improve the rule
 
 Kept per user: view, open dataset and folder, filters, folded years, search, page, each table's sort, and an
 unsaved correction of a dataset's fields.
-Also kept: whether each places list and the folder list are open, and paths typed but not
-added.
+Also kept: whether each places list and the folder list are open, paths typed in the places boxes but not added, and whether the folder browser is open. MFF-core keeps the browser's last folder and sort.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
@@ -96,7 +96,7 @@ added.
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
 ## Configuration
-The tab has no module setting: the places it may look in are set in the tab ("Allowed and excluded places"). To send scans it needs MFF-core 0.1.242 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.9.0 or later, and CREMP's scan task installed in it.
+The tab has no module setting: the places it may look in are set in the tab ("Allowed and excluded places"). Adding a folder needs MFF-core 0.1.244 or later. To send scans it needs MFF-core 0.1.245 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.10.0 or later, and CREMP's scan task installed in it. Nucleo may refuse the person asking; the tab then shows why.
 
 ## Tables
 `cryoem_places`, `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created

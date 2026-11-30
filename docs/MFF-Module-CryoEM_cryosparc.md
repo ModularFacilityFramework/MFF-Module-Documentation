@@ -13,7 +13,7 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
   not mean it is safe to remove. While a disc is not mounted or records cannot be read, nothing is concluded.
 - **Dashboard:** discs, sizes by group (chart), states, and how complete the figures are. Figures are read again
   when the page comes into focus; folders counted more than 6 hours ago are counted again in the background.
-- **Add folder:** a user with the manage permission can add folders to search (module 0.1.46 and later). They
+- **Add folder:** a user with the manage permission can add folders to search (module 0.1.46 and later). From module 0.1.52 the folder is chosen in MFF-core's browser (MFF-core 0.1.244 or later), which starts at `/home`; it must be inside `/home` and not `/home` itself. They
   must be inside an allowed place and not excluded; both lists are set in the tab and shared with the Raw data
   tab (module 0.1.48 and later; see "Allowed and excluded places" in `MFF-Module-CryoEM_rawdata.md`). The
   projects in added folders are listed and their links count in the link check. **Delete and Remove intermediate
@@ -24,17 +24,14 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
   in the link check, so no files can be removed while it is there.
 - **Folders where files may be removed** and **Discs that must be mounted** (module 0.1.49 and later): two lists
   in the tab, replacing the server settings `ROOTS` and `MOUNTS`. Only `cryosparc_manage` can change them; each
-  change is kept with who made it, and logged. A folder listed for removals is searched for projects too. To be
-  listed it must be a real folder (no link), on a mounted disc, not excluded, not a system folder, and not overlap
-  one already listed or one added to be searched (remove that first). Its disc is added to the disc list with it.
-  It need not be inside an allowed place. Only a mount point of that moment can be listed as a disc. While a
+  change is kept with who made it, and logged. A folder listed for removals is searched for projects too. To be listed it must be inside `/home` and not `/home` itself, a real folder (no link), on a mounted disc, not excluded, and not overlapping one already listed or one added to be searched (remove that first). Its disc is added to the disc list with it.
+  It need not be inside an allowed place. Only a mount point of that moment, in `/home`, can be listed as a disc. While a
   listed disc is not mounted, nothing on it is judged or acted on; take a disc off the list only if it is no longer
-  used. Listing a folder does not switch any action on. With folders listed and no disc listed, the page warns.
+  used. Listing a folder does not switch any action on. With folders listed and no disc listed, the page warns. A folder or disc listed earlier that is outside `/home` is marked "Not used" and not looked at. For a folder where files may be removed the page also says to take it off the list, and it is a gap in the link check.
 - Folders start "Not assigned"; a user with the manage permission assigns research groups.
 - Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
   open confirmation and anything typed in it are not kept.
-  Also kept: each panel (allowed places, folders, the two lists above, excluded places: open or closed, and a path
-  typed but not added).
+  Also kept: each panel (allowed places, folders, the two lists above, excluded places: open or closed, and a path typed but not added), and whether the folder browser is open.
 
 ## Permissions (Setup → Preferences → Access)
 - `cryosparc`: see the page and recount a folder.
