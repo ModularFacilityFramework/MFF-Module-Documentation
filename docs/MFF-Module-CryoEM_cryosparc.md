@@ -13,20 +13,23 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
   not mean it is safe to remove. While a disc is not mounted or records cannot be read, nothing is concluded.
 - **Dashboard:** discs, sizes by group (chart), states, and how complete the figures are. Figures are read again
   when the page comes into focus; folders counted more than 6 hours ago are counted again in the background.
-- **Add folder:** a user with the manage permission can add folders to search besides the configured ones
-  (module 0.1.46 and later; the same checks as for the Raw data tab's data folders, see
-  `MFF-Module-CryoEM_rawdata.md`). Their projects are listed and their links count in the link check. **Delete
-  and Remove intermediate files are never offered in an added folder**: files are removed only inside
-  configured folders. While an added folder's disc is away nothing on it is concluded. Removing a folder stops
-  the search there and narrows the link check; the confirmation says so.
+- **Add folder:** a user with the manage permission can add folders to search (module 0.1.46 and later). They
+  must be inside an allowed place and not excluded; both lists are set in the tab and shared with the Raw data
+  tab (module 0.1.48 and later; see "Allowed and excluded places" in `MFF-Module-CryoEM_rawdata.md`). The
+  projects in added folders are listed and their links count in the link check. **Delete and Remove intermediate
+  files are never offered in an added folder**: files are removed only inside folders set on the server (`ROOTS`).
+  While an added folder's disc is away nothing on it is concluded. Removing a folder stops the search there and
+  narrows the link check; the confirmation says so. A folder still listed that may no longer be looked at is a gap
+  in the link check, so no files can be removed while it is there.
 - Folders start "Not assigned"; a user with the manage permission assigns research groups.
 - Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
   open confirmation and anything typed in it are not kept.
-  Also kept: the folder panel (open or closed, and a path typed but not added).
+  Also kept: each panel (allowed places, folders, excluded places: open or closed, and a path typed but not added).
 
 ## Permissions (Setup → Preferences → Access)
 - `cryosparc`: see the page and recount a folder.
-- `cryosparc_manage`: also assign groups, recount everything and use the actions.
+- `cryosparc_manage`: also assign groups, recount everything, change the allowed and excluded places, add and
+  remove folders, and use the actions.
 Calls by other modules, background calls and AI are refused. Under "view as" no action can be started.
 
 ## Actions
@@ -43,6 +46,10 @@ action under way. **A check that cannot be made counts as failed.** For Delete a
 also requires: the folder really is where the record says, inside a searched place; no project folder or mounted
 disc inside it, and it is inside no other project folder; a complete link check not older than 24 hours ("Recount
 all") showing no link from another project folder into it; and no job of another project naming a file in it.
+
+An excluded place inside a project folder also stops its files being removed (what is in it cannot be checked).
+After a place is taken off the excluded list, link counts made before that no longer count: the folders are
+counted again first.
 
 **These checks cannot see** file paths written inside cryoSPARC's own result files, users of the files outside the
 searched project folders, or a job queued just after the check. Nobody should use a project while it is acted on.
@@ -64,13 +71,12 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | `URL` | cryoSPARC's API address: `https`, or `http` only to the same machine |
 | `EMAIL` | an administrator account made in cryoSPARC for MFF alone |
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
-| `ROOTS` | folders to search for project folders, comma-separated |
+| `ROOTS` | optional: folders searched for project folders besides those added in the tab, comma-separated. **Files are removed only inside these** |
 | `MOUNTS` | mount points that must be present |
-| `EXCLUDE` | places never looked at in any way (also applies to the Raw data tab and Add folder) |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
 
-`MODULE_CRYOEM_FOLDER_PLACES` (no `CRYOSPARC_` in the name) lists the places folders may be added from, comma-separated. Empty: nothing can be added.
+Allowed and excluded places are not server settings: they are set in the tab (see above).
 
 The module makes only the cryoSPARC calls it needs. More about this account: see the internal notes.
 
@@ -79,5 +85,5 @@ Try it on a throwaway project made for the purpose, with dummy or copied data an
 `TEST_PATH`. There is no test cryoSPARC: never try an action on real data. Switch on one action at a time.
 
 ## Tables
-`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log), `cryoem_added_folders`.
+`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log), `cryoem_added_folders`, `cryoem_places`.
 Created when the module is updated and its schema applied.

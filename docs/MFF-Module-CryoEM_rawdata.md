@@ -17,10 +17,33 @@ Expected layout: data folder / year / dataset folder. A year folder can also be 
 the top level are listed as datasets under "Year not recognised"; folders whose names start with a dot are left
 out. Files lying directly in a data or year folder get a "loose files" row.
 
-A folder can be added only if it is a real folder (not reached through a link), on a mounted disc, not excluded,
-and inside one of the places the server's configuration allows. The module remembers the disc it was on: while
+A folder can be added only if it is a real folder (not reached through a link), on a mounted disc, inside an
+**allowed place** and not in an **excluded place** (next section). The module remembers the disc it was on: while
 that disc is not mounted there, nothing on it is judged or marked gone. "Remove folder" only takes it off the
 list; what was recorded and typed is kept and returns if the folder is added again.
+
+## Allowed and excluded places
+Module 0.1.48 and later. Both lists are set in the tab itself, not on the server. There is **one pair of lists,
+shared by the Raw data and cryoSPARC tabs**; a user with either manage permission can change them. Each change
+is kept with who made it, and written to the server log. Changing a list touches nothing on disc.
+
+- **Allowed places:** folders may be added only from these. An added folder is looked at only while an allowed
+  place still covers it. A place to be allowed must be a real folder, not reached through a link, not excluded and
+  not one of the server's system folders. "Add as folder" adds an allowed place as a folder without retyping it.
+- **Excluded places:** never looked at in any way, not even to see whether they exist. They are matched by the
+  path as written, so give the real path: a path that goes through a link does not exclude where the link leads.
+- Excluding a place, or removing an allowed place, stops the disc work under way; it is done again, if still
+  permitted, with the new lists. Folders and datasets that may no longer be looked at stay listed, shown with the
+  reason ("Not looked at"), and nothing in them is judged or marked gone.
+- Until the server has read the lists, nothing is looked at.
+
+Give the two manage permissions with care: see the internal notes.
+
+**Updating from an earlier version:** apply the module's schema (new table). The old setting
+`MODULE_CRYOEM_CRYOSPARC_EXCLUDE`, if present, is copied to the excluded list once, so no protection is lost; the
+list in the tab is what counts afterwards, and a place removed there stays removed. If the old line has an entry
+that is not a usable full path, nothing is looked at until it is corrected or the line removed.
+`MODULE_CRYOEM_FOLDER_PLACES` is not copied: allow the places in the tab. Both lines can then be deleted.
 
 ## Datasets: fields read from the folder name
 - **Place:** the part before the first underscore (empty if there is none).
@@ -64,20 +87,19 @@ again from the stored names, without a new scan.
 
 Kept per user: view, open dataset and folder, filters, folded years, search, page, each table's sort, and an
 unsaved correction of a dataset's fields.
+Also kept: whether each places list and the folder list are open, and paths typed but not
+added.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
-- `rawdata_manage`: also add and remove folders, look for datasets, scan, stop, switch the nightly refresh and
-  correct fields.
+- `rawdata_manage`: also change the allowed and excluded places, add and remove folders, look for datasets, scan,
+  stop, switch the nightly refresh and correct fields.
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
-## Configuration (the backend's single `.env`, restart needed)
-| Name | Meaning |
-|---|---|
-| `MODULE_CRYOEM_FOLDER_PLACES` | places folders may be added from, comma-separated. **Empty: nothing can be added** |
-| `MODULE_CRYOEM_CRYOSPARC_EXCLUDE` | places never looked at in any way (shared with the cryoSPARC page) |
+## Configuration
+The tab needs no server setting. The places it may look in are set in the tab ("Allowed and excluded places").
 
 ## Tables
-`cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created
-when the module is updated and its schema applied. The year, place, sample and date typed by users are the only
-hand-made data; the directory and file records can be rebuilt by scanning.
+`cryoem_places`, `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created
+when the module is updated and its schema applied. The year, place, sample and date typed by users are
+hand-made data, as are the places (`cryoem_places`); the directory and file records can be rebuilt by scanning.
