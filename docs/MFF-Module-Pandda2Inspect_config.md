@@ -80,7 +80,7 @@ signed cookie described in "Who can load the app's files".
 
 ## `POST /decisions`
 
-`POST /decisions?projectId=<id>`, for a user who can write to that project (checked with `coreApi.projects.access`). Saves the JSON body as a new file in `MODULE_PANDDA2INSPECT_DECISIONS_DIR`, named `<username>_<timestamp>.json` (e.g. `jsmith_2026-11-05T13-40-12-345Z.json`), records its project and lists it in Science. Returns `{ fileName, inspectionId, projectId, registered, registrationError }`; `registered: false` means the decision is saved but is not listed in Science, and the tab shows a warning. Nothing is ever overwritten. Characters unsafe in a file name are replaced with `_` in the username, since core doesn't restrict them. Limited to core's global 1 MB JSON body size. `400` if the setting isn't configured or no project is given, `404` for a project the user can't read, `403` for one they can only read, `409` for an archived project or the Project template, `503` if projects aren't available.
+`POST /decisions?projectId=<id>`, for a user who can write to that project (checked with `coreApi.projects.access`). Saves the JSON body as a new file in `MODULE_PANDDA2INSPECT_DECISIONS_DIR`, named `<username>_<timestamp>.json` (e.g. `jsmith_2026-11-05T13-40-12-345Z.json`; the timestamp in the file name is a storage format, ISO-based), records its project and lists it in Science. Returns `{ fileName, inspectionId, projectId, registered, registrationError }`; `registered: false` means the decision is saved but is not listed in Science, and the tab shows a warning. Nothing is ever overwritten. Characters unsafe in a file name are replaced with `_` in the username, since core doesn't restrict them. Limited to core's global 1 MB JSON body size. `400` if the setting isn't configured or no project is given, `404` for a project the user can't read, `403` for one they can only read, `409` for an archived project or the Project template, `503` if projects aren't available.
 
 The embedded app itself knows nothing about this: it still tries to download
 `decision.json`, and `frontend/components/catchDecisionDownload.js` stops that
@@ -99,7 +99,7 @@ tab shows an error above the app.
 decisions" button. Every `.json` file in
 `MODULE_PANDDA2INSPECT_DECISIONS_DIR` in one zip
 (`pandda2inspect_decisions_<timestamp>.zip`, UTC, e.g.
-`pandda2inspect_decisions_2026-11-10T15-20-03-123Z.zip`), built by `backend/services/zip.js`
+`pandda2inspect_decisions_2026-11-10T15-20-03-123Z.zip`; again a file-name storage format, ISO-based), built by `backend/services/zip.js`
 rather than a zip dependency. `404` if no decision has been saved yet,
 `400` if the setting isn't configured.
 

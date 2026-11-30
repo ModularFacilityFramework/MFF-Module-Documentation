@@ -131,7 +131,7 @@ Setup -> Model (switch permission as before):
 - Tested against a stand-in built to the slurm module's contract; not yet against the live cluster, which needs slurm 0.1.49 or newer and ai 0.1.33 or newer deployed.
 
 ## Date and time
-- Every request, for every model (Qwen, Mistral, DeepSeek), starts its system prompt with a line made fresh for that request. It gives the current date and time in Europe/London (with GMT/BST), today's date as YYYY-MM-DD, and when the user's message was sent, and tells the model never to say it does not know the date or time.
+- Every request, for every model (Qwen, Mistral, DeepSeek), starts its system prompt with a line made fresh for that request. It gives the current date and time in Europe/London (with GMT/BST), today's date in ISO form `YYYY-MM-DD` (a machine format inside the text sent to the model's API), and when the user's message was sent, and tells the model never to say it does not know the date or time.
 - This comes before the per-model system prompt, and it is added even when that prompt is empty.
 - The chat shows each question's time, and each answer's time in its footer: the time alone for today, otherwise date and time, in the viewer's own clock.
 - The scope check counts questions about the date, time or calendar as in scope.
@@ -158,7 +158,7 @@ Setup -> Model (switch permission as before):
 - If the model is out of tool rounds, it is told that no more tool calls are possible and to answer from what it has.
 
 ## MCP servers
-- The module has its own small MCP client (Model Context Protocol, Streamable HTTP, protocol 2025-06-18: `initialize`, `tools/list`, `tools/call`). The servers form families, and each family is ONE ordinary tool of the module:
+- The module has its own small MCP client (Model Context Protocol, Streamable HTTP, protocol version string `2025-06-18` (the protocol's own API value, year-first): `initialize`, `tools/list`, `tools/call`). The servers form families, and each family is ONE ordinary tool of the module:
   - its function name for the model is `mcp_<family>`; it has two parameters: `operation` (one per server tool, plus `help`) and `arguments` (an object with that operation's parameters);
   - the operation name is the server tool's name without the part all tools of the family share (`ebi-pdbe-`) and without a trailing hash; a name that would be taken twice keeps the full name;
   - the tool's description gives the family's servers, the servers' own short instructions, and one line per operation: its parameters (`?` = optional, `:type` when not text, `=a|b` the allowed values when there are at most 15) and what it does (the first sentence for a family of more than 10 operations, else the whole description, up to 600 characters). The operation `help` with `{"operation": "<name>"}` gives one operation's full description and parameter schema. A call missing a required parameter gets that help back as its error;

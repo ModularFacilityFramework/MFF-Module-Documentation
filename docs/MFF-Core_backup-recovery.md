@@ -54,6 +54,8 @@ Required variables:
   ```
   The script verifies checksum when available and prompts for confirmation.
 
+In these file names, `YYYYMMDD_HHMMSS` is a storage format (the file name's own timestamp), not a way of writing dates for readers.
+
 ## Scheduling
 Use cron or systemd timers on your server.
 
