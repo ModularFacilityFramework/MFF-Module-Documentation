@@ -44,10 +44,10 @@ There is no setup screen yet: its layout has not been designed.
 
 ## Plate format and screen lists (v0.1.15, not deployed)
 For MX's "Register plate for imaging" form. Read routes for the MX module only (delegated calls; MX decides which of its users may call):
-- `GET /crystaleye/external/containers` → `{containers: [{id, name, rows, columns, drops}], listedAt}`. `id` is RockMaker's container id. Containers that take no drop are left out.
+- `GET /crystaleye/external/containers` → `{containers: [{id, name, rows, columns, drops}], listedAt}`. `id` is RockMaker's container id. Containers that take no drop, or that RockMaker has disabled (from v0.1.16), are left out.
 - `GET /crystaleye/external/screens` → `{screens: [{id, name}], listedAt}`
 
-They come from the tables `crystaleye_containers` and `crystaleye_screens` (`rockmaker_id`, `name`, for containers also `plate_rows`, `plate_columns`, `max_drops`, then `last_seen_at`, `gone_at`; UTC; rows are never deleted). The module cannot read RockMaker itself: a CrystalEye desktop tool is to fill these tables through Nucleo. That tool is not built yet, so both lists are empty and `listedAt` is null.
+They come from the tables `crystaleye_containers` and `crystaleye_screens` (`rockmaker_id`, `name`, for containers also `plate_rows`, `plate_columns`, `max_drops`, `enabled` (RockMaker's own enable flag), then `last_seen_at`, `gone_at`; UTC; rows are never deleted). The module cannot read RockMaker itself: a CrystalEye desktop tool is to fill these tables through Nucleo. That tool is not built yet, so both lists are empty and `listedAt` is null.
 
 ## Backend
 - `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
