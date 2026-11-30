@@ -102,7 +102,7 @@ Ask the module's owner for any further column.
 ## 2. How a scan is asked for
 **Decided (30/11/2026):** on **Add folder** and on **Rescan** the module sends the scan request to Nucleo through MFF-core. Nothing watches the tables.
 
-- The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row. On "Remove folder" the module cancels the folder's unfinished job, after setting `removed_at`; if it cannot, the task must still stop on seeing `removed_at`.
+- The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row (one exception: section 3). On "Remove folder" the module cancels the folder's unfinished job, after setting `removed_at`; if it cannot, the task must still stop on seeing `removed_at`.
 - The task scans the folder it is given, if that row has `tab='rawdata'` and `removed_at IS NULL`.
 - **Add folder** (also adding a removed one again, on the same row and id) writes `scan_state='never'`, the other `scan_*` columns NULL, `removed_at` NULL and `added_at` = now.
 - **Sending needs MFF-core 0.1.245 or later with Nucleo set up (Nucleo 0.10.0 or later). Every request names the MFF user who made it (see "Nucleo jobs" in `MFF-Core_module-core-api.md`).** If a request cannot be sent, the folder is still added and the tab says why; "Rescan" asks again. A task must not assume that every added folder has a job.
@@ -122,9 +122,15 @@ Ask the module's owner for any further column.
 - At the start: `scan_state='running'`, `scan_started_at`=now, `scan_error`=NULL. **Leave `scan_finished_at`**: the
   tab shows it as "Last scan".
 - At the end: the state, `scan_finished_at`=now, `scan_error` = NULL for `ok`, else plain sentences for a person.
-- `running` is not proof of life: a killed job can leave it. The tab only says since when. Rescan stays possible.
-- **A job must not write on a folder removed, or removed and added again, while it ran.** Make every folder update
-  conditional on `removed_at IS NULL` and on `added_at` being what you read at the start.
+- A scan that cannot run (for example, a table cannot be read) sets the folder's `scan_state` to `error`, puts the reason in `scan_error` and sets `scan_finished_at`, where it can still write the row.
+- A job cancelled before it looked at anything sets `incomplete` with `scan_error` "The scan was stopped before it started: nothing was looked at."
+- `running` is not proof of life: a killed job can leave it. `running` itself only says since when. Rescan stays possible.
+- The folder's row cannot show every failure: a job that never starts leaves it unchanged, and a killed job, or a record write that Nucleo refuses, leaves `running`. Only the Nucleo job tells these apart; the module's tab shows the job's state beside the scanner's own account.
+- **A job must not write on a folder removed, or removed and added again, while it ran** (one exception below).
+  Every write to a folder's row requires its `id`, `tab = 'rawdata'`, `removed_at IS NULL` and the `added_at` the job read.
+  One exception: a job that has never been able to read the row, so does not know `added_at`, may write the `error` of
+  a scan that cannot run (above) on `id`, `tab` and `removed_at IS NULL` alone. A job that has read the row always
+  requires `added_at`.
 
 ## 4. What may be looked at
 **Changed in module 0.1.59: the lists of places are gone.** There is no `cryoem_places` table and no `cryoem_rd_state` table or `places` row, and no allowed or excluded places. **Do not read either table**, even where an older database still has them. A scanner that waits for the `places` row, or requires an `allowed` row, would scan nothing: it must change.
@@ -133,6 +139,7 @@ Ask the module's owner for any further column.
 
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
 - **Nothing outside `/home`**: a data folder is inside `/home` and never `/home` itself. Compare the path text ('/' boundary) before any disc call, whatever a row says (rows made by earlier versions may point elsewhere). Everything inside such a folder may be looked at, subject to the rules below.
+- A stored dataset path outside the added folder is passed over and never judged gone.
 - A missing disc is found by the disc identity rules below.
 - **Read the folder's row again before each batch of disc work (finding the datasets, or a batch of at most 500 directories or about 20,000 entries; not before every single listing). If it cannot be read, look at nothing.** If the folder is removed, stop the work on it.
 
@@ -255,7 +262,7 @@ module change before the page can name it.
   entry, and a level with loose entries gets one "loose" dataset.
 - Found: insert, or update folder_id, container, name, folder_year, loose and clear gone_since (hand edits and
   scan columns stay).
-- A known dataset becomes gone only if it was not found, is not on another disc mounted inside, and either its own container was listed successfully, or the added folder itself
+- A known dataset becomes gone only if it was not found, its stored path is inside the added folder, it is not on another disc mounted inside, and either its own container was listed successfully, or the added folder itself
   was listed and that year folder is no longer in it. Marking gone also sets run_open 0.
 - Problems met while finding datasets belong in the folder's `scan_error` (state `incomplete`).
 
