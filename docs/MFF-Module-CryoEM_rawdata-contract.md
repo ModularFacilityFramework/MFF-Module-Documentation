@@ -6,7 +6,7 @@ The module **does not scan**. It adds and removes folders and places, shows what
 people's typed corrections. The scanner is the only writer of the scan records. Table definitions are the module's
 schema (`backend/db/schema.sql`, which is the authority); the module owns it.
 
-## 2. Final table definitions
+## 1. Final table definitions
 ```sql
 CREATE TABLE IF NOT EXISTS cryoem_places (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS cryoem_rd_state (
 Ask the module's owner for any further column.
 `cryoem_places` and `cryoem_added_folders` hold what people set; you never insert or delete in them.
 
-## 3. How a scan is asked for
+## 2. How a scan is asked for
 What the module writes today:
 - **Add folder** (also adding a removed one again, on the same row and id): `scan_state='never'`, the other
   `scan_*` columns and `rescan_requested_at` NULL, `removed_at` NULL, `added_at` = now.
@@ -134,7 +134,7 @@ What the module writes today:
 through MFF-core is being decided. Do not depend on `rescan_requested_at`. The rest of this contract is the same
 either way.
 
-## 4. Folder scan state (`cryoem_added_folders`, shown in the tab)
+## 3. Folder scan state (`cryoem_added_folders`, shown in the tab)
 | `scan_state` | Meaning (the tab's wording in brackets) |
 |---|---|
 | `never` | set only by the module ("Not scanned yet") |
@@ -151,7 +151,7 @@ either way.
 - **A job must not write on a folder removed, or removed and added again, while it ran.** Make every folder update
   conditional on `removed_at IS NULL` and on `added_at` being what you read at the start.
 
-## 5. What may be looked at
+## 4. What may be looked at
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
 - **`cryoem_rd_state`, row `places`**: `{"usable": true|false, "updatedAt": ms}`. **Look at nothing unless the row
   exists and `usable` is true.** The module writes it about a second after its backend starts and when the value
@@ -187,7 +187,7 @@ List directories and `lstat` entries. Open no file, follow no link, write nothin
 a directory, check that the whole way to it is real directories with no link. A link is recorded as a file row of
 kind link; its target is never asked for.
 
-## 6. Meaning of the columns
+## 5. Meaning of the columns
 ### Common
 - Times: integer **milliseconds since 1970 (UTC)**. Only `cryoem_rd_dirs.mtime_ns` is different: the directory's
   own modification time in **nanoseconds, as a decimal string**.
@@ -274,7 +274,7 @@ The rules are yours to apply (the module only shows the numbers). If you change 
 the kinds out again from stored names (folders = `rel` split at '/'), and tell the module's owner: a **new** number needs a
 module change before the page can name it.
 
-## 7. Scan rules
+## 6. Scan rules
 **Never delete a row.** What is no longer there gets `gone_since`.
 
 ### Finding datasets
@@ -316,7 +316,7 @@ module change before the page can name it.
   recompute totals; scan_state 'incomplete', problems = reason first; run_open 0. What was written stays.
 - Do not scan a dataset that is gone, excluded, or whose folder is removed or not available.
 
-## 8. Rights the scanner's database account needs
+## 7. Rights the scanner's database account needs
 Nothing more than: read `cryoem_places`, `cryoem_rd_state` and `cryoem_added_folders`; update only the four
 `scan_*` columns of `cryoem_added_folders`; read, insert and update `cryoem_rd_datasets` (never the six typed
 columns, granted column by column), `cryoem_rd_dirs` and `cryoem_rd_files`; temporary tables if the writing tool
