@@ -7,8 +7,7 @@ module; the records are meant as a starting point for it later, and may change.
 **The module does not scan.** A scanner outside it (CREMP, run by Nucleo) writes the records into the module's
 tables; the tab shows them. What the scanner must do is in `MFF-Module-CryoEM_rawdata-contract.md`.
 
-**State of this version:** built and tested on made-up folder trees, with a stand-in for the scanner. It has not
-shown real data and has not run in a real core. Until the outside scanner is working, nothing is recorded.
+**State of this version:** built and tested on made-up folder trees, with stand-ins for the scanner and for MFF-core's Nucleo helper. It has not shown real data, has not run in a real core and has not sent a job to a real Nucleo.
 
 ## Read-only
 The module reads no file listing of the data. Its only disc work is checking a folder or place as it is added. It
@@ -66,11 +65,11 @@ The "Data folders" table shows, for each folder, the scanner's account of it:
 - **Scan:** Not scanned yet, Scanning (since when), Scanned, Scan incomplete, Scan failed, or The scanner could
   not reach it, with the scanner's reason.
 - **Last scan:** when the last one ended.
-- **Rescan** (manage permission) is for asking for another scan. **No scan starts yet:** MFF is to send the request to Nucleo on "Add folder" and "Rescan", and that is not built. Until it is, the button only notes the time it was pressed, and the tab says so. It is off for a folder never scanned, and for one that may not be looked at or whose disc is away.
+- **Scan job:** under "Scan", Nucleo's job for the folder: queued, running (with its progress), paused, failed or cancelled, with the error. "(last known)" means Nucleo cannot be asked now. A finished job is not shown when the scanner's own account says enough.
+- **Adding a folder** and **Rescan** (manage permission) ask Nucleo to run the scan. A folder has one unfinished job at a time. If the request cannot be sent, the folder stays added, the tab says why, and Rescan asks again. Rescan is off while a job is under way, for a folder that may not be looked at or whose disc is away, and where MFF-core is too old to send jobs.
 "Scanning" is what the scanner last wrote, not proof that it is still running.
 
-There are no Scan, Stop, "Find datasets" or nightly controls. Removing a folder is the module's only way to tell
-the scanner to leave it. Datasets appear once the scanner records them.
+There are no Scan, Stop, "Find datasets" or nightly controls. "Remove folder" cancels the folder's unfinished job. Datasets appear once the scanner records them.
 
 ## File kinds
 The scanner guesses each file's kind from its name, extension and enclosing folders only: movie, micrograph, gain
@@ -97,11 +96,11 @@ added.
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
 ## Configuration
-The tab needs no server setting. The places it may look in are set in the tab ("Allowed and excluded places").
+The tab has no module setting: the places it may look in are set in the tab ("Allowed and excluded places"). To send scans it needs MFF-core 0.1.242 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.9.0 or later, and CREMP's scan task installed in it.
 
 ## Tables
 `cryoem_places`, `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`, `cryoem_rd_state`. Created
 when the module is updated and its schema applied. The year, place, sample and date typed by users are
 hand-made data, as are the places and added folders; the directory and file records can be rebuilt by scanning.
 Updating from 0.1.46–0.1.48: apply the schema (new columns on `cryoem_added_folders`). Columns no longer used stay
-in the database.
+in the database. From 0.1.49 or 0.1.50 to 0.1.51 the schema needs no change.

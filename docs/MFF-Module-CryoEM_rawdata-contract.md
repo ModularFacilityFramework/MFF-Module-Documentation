@@ -1,4 +1,4 @@
-# CryoEM "Raw data": table contract for an outside scanner (module 0.1.49, commit 1551121, 30/11/2026)
+# CryoEM "Raw data": table contract for an outside scanner (module 0.1.51, commit 5dae340, 30/11/2026)
 
 For whoever writes the scanner that fills the Raw data tables (module 0.1.49 and later).
 
@@ -36,7 +36,6 @@ CREATE TABLE IF NOT EXISTS cryoem_added_folders (
   scan_started_at BIGINT NULL,
   scan_finished_at BIGINT NULL,
   scan_error TEXT NULL,
-  rescan_requested_at BIGINT NULL, -- will be dropped: do not declare, read or use it (section 2)
   UNIQUE KEY uq_tab_path (tab, path_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -114,18 +113,17 @@ CREATE TABLE IF NOT EXISTS cryoem_rd_state (
   value TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
+A database that had 0.1.49 or 0.1.50 applied still has a column `rescan_requested_at`; it is not used.
 Ask the module's owner for any further column.
 `cryoem_places` and `cryoem_added_folders` hold what people set; you never insert or delete in them.
 
 ## 2. How a scan is asked for
 **Decided (30/11/2026):** on **Add folder** and on **Rescan** the module sends the scan request to Nucleo through MFF-core. Nothing watches the tables.
 
-**Not built yet:** MFF-core's helper for this does not exist. In modules 0.1.49 and 0.1.50 nothing starts a scan.
-
-- The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row. The module is also to cancel the folder's job on "Remove folder".
+- The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row. On "Remove folder" the module cancels the folder's unfinished job, after setting `removed_at`; if it cannot, the task must still stop on seeing `removed_at`.
 - The task scans the folder it is given, if that row has `tab='rawdata'` and `removed_at IS NULL`.
 - **Add folder** (also adding a removed one again, on the same row and id) writes `scan_state='never'`, the other `scan_*` columns NULL, `removed_at` NULL and `added_at` = now.
-- **`rescan_requested_at` will be dropped. A scanner must not declare, read or use it.** In 0.1.49 and 0.1.50 "Rescan" only sets it.
+- **Sending needs MFF-core 0.1.242 or later with Nucleo set up (Nucleo 0.9.0 or later).** If a request cannot be sent, the folder is still added and the tab says why; "Rescan" asks again. A task must not assume that every added folder has a job.
 - There is no Stop and no nightly switch, and the module schedules nothing. Stopping a job is Nucleo's cancel; removing the folder (`removed_at`) also means stop. A periodic rescan, if wanted, is for Nucleo or CREMP to schedule.
 - **A folder scan covers all its datasets.** Quick or full is the scanner's choice, recorded in `scanned_mode`: full for a dataset never scanned, else quick, and a full now and then, because quick misses a file rewritten in place.
 
