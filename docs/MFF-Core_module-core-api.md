@@ -37,6 +37,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     serverFolders: { route, list, check }, // pick a folder on the server, under /home - see "Server folders under /home" (core v0.1.244)
     toChartSlices, chartResponse,         // build the data a DrillDownPie loads - see "Charts: the shared drill-down pie"
     apiBasePath,                          // e.g. "/mff-api" - the prefix your own routes are mounted under
+    appsOrigin,                           // "http(s)://host[:port]" or null - see "A second address for proxied applications" (core v0.1.255)
     config: {
         apiBasePath, appName, bannerTitle, superuserRole, nodeEnv
     }
@@ -271,9 +272,29 @@ The path must also be in the manifest's `identifiedRoutes`. On it, every method,
 
 **Unsafe paths** (core v0.1.253): an unsafe path is one with a `.` or `..` segment (encoded or not, with or without `;parameters`, or with a NUL), or with a raw `#`. Identified routes, service-token routes and WebSocket upgrades answer `400`. A `publicRoutes` or `queryTokenRoutes` entry does not match it, so it needs core's token in the `Authorization` header (`401` without). A module that forwards or opens a path taken from the request must check it itself. For what core's check does not cover, see the internal notes.
 
-**Cross-site check:** with `Sec-Fetch-Site`, it must be `same-origin` (`none` for GET/HEAD/OPTIONS only), or the `Origin` must be the app's own. Without it, an `Origin` must be the app's own, and any method other than GET/HEAD/OPTIONS must send one. The app's own = the request's `Host`, `FRONTEND_URL` or a `CORS_ORIGINS` entry (`X-Forwarded-Host` is not read). GETs on these paths must not change anything. Core sets `Referrer-Policy: same-origin` on these responses so the application's own form posts send a real `Origin`; do not pass on a proxied `Referrer-Policy: no-referrer`.
+**Cross-site check** (for the apps port, see below)**:** with `Sec-Fetch-Site`, it must be `same-origin` (`none` for GET/HEAD/OPTIONS only), or the `Origin` must be the app's own. Without it, an `Origin` must be the app's own, and any method other than GET/HEAD/OPTIONS must send one. The app's own = the request's `Host`, `FRONTEND_URL` or a `CORS_ORIGINS` entry (`X-Forwarded-Host` is not read). GETs on these paths must not change anything. Core sets `Referrer-Policy: same-origin` on these responses so the application's own form posts send a real `Origin`; do not pass on a proxied `Referrer-Policy: no-referrer`.
 
-**The module's part:** HttpOnly, SameSite, short-lived cookie (to end it when the user's sign-in ends, see "When a user's sign-in ends"; keep your own time limit too) whose Path reaches every route that needs it, including a WebSocket path; check that the ticket/cookie belongs to the resource in `params`; never create a ticket or cookie while `req.user.viewAs` is set (it would bypass read-only "view as"); do not mount `coreApi.authenticateToken` on these routes (header only); core's global `express.json` has already read JSON bodies, so a proxy must send `req.body` on; `identify` runs on every asset request, so keep it fast. Core's request log shows `?token=` and `?ticket=` as `[redacted]`. Sources: `App_backend/src/core/services/moduleIdentify.js`, `crossSite.js`, `tests/moduleIdentify.test.js`.
+**The module's part:** HttpOnly, SameSite, short-lived cookie (to end it when the user's sign-in ends, see "When a user's sign-in ends"; keep your own time limit too) whose Path reaches every route that needs it, including a WebSocket path; check that the ticket/cookie belongs to the resource in `params`; never create a ticket or cookie while `req.user.viewAs` is set (it would bypass read-only "view as"); do not mount `coreApi.authenticateToken` on these routes (header only); core's global `express.json` has already read JSON bodies, so a proxy must send `req.body` on (not on the apps port, see below); `identify` runs on every asset request, so keep it fast. Core's request log shows `?token=` and `?ticket=` as `[redacted]`. Sources: `App_backend/src/core/services/moduleIdentify.js`, `crossSite.js`, `tests/moduleIdentify.test.js`.
+
+### A second address for proxied applications: `coreApi.appsOrigin` (core v0.1.255)
+An optional second address (the "apps origin"), with its own backend port (the "apps port"), for applications a module shows through its proxy. An administrator sets it up: `APPS_ORIGIN` and `APPS_BACKEND_PORT` in `MFF-Core_configuration.md`, and "A second address for proxied applications" in `MFF-Core_dev-setup.md`.
+
+`coreApi.appsOrigin` is `"http(s)://host[:port]"` or `null`. On an older core it is `undefined`, so a module keeps a feature that needs it off unless the value is a string.
+
+**Flagged paths:** an `identifiedRoutes` entry may carry `"origin": "apps"` (optional). Any other value drops the entry; the registration then throws and the module is not loaded.
+
+**On MFF's own port** a flagged path answers `404`, for HTTP and WebSocket, in any letter case. `publicRoutes`, `queryTokenRoutes`, service routes and core's token do not change that.
+
+**On the apps port:**
+- only flagged paths exist;
+- `identify` is the only sign-in, and the normal module and page access checks apply;
+- request bodies are **not** parsed (`req.body` is `undefined`);
+- there are no CORS headers and no `X-Frame-Options`; core adds `Content-Security-Policy: frame-ancestors <app origins> 'self'` beside the module's own policy;
+- for the cross-site check, only the apps origin counts as own. A `GET` that the browser marks as a same-site navigation of a window or iframe is also let in, so such a `GET` must never change anything.
+
+**WebSocket:** use `registerUpgradeHandler` with `{ identify }` on a flagged path. The handler's path takes no `:id`.
+
+For one limit of the separation between the two addresses, see the internal notes.
 
 ### WebSocket: `registerUpgradeHandler`
 

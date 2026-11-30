@@ -65,6 +65,18 @@ A module that uses WebSockets (`"websocket": true`, `docs/MFF-Core_module-core-a
 - **Apache:** enable `proxy_wstunnel` (`sudo a2enmod proxy_wstunnel`) and add `upgrade=websocket` to the API `ProxyPass` line, for example `ProxyPass /MFF-cloud-api http://127.0.0.1:5000/MFF-cloud-api upgrade=websocket` (`ProxyPassReverse` is unchanged). Then `sudo apachectl configtest && sudo systemctl restart apache2`.
 - **nginx (manual):** in the API `location`, add `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`, and a long `proxy_read_timeout`.
 
+## A second address for proxied applications (optional)
+Core v0.1.255. Only for modules that show an application on a second address (`MFF-Core_module-core-api.md`, "A second address for proxied applications"). The installer does **not** write any of this; with Apache, by hand:
+
+1. Set `APPS_ORIGIN` and `APPS_BACKEND_PORT` in `App_backend/.env` (see `MFF-Core_configuration.md`).
+2. Add a second virtual host for that address, which forwards the API path to `APPS_BACKEND_PORT`.
+3. On MFF's own static folder, add the line below. It needs `mod_headers`.
+   ```apache
+   Header always set Content-Security-Policy "frame-ancestors 'self'"
+   ```
+4. Open the port.
+5. Check with `curl`: the expected answer is a `404` that carries the `frame-ancestors` header.
+
 ## After install: modules
 Modules are set up by hand, once the core is installed (with the installer or the manual steps above). The details of what the provisioning account does are in `docs/MFF-Core_module-database-provisioning.md`.
 

@@ -39,6 +39,10 @@ Frontend links and CORS
 - `CORS_ORIGINS` — comma-separated list of allowed origins (leave empty to allow all in dev)
 - `FRONTEND_URL` and `CORS_ORIGINS`: core also uses them to recognise the app's own pages on routes and WebSockets a module signs in itself.
 
+Apps origin (optional, core v0.1.255): a second address for proxied applications. Set both keys or neither; a bad pair, or a port that is already taken, stops the backend. One per deployment. `FRONTEND_URL` or `CORS_ORIGINS` must name the app. For the web server, see "A second address for proxied applications" in `MFF-Core_dev-setup.md`; for what a module sees, `MFF-Core_module-core-api.md`.
+- `APPS_ORIGIN` — the second address, `http(s)://host[:port]`. It must differ from the app's address in host name or port, be on the same site, and use HTTPS if the app does.
+- `APPS_BACKEND_PORT` — the port of the backend's second listener, on `127.0.0.1`.
+
 Email
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_AUTH`, `SMTP_USER`, `SMTP_PASS`, `SMTP_REJECT_UNAUTHORIZED` — SMTP settings for outbound mail. `SMTP_REJECT_UNAUTHORIZED`: unset counts as `true`, so the suggested production value is `true`.
 - `FROM_EMAIL` — default "From" address for SMTP mail
