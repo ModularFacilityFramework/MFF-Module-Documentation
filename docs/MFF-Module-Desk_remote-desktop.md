@@ -1,6 +1,6 @@
 # Desk module: Remote Desktop
 
-Module `desk` (mount `/desk`, version 0.1.19). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
+Module `desk` (mount `/desk`, version 0.1.21). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
 
 ## What the user sees
 One left-hand menu entry, "Desktop" (`registerMenuPage`, path `/desk`). It is the only way in: there is no Dashboard tab. Core orders menu entries alphabetically by label (`docs/MFF-Core_module-core-api.md`, "Dashboard tab order").
@@ -78,6 +78,8 @@ Only the accounts on Desk's own list of allowed users (`ALLOWED_USERS`, see "Con
 - The `developer` role is required on every proxy HTTP request and on the WebSocket tunnel.
 - The desk token is no longer accepted on `/proxy` as `Authorization: Bearer`.
 
+From version 0.1.21 the proxy answers `400` to paths that could lead outside Guacamole, and files downloaded from the remote desktop are always sent to be saved, never opened as a page on MFF's address.
+
 ## When the user's sign-in ends
 - With mff-core 0.1.235 or later, Desk registers `coreApi.onUserSignOut` (`docs/MFF-Core_module-core-api.md`, "When a user's sign-in ends"). A logout (even with an expired access token), a run-out sign-in that the browser tries to renew, deactivation, a password reset or deletion revokes all of that user's desk sessions, on every device, and closes their open WebSocket tunnels and in-flight proxy requests.
 - Not every end of a sign-in is reported; the time limit below applies.
@@ -113,7 +115,7 @@ More optional keys, all `MODULE_DESK_*`:
 - If the database cannot be used, the page says so and keeps settings and history in memory until the restart.
 
 ## Verification status
-Versions 0.1.18 and 0.1.19 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
+Versions 0.1.18 to 0.1.21 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
 
 ## Setup outside the module
 - A running Guacamole (guacd and the web app), reachable from the backend.
