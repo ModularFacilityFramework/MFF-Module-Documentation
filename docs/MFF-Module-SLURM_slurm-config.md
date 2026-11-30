@@ -284,7 +284,7 @@ rather than assume a thrown exception ever happens on their end.
 ### Access gate
 
 Every route below requires (in order):
-Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections.
+Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections. `POST /jobs` has a further rule on which modules may call it and from which folders, given in its section; a direct call is refused.
 
 1. A valid mff-core session (`coreApi.authenticateToken` - the usual
    bearer-token check).
