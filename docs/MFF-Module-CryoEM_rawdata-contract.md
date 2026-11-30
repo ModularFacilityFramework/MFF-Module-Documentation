@@ -1,26 +1,13 @@
-# CryoEM "Raw data": table contract for an outside scanner (module 0.1.54, commit 0584719, 30/11/2026)
+# CryoEM "Raw data": table contract for an outside scanner (module 0.1.59, commit e4d3f21, 30/11/2026)
 
 For whoever writes the scanner that fills the Raw data tables (module 0.1.49 and later).
 
-The module **does not scan**. It adds and removes folders and places, shows what the scanner writes, and keeps
+The module **does not scan**. It adds and removes folders, shows what the scanner writes, and keeps
 people's typed corrections. The scanner is the only writer of the scan records. Table definitions are the module's
 schema (`backend/db/schema.sql`, which is the authority); the module owns it.
 
 ## 1. Final table definitions
 ```sql
-CREATE TABLE IF NOT EXISTS cryoem_places (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  kind VARCHAR(10) NOT NULL,
-  path_hash CHAR(64) NOT NULL,
-  path VARCHAR(4096) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  added_by BIGINT NOT NULL,
-  added_by_name VARCHAR(200) NOT NULL DEFAULT '',
-  added_at BIGINT NOT NULL,
-  removed_at BIGINT NULL,
-  removed_by BIGINT NULL,
-  UNIQUE KEY uq_kind_path (kind, path_hash)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS cryoem_added_folders (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   tab VARCHAR(12) NOT NULL,
@@ -107,15 +94,10 @@ CREATE TABLE IF NOT EXISTS cryoem_rd_files (
   gone_since BIGINT NULL,
   PRIMARY KEY (dir_id, name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS cryoem_rd_state (
-  name VARCHAR(40) NOT NULL PRIMARY KEY,
-  value TEXT NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 A database that had 0.1.49 or 0.1.50 applied still has a column `rescan_requested_at`; it is not used.
 Ask the module's owner for any further column.
-`cryoem_places` and `cryoem_added_folders` hold what people set; you never insert or delete in them.
+`cryoem_added_folders` holds what people set; you never insert or delete in it.
 
 ## 2. How a scan is asked for
 **Decided (30/11/2026):** on **Add folder** and on **Rescan** the module sends the scan request to Nucleo through MFF-core. Nothing watches the tables.
@@ -145,22 +127,11 @@ Ask the module's owner for any further column.
   conditional on `removed_at IS NULL` and on `added_at` being what you read at the start.
 
 ## 4. What may be looked at
+**Changed in module 0.1.59: the lists of places are gone.** There is no `cryoem_places` table and no `cryoem_rd_state` table or `places` row, and no allowed or excluded places. **Do not read either table**, even where an older database still has them. A scanner that waits for the `places` row, or requires an `allowed` row, would scan nothing: it must change.
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
-- **Nothing outside `/home`** (module 0.1.52 and later): the module accepts and looks at nothing whose path is not inside it, and a data folder is never `/home` itself. The scanner must do the same, comparing the path text before any disc call, whatever a row says (rows made by earlier versions may point elsewhere).
-- **`cryoem_rd_state`, row `places`**: `{"usable": true|false, "updatedAt": ms}`. **Look at nothing unless the row
-  exists and `usable` is true.** The module writes it about a second after its backend starts and when the value
-  changes; `updatedAt` is not a heartbeat. False means an old exclude (or folder, or disc) setting on the server
-  cannot be carried into the table, so the lists may be missing a protection.
-- `cryoem_places`, active rows have `removed_at IS NULL`; use kinds `excluded` and `allowed`. From module 0.1.54 there is no list of allowed places: the module keeps exactly one `allowed` row of its own, for `/home`, so that a scanner applying the next rule can scan anywhere in `/home`. Rows of that kind left by earlier versions may still be there.
-  **Read it, and the `places` row, again before every piece of disc work. If either cannot be read, look at
-  nothing.**
-- A folder may be looked at only while it is inside (or equal to) an allowed place and not inside an excluded one.
-  "Inside" is on path text with a '/' boundary.
-- **Excluded places are never looked at, not even with stat.** Compare text before any disc call, for every entry.
-  They match the path as written.
-- If a place is excluded or the folder removed, stop work that it covers. A result got
-  with older lists must never cause "gone" for what those lists left out, even if the exclusion has been lifted
-  since: leave out both the old and the current exclusions when judging.
+- **Nothing outside `/home`**: a data folder is inside `/home` and never `/home` itself. Compare the path text ('/' boundary) before any disc call, whatever a row says (rows made by earlier versions may point elsewhere). Everything inside such a folder may be looked at, subject to the rules below.
+- A missing disc is found by the disc identity rules below.
+- **Read the folder's row again before every piece of disc work. If it cannot be read, look at nothing.** If the folder is removed, stop the work on it.
 
 ### Disc identity and file servers
 - Mounts are read from `/proc/self/mountinfo` (reading it cannot hang on a dead disc). The mount of a path is the
@@ -276,13 +247,12 @@ module change before the page can name it.
 - If the added folder's own name is a year, its subfolders are datasets, with that folder_year.
 - Otherwise: its subfolders with year names are year folders (their subfolders are datasets); its other subfolders
   are datasets with folder_year NULL ("year not recognised").
-- At both levels: folders whose name starts with '.' are left out; excluded entries are skipped; a folder that is
+- At both levels: folders whose name starts with '.' are left out;  a folder that is
   a mount point is not listed and is reported; any non-directory (a link to a folder too) counts as a loose
   entry, and a level with loose entries gets one "loose" dataset.
 - Found: insert, or update folder_id, container, name, folder_year, loose and clear gone_since (hand edits and
   scan columns stay).
-- A known dataset becomes gone only if it was not found, is not in an excluded place (old or current) or on
-  another disc mounted inside, and either its own container was listed successfully, or the added folder itself
+- A known dataset becomes gone only if it was not found, is not on another disc mounted inside, and either its own container was listed successfully, or the added folder itself
   was listed and that year folder is no longer in it. Marking gone also sets run_open 0.
 - Problems met while finding datasets belong in the folder's `scan_error` (state `incomplete`).
 
@@ -294,24 +264,23 @@ module change before the page can name it.
   and queue its known children that are not gone. (So a file rewritten in place is not noticed by a quick scan.)
 - Take the directory's mtime **before** listing it. Store mtime_ns only if it is older than 10 minutes, nothing
   vanished during the listing, no name was unreadable and nothing was passed over; otherwise NULL.
-- Passed over and reported in problems: excluded entries, and a subfolder that is a mount point.
+- Passed over and reported in problems: a subfolder that is a mount point.
 - Each directory's changes are one transaction. If something was passed over or a name unreadable, its run is
   stored as 0, so that a resumed scan lists it again.
 - **Gone** is set only from a successful listing of the directory that held the thing: a stored file not in it, or
-  a child directory not in it (then its whole subtree and files). Never for what was passed over or excluded (old
-  or current list). A file row never gets a new gone_since once it has one.
+  a child directory not in it (then its whole subtree and files). Never for what was passed over. A file row never gets a new gone_since once it has one.
 - **Revived:** a file seen again is updated with gone_since NULL. A directory seen again gets gone_since NULL and
   mtime_ns NULL; its files stay gone until it is listed.
 - A directory that is unreadable (state 'unreadable', mtime_ns NULL) or disappeared during the scan keeps its
   records; it is reported and the scan ends 'incomplete'.
 - End: recompute totals; run_open 0; scan_state 'incomplete' if there is any problem, else 'complete'; set
   scanned_at, scan_seconds, scanned_mode, rules_version, problems.
-- A dataset scan that cannot go on (disc away, excluded, dataset folder cannot be opened, error, stopped):
+- A dataset scan that cannot go on (disc away, dataset folder cannot be opened, error, stopped):
   recompute totals; scan_state 'incomplete', problems = reason first; run_open 0. What was written stays.
-- Do not scan a dataset that is gone, excluded, or whose folder is removed or not available.
+- Do not scan a dataset that is gone, or whose folder is removed or not available.
 
 ## 7. Rights the scanner's database account needs
-Nothing more than: read `cryoem_places`, `cryoem_rd_state` and `cryoem_added_folders`; update only the four
+Nothing more than: read `cryoem_added_folders`; update only the four
 `scan_*` columns of `cryoem_added_folders`; read, insert and update `cryoem_rd_datasets` (never the six typed
 columns, granted column by column), `cryoem_rd_dirs` and `cryoem_rd_files`; temporary tables if the writing tool
-needs them. No delete, no schema changes.
+needs them. No delete, no schema changes. Rights given earlier on `cryoem_places` and `cryoem_rd_state` are no longer needed.
