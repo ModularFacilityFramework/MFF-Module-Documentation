@@ -1,15 +1,15 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with two actions on each Linux machine (upgrade and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `5e50c6f` (v0.1.20).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `6fb9c2c` (v0.1.22).
 
-**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. Join fleet has not been run on a real machine.
+**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. Join fleet has not been run on a real machine.
 
 ## Pages
 A machine may have a nickname (set on Settings). The cards, machine tabs, table, Settings and confirmations show the nickname first with the machine's name next to it; sorting and the Settings search use it too. The typed confirmation for a reboot is still the machine's name.
 
 - **Summary:** a count per traffic light, and cards grouped into the sections Servers, GPU nodes, Storage, Workstations, Switches and Other, with problem machines first. The same data is also a sortable table. The title bar has **Refresh all**, which reads every machine again now; while it runs it shows how many are left. Each card of a machine that is read (all but Windows and shut-down ones) has its own **Refresh** button and the time of its reading ("Reading now…" while it is read). The table has a sortable "Read at" column; its rows have no Refresh button.
 - **One tab per machine:** For a Linux machine (other types show health only; the buttons, identity card, port and usage charts are Linux only):
-  - a title bar with two action buttons, labelled exactly `sudo apt-get update && sudo apt-get -y dist-upgrade && sudo apt-get -y autoremove` and `sudo reboot now`;
+  - a title bar with two action buttons, labelled exactly `sudo apt-get update && sudo apt-get -y dist-upgrade && sudo apt-get -y autoremove` and `sudo reboot now`; between them, the **Install NVIDIA driver** button (see "Install NVIDIA driver");
   - a Refresh button in the title bar that reads this machine again now, with the time the reading was taken;
   - an identity card, collected over SSH daily and with "Collect now", which needs only the read key on the server (also for a machine not yet verified);
   - live health, read only while the tab has focus;
@@ -95,6 +95,8 @@ At every start-up Fleet also re-checks keys that it stored by itself: one with n
 ## Join fleet
 A green button below Reboot on the tab of every Linux machine that does not run this version of Fleet's code: never installed, wiped by a reinstall, an older copy, or a broken one (a part or a Fleet Munin plugin missing, or munin-node missing or silent). The reason is written under the button. Using it needs both the "Machine tabs" and "Settings" rights (it accepts a host key and installs as root); with only "Machine tabs" it is shown disabled. Not shown for shut-down, unmonitored or non-Linux entries. There is no confirmation dialog: the button opens a form in the tab. The open form and the account name are remembered per user; passwords and the fingerprint tick are not. Join fleet also sets up Munin.
 
+From 0.1.21 it is also offered on the machine's Summary card (under the "Reboot:" line) and in the table's Reboot column, where it opens the machine's tab with the form open. The same rights apply.
+
 **What the machine needs:**
 - Debian or Ubuntu with systemd, at the address in Settings, calling itself the "Expected hostname";
 - its SSH server installed and running, with password login allowed (an installer may leave the server out);
@@ -127,6 +129,23 @@ The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a 
 ## Munin master
 The master is the computer the MFF server runs on: the verified Linux entry with one of its addresses or its hostname. Machines are added to `/etc/munin/munin-conf.d/fleet.conf` by a small helper that an administrator installs once, by hand, on the master only (see the Fleet repository's README); a join never installs it, and until it is there Join fleet reports Munin as not complete. The master also needs this version of Fleet's code. Entries written by hand are never changed: a machine already listed by name or address is reported as listed, a name listed with another address is reported as a conflict, and "update no" is reported. Where the master lists a machine under another name, the output says to set "Munin name" in Settings to it. New graphs appear after the master's next runs (every 5 minutes).
 
+## Install NVIDIA driver
+A button with the other action buttons of a Linux machine, between upgrade and reboot. It is on only when the machine has an NVIDIA GPU, is verified, has this version of Fleet's code and is not on the latest driver; otherwise it is greyed, with the reason. It has the same confirmation and rights as upgrade ("Machine tabs"). Not run on a real machine or with a real NVIDIA file.
+
+The installed and latest versions are shown by the button, in the identity card (GPUs) and on the Summary card. "Latest" is what NVIDIA's `latest.txt` for Linux x86_64 names (production branch).
+
+**Needs:** HTTPS access to download.nvidia.com from the MFF server and from the machine; about 450 MB on the server and 1.5 GB free on the machine. There is nothing to set up.
+
+**Steps** (shown in the tab and kept in the action history):
+1. Asks the machine whether a driver can be installed, changing nothing.
+2. Downloads the `.run` file to the server and checks NVIDIA's published SHA-256 (NVIDIA publishes no signature).
+3. Copies it to the machine, checks it again there, installs kernel headers, build tools and DKMS, checks that the GPU is supported, blacklists nouveau and runs the installer silently with DKMS (log `/var/log/fleet/nvidia.log`; it carries on if the connection is lost).
+4. Reads the machine again.
+
+The result gives the version and whether a reboot is needed. Fleet never reboots by itself.
+
+**It stops, with the reason, on:** a system that is not x86_64 Debian or Ubuntu; a driver installed from apt packages; Secure Boot on; a graphical session running (`sudo systemctl stop display-manager`); a program computing on the GPU; an upgrade, Join fleet or another driver installation running; too little disk space; a GPU that needs a legacy driver; a newer driver already installed. If nouveau cannot be unloaded, it asks for a reboot and then a second press. The GPU is checked for running programs only at the start, so hold back SLURM jobs.
+
 ## Access
 There are two layers:
 1. **Core's module gate:** it answers `404` to users other than developers and administrators until the module is granted at Setup → Preferences → Modules → Access.
@@ -135,7 +154,7 @@ There are two layers:
 Developers and administrators always have every page. There are no other special roles, and no machine has a special case.
 
 **What a grant allows:**
-- A role granted "Machine tabs" can press upgrade and reboot.
+- A role granted "Machine tabs" can press upgrade, Install NVIDIA driver and reboot.
 - A role granted "Settings" can change machine addresses and accept SSH host keys.
 - A user without "Machine tabs" sees summary cards that do not open.
 - Refreshing needs no extra right. "Summary" allows Refresh all and the card buttons; "Machine tabs" allows the button on a machine tab.
@@ -158,6 +177,8 @@ All keys are optional and go in core's `.env` as `MODULE_FLEET_<KEY>`.
 | `MUNIN_DB_DIR` | `/var/lib/munin` | Munin master's data, read only |
 | `BIN_RRDTOOL` | `rrdtool` | `rrdtool` program |
 | `BIN_PING` | `ping` | `ping` program |
+| `NVIDIA_URL` | NVIDIA's Linux x86_64 folder | Where the driver is taken from; https only |
+| `NVIDIA_CACHE_DIR` | a private folder in the temporary directory | Where the server keeps the downloaded driver |
 | `WEB_PORTS` | `8080,443` | Ports where a QNAP device's web page may answer |
 | `SEED_FILE` | | Another machine list for the very first start, for test systems |
 
@@ -165,9 +186,9 @@ The backend's OS user must be able to read the key files and `MUNIN_DB_DIR`, and
 
 ## Security
 - **Keys:** the private keys stay as files on the MFF host. Their paths and contents are never sent to the browser.
-- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, the only thing sent is one fixed word: `identity`, `upgrade` or `reboot` (one more case, after a join: see the internal notes) and, to the Munin master only, two more fixed words for the Munin step. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
+- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, the only thing sent is one fixed word: `identity`, `upgrade`, `reboot` or `nvidia` (one more case, after a join: see the internal notes) and, to the Munin master only, two more fixed words for the Munin step. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
 - **Before the buttons work:** the machine must be verified (see "Verification").
-- **Confirmation:** upgrade needs a confirmation. Reboot needs the exact machine name to be typed.
+- **Confirmation:** upgrade and Install NVIDIA driver need a confirmation. Reboot needs the exact machine name to be typed.
 - **One at a time:** one action per machine at a time.
 - **Logging:** every run and every refused attempt is logged. Join fleet runs and refused attempts are in the same log. The row is written before the command starts, and the module never deletes log rows. Command output is redacted, and the newest 1,000,000 characters are kept.
 - **Backend restart during a run:** it records "Result unknown". The upgrade itself carries on in its own systemd unit (log: `/var/log/fleet/upgrade.log` on the machine).
@@ -191,9 +212,10 @@ Remove:
 sh uninstall.sh
 ```
 
-It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`. On the Munin master it also removes the helper; the machines it listed stay listed.
+It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`. On the Munin master it also removes the helper; the machines it listed stay listed. It leaves the NVIDIA driver and the nouveau blacklist.
 
 **What the install adds:**
+- The script `agent/bin/fleet-nvidia` is installed by `install.sh` (from 0.1.22). Because `agent/` changed, every machine offers Join fleet again after this update.
 - The file `/usr/local/lib/fleet/version` (see "Join fleet"). `--plugins-only` does not write it.
 - `fleet-munin-check`, installed by `install.sh` on every machine and used only on the Munin master. The master's helper is separate, in `agent/munin-master/` (see "Munin master").
 - The accounts `fleetread` (no sudo) and `fleetact`. There are no passwords. The `authorized_keys` files are root-owned, with `restrict`, `from=` and the forced command `/usr/local/sbin/fleet-dispatch`.
