@@ -1,15 +1,15 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `dd561d8` (v0.1.23).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `431ae56` (v0.1.26).
 
-**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. 0.1.23 is not deployed. Join fleet has not been run on a real machine.
+**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. 0.1.23 is not deployed. 0.1.26 is not deployed. Join fleet has not been run on a real machine.
 
 ## Pages
 A machine may have a nickname (set on Settings). The cards, machine tabs, table, Settings and confirmations show the nickname first with the machine's name next to it; sorting and the Settings search use it too. The typed confirmation for a reboot is still the machine's name.
 
 - **Summary:** a count per traffic light, and cards grouped into the sections Servers, GPU nodes, Storage, Workstations, Switches and Other, with problem machines first. The same data is also a sortable table. The title bar has **Refresh all**, which reads every machine again now; while it runs it shows how many are left. Each card of a machine that is read (all but Windows and shut-down ones) has its own **Refresh** button and the time of its reading ("Reading now…" while it is read). The table has a sortable "Read at" column; its rows have no Refresh button.
 - **One tab per machine:** For a Linux machine (other types show health only; the buttons, identity card, port and usage charts are Linux only):
-  - a title bar with two action buttons, labelled exactly `sudo apt-get update && sudo apt-get -y dist-upgrade && sudo apt-get -y autoremove` and `sudo reboot now`; between them, the **Install NVIDIA driver** button (see "Install NVIDIA driver");
+  - a title bar with two action buttons, labelled exactly `sudo apt-get update && sudo apt-get -y dist-upgrade && sudo apt-get -y autoremove` and `sudo reboot now`; between them, on a machine with an NVIDIA GPU only, the **Install NVIDIA driver** button (see "Install NVIDIA driver");
   - a Refresh button in the title bar that reads this machine again now, with the time the reading was taken;
   - an identity card, collected over SSH daily and with "Collect now", which needs only the read key on the server (also for a machine not yet verified);
   - live health, read only while the tab has focus;
@@ -22,6 +22,8 @@ A machine may have a nickname (set on Settings). The cards, machine tabs, table,
 - **Page Access.**
 
 A Refresh button skips the short time for which a reading is reused (55 s on the Summary, 8 s on a machine tab). It never starts a second probe of a machine that is already being read: it takes that result. Pressing Refresh all while it runs, by anyone, joins the same pass. It refreshes health only, not the identity card or the usage charts. Windows and shut-down machines have no Refresh button.
+
+Dates are shown day, month, year, through core's shared formatter (`coreApi.dates`; Fleet writes the same form itself on a core without it).
 
 Page state and table sorting use core's helpers. A first start seeds the machine list from a bundled file (see the internal notes).
 
@@ -132,7 +134,7 @@ The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a 
 The master is the computer the MFF server runs on. Fleet works on it directly: no Fleet entry, no SSH, no Fleet code installed there. The MFF backend adds a machine to `/etc/munin/munin-conf.d/fleet.conf` through a small helper that an administrator installs once, by hand, on that server (see the Fleet repository's README); a join never installs it. While something is missing, Join fleet installs everything else and its result says exactly what is missing. The check that the master reaches the machine's munin-node is run on the server too. Entries written by hand are never changed: a machine already listed by name or address is reported as listed, a name listed with another address is reported as a conflict, and "update no" is reported. Where the master lists a machine under another name, the output says to set "Munin name" in Settings to it. New graphs appear after the master's next runs (every 5 minutes).
 
 ## Install NVIDIA driver
-A button with the other action buttons of a Linux machine, between upgrade and reboot. It is on only when the machine has an NVIDIA GPU, is verified, has this version of Fleet's code and is not on the latest driver; otherwise it is greyed, with the reason. It has the same confirmation and rights as upgrade ("Machine tabs"). Not run on a real machine or with a real NVIDIA file.
+A button with the other action buttons of a Linux machine, between upgrade and reboot, shown only when the machine has an NVIDIA GPU (none found, or hardware not read yet: no button). It is on only when the machine is verified, has this version of Fleet's code and is not on the latest driver; otherwise it is greyed, with the reason. It has the same confirmation and rights as upgrade ("Machine tabs"). Not run on a real machine or with a real NVIDIA file.
 
 The installed and latest versions are shown by the button, in the identity card (GPUs) and on the Summary card. "Latest" is what NVIDIA's `latest.txt` for Linux x86_64 names (production branch).
 
