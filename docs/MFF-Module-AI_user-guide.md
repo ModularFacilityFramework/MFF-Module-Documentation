@@ -1,6 +1,6 @@
 # AI module: user guide
 
-The AI tab is a chat with the AI model that runs on the facility's own GPU server. The AI runs on the facility's own servers, and your chats stay in your own storage. Only when the facility has switched on web search do the words the AI searches for go to public search engines, and pages it reads are fetched from public sites. When tools from public databases are used (PDBe, BioMCP), the values asked for (for example a PDB id, a gene name, or a person's name when you ask for their PDB entries) go to those services.
+The AI tab is a chat with the AI model that runs on the facility's own GPU server. The AI runs on the facility's own servers, and your chats stay in your own storage. Only when the facility has switched on web search do the words the AI searches for go to public search engines, and pages it reads are fetched from public sites. When tools from public databases are used (PDBe, RCSB, BioMCP), the values asked for (for example a PDB id, a gene name, or a person's name when you ask for their PDB entries) go to those services.
 
 The AI works at one of two levels, shown beside the model name: Standard (everyone), where it only sees your own data through service tools, and Advanced (developers and administrators), which also has direct database and server tools.
 
@@ -10,7 +10,7 @@ The AI works at one of two levels, shown beside the model name: Standard (everyo
 
 ## Chatting
 - If the facility has switched it on, press 🎤 Speak to say your question: the text appears in the box for you to check before sending.
-- The AI knows today's date and time. If the facility has switched it on, it can also search the web and read public web pages; it then names the pages it used. Only what the AI searches or asks for leaves the facility: search words, web page addresses, and values such as a PDB id, a gene name or a person's name (when you ask for someone's PDB entries) sent to public databases (PDBe, BioMCP).
+- The AI knows today's date and time. If the facility has switched it on, it can also search the web and read public web pages; it then names the pages it used. Only what the AI searches or asks for leaves the facility: search words, web page addresses, and values such as a PDB id, a gene name or a person's name (when you ask for someone's PDB entries) sent to public databases (PDBe, RCSB, BioMCP).
 - **Enter** sends, **Shift+Enter** makes a new line. **Stop** ends an answer; what was written so far is kept.
 - **Think first** (Qwen): slower, better for hard questions. The thinking is shown separately; click it to read it.
 - Qwen accepts conversations of up to 262,144 tokens (about 196,000 words). Administrators can load Qwen in a smaller FP8 form; it answers almost twice as fast, and more long conversations fit at the same time.
