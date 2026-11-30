@@ -302,6 +302,26 @@ One row per `coreApi.callModuleAsUser` call and per `coreApi.getUserWorkspacePat
 
 Indexes: `idx_bg_audit_created (created_at)`, `idx_bg_audit_module (module_id, created_at)`, `idx_bg_audit_user (user_id, created_at)`.
 
+### core_nucleo_jobs
+One row per job a module asked Nucleo to run (`coreApi.nucleo`), v0.1.242. In `schema.sql`, and created at backend startup on an existing deployment. Collation utf8mb4_bin.
+- id BIGINT AUTO_INCREMENT PK (the `jobId` modules see)
+- ref CHAR(16) NOT NULL (unique)
+- module_id VARCHAR(64) NOT NULL
+- caller_key VARCHAR(128) NULL (the module's key)
+- active_key VARCHAR(128) NULL (the key while the job is unfinished; unique with module_id)
+- app, task VARCHAR(64) NOT NULL
+- title VARCHAR(255) NOT NULL
+- params_json MEDIUMTEXT NOT NULL
+- requested_by BIGINT NULL (no foreign key; an account merge moves it)
+- on_behalf_of VARCHAR(128) NOT NULL (what Nucleo was told)
+- project VARCHAR(255) NULL, job VARCHAR(32) NULL (Nucleo's names)
+- nucleo_state VARCHAR(16) NOT NULL
+- progress_json TEXT NULL
+- error VARCHAR(1000) NULL
+- created_at DATETIME NOT NULL, started_at, ended_at DATETIME NULL (all UTC)
+
+Index: (module_id, caller_key).
+
 ### core_user_merge_log
 Who merged a registration into a no-login record, or rejected such a registration (core v0.1.222). In `schema.sql`, and also created at startup.
 - id BIGINT AUTO_INCREMENT PK

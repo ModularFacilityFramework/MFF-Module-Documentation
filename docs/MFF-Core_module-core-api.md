@@ -314,6 +314,20 @@ Behavior worth knowing:
 - **Returns `{}` if nothing is set**, never `null`/`undefined`/an exception — check for the specific keys you need (`cfg.APP_URL === undefined` means unset), same "never throws" convention as `callModule`/`getUserWorkspacePath`.
 - **Read at the moment you call it, not cached at module load** — but since it reads `process.env`, which is only populated once at process startup (`dotenv.config()`), a value added to `App_backend/.env` still needs a backend restart before a call to `getModuleConfig()` sees it. This removes the "wrong file" class of error, not the "needs a restart" one.
 
+### Nucleo jobs: `coreApi.nucleo` (backend, core v0.1.242)
+A module asks Nucleo (the facility's job service, 0.9.0 or later) to run a job, reads its state and cancels it. Only core knows Nucleo's address and token. Feature test: `typeof coreApi.nucleo?.submit === 'function'`.
+- Manifest (required): `"nucleoTasks": [{ "app": "guidamx", "task": "rawscan" }]`. Any other app/task is refused. App and task are letters, digits, `_ - .`.
+- `await nucleo.submit({ app, task, params, key?, title?, requestedBy? })` → `{ ok: true, job, alreadyRunning }`. `params`: an object, at most 256 KB. `key`: free text, 1–128 characters, no space at either end; there is at most one unfinished job per module and key, so asking again returns that job with `alreadyRunning: true`, and after it has finished the same key makes a new job. `title` is cut to 200 characters (default "<module> <task>"). `requestedBy`: `req.user` or a user id; Nucleo records that username (without it, `module:<id>`).
+- `status(jobId or [jobIds])` → `{ ok, jobs, notFound }`, jobs in the order asked, at most 500.
+- `latest(key or [keys])` → `{ ok, jobs: { <key>: latest job or null } }`, at most 500 keys.
+- `list({ key?, task?, activeOnly?, limit? })` → `{ ok, jobs }`, newest first, limit 1–500 (default 100).
+- `cancel(jobId, { requestedBy? })` → `{ ok: true, job, alreadyFinished }`. A running job takes a moment to show as cancelled. To cancel by key: `latest(key)`, then `cancel`.
+- `configured()` → true or false (not async).
+- A job: `{ jobId, app, task, key, params, title, state, finished, nucleoState, createdAt, startedAt, finishedAt, error, progress, requestedBy, nucleo: { project, job } }`. `jobId` is core's own number. `state`: `queued` | `running` | `done` | `failed` | `cancelled`. Times are ISO 8601 UTC. `progress` is Nucleo's `{ fraction, message, time }` or null. Result files are not returned.
+- Nothing throws. Failure: `{ ok: false, reason, error }`, reason `not_configured` | `unreachable` | `refused` | `not_found` | `invalid_params` | `error`. When `status`, `latest` or `list` cannot reach Nucleo they also return the last known `jobs`, unfinished ones with `stale: true`. When a submit's answer is lost the failure has a `jobId`: the job may exist, `status` finds out, and submitting the same key again is safe.
+- A module sees and cancels only its own jobs. Core does not decide which user may start or cancel: the module's route checks that first (e.g. `coreApi.requirePage`). Backend only. There is no push: ask `status` or `latest` while a job is unfinished.
+- Server setup (not for users or module admins): `NUCLEO_URL` and `NUCLEO_TOKEN` in `App_backend/.env`, then restart; see MFF-Core_configuration.md.
+
 ### Documentation: `coreApi.docs`
 
 Read-only access to these shared docs for a module that needs their text (core v0.1.219). All three are async and never throw.
