@@ -3,7 +3,7 @@
 Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`. A plate is linked to a Science project (see "Plate links"). Not deployed.
 
 ## Page
-- `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Overview, and Page Access for staff) below it. The chosen project and sub-tab are kept per user.
+- `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Overview; staff also see Setup, then Page Access) below it. The chosen project and sub-tab are kept per user.
 - Overview lists the plates of the chosen project ("No plates yet in ..."). Nothing project-specific shows until the tabs are ready. Page Access is not per project.
 - With an older core the page says "Project tabs need core v0.1.227 or later."
 - There are no create forms yet. When there are, they go inside `coreApi.ui.ProjectTask` and follow `selection.canCreate`.
