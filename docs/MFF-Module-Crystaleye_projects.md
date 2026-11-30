@@ -55,6 +55,8 @@ Three tables for the CrystalEye desktop window, which is to write them through N
 - `crystaleye_crystal_marks`: one row per crystal marked on a picture (position as fractions of width and height, crystal number within the drop, sample name, who and when; removal is recorded, not deleted). Crystal numbers are not guaranteed unique if two people mark the same drop at the same moment.
 - `crystaleye_setup`: one row, "default", shared by the desktop window and the module: a JSON document with the score list (0-9, descriptions and colours), the colour threshold and the mapping of each scoring model's results to the list. With no row, the window's built-in default applies.
 
+Each mapping of a model's result also says whether it is scaled. For the heat map and a drop's best score, a scaled result counts as 9 x the model's own score value (kept within 0-9); otherwise it counts as the mapped level, which also gives the colour of a single result. In the desktop window the heat map is a continuous ramp over 0-9 (`#ffffb2`, `#fecc5c`, `#fd8d3c`, `#f03b20`, `#bd0026`), with no colour below the threshold. This is as reported by the desktop window's session; the module has no screen for it yet.
+
 ## Backend
 - `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates }` (`plates`: the linked plates). 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
 - When plate creation is added, the server must check: `access.can_write`, the project is neither `is_template` nor archived, and `coreApi.projects.hasWritableProject(req.user)`. In the Project template a person must see only their own plates, unless they own it or are an administrator or developer.
