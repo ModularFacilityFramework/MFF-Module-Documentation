@@ -12,16 +12,7 @@ module never reads a file of its own, never calls `dotenv.config()`/
 `dotenv.parse()` on anything of its own — there is exactly one `.env` in
 the whole system, `App_backend/.env`, owned by core.
 
-Database credentials need no declaration anywhere — core's provisioner
-writes them automatically on Install, per-module, always. Every other key
-below is declared in `module.manifest.json`'s `config` array
-(`docs/MFF-Core_module-manifest.md`): `SLURM_PARTITION` is `required: true`
-(Install/Update's response names it if unset); the rest have working
-defaults and are declared only for documentation. An admin sets any of
-them by adding `MODULE_DOPPIO_<KEY>=...` directly to `App_backend/.env` and
-restarting core's own backend (the same restart Install/Update already
-tells them to run) — there is no other place to put a value and no other
-step needed for it to take effect.
+Database credentials need no declaration: core's provisioner writes them on Install. No other config value is required. The job settings are set in the app (Doppio setup, see "Job settings"). Only `MODULE_DOPPIO_LOAD_CMD` and `MODULE_DOPPIO_BIN` remain as optional `App_backend/.env` values (restart needed after a change).
 
 ## What this module does
 
@@ -79,37 +70,37 @@ Doppio's own interface is changed only in what the proxy sends to the browser (`
 - `project-info` replies have `created` and `modified` reformatted from Pipeliner's year-first text (the file on disk keeps its format);
 - Moorhen's backup names have their time reformatted by one replacement in Doppio's main script. In a Doppio version where that code differs, nothing is replaced and only the date part is day month year.
 
-Not changed: dates inside file contents that Doppio displays as they are (for example Pipeliner's run logs) and timestamps in generated file names. Check these points again when Doppio is upgraded.
+From v0.1.58 the proxy also rewrites dates in log text (`logs`, `get-package-logs`, `project-cleanup`) and in printed result text and table cells (`get-job-results`, `get-node-display`, `get-node-summary`): `2026-11-30` becomes `30/11/2026` (times unchanged) and `Mon Nov 30 16:29:26 2026` becomes `Mon 30 Nov 2026 16:29:26` (the first form of each pair is the original text, before the rewrite). Each replacement keeps the text's length, because the interface fetches new log lines by length. Dates inside paths and file names are left alone. Not changed: downloaded files (as on disk), generated file names with compact timestamps, and HTML reports made by job programs. Check these points again when Doppio is upgraded.
 
-## Config keys
+## Job settings (v0.1.58)
+
+Doppio setup has a "Job settings" form, stored in table `doppio_settings` (added by Update's schema step), used by sessions launched after saving. Anyone who can open the module reads it; only developers and administrators save (not while viewing as another user).
+
+- **Partition:** a picker of the partitions from SLURM's `GET /external/cluster-state`. Default "Cluster default": no `--partition` line, so sbatch uses the cluster's default; its name is shown with SLURM module 0.1.51 or later (`isDefault`). A newly chosen partition must be one SLURM reports.
+- **CPUs** (default 4), **Memory** (`16G`), **Time limit** (`04:00:00`; unlimited is refused, because the time limit is the only thing that ends a session), **GPUs/generic resources** (empty).
+
+Each value is checked against a strict pattern when saved and when read. Unsaved edits are kept per user (`doppio.settings.draft`).
+
+## Optional server config
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `MODULE_DOPPIO_SLURM_PARTITION` | *(none — required)* | `--partition` for every submitted job. |
-| `MODULE_DOPPIO_SLURM_GRES` | *(none — optional)* | e.g. `gpu:1`; passed as `--gres` if set. |
-| `MODULE_DOPPIO_SLURM_CPUS_PER_TASK` | `4` | `--cpus-per-task`. |
-| `MODULE_DOPPIO_SLURM_MEM` | `16G` | `--mem`. |
-| `MODULE_DOPPIO_SLURM_TIME` | `04:00:00` | `--time` — see "session lifecycle" below, this is the *only* thing that ends a session today. |
-| `MODULE_DOPPIO_LOAD_CMD` | *(none — optional)* | A line added to `submit.sh` before launching `doppio-web` (e.g. `module load ccp4/doppio`). Set by the administrator. |
-| `MODULE_DOPPIO_BIN` | `doppio-web` | Override if not on `PATH` after `MODULE_DOPPIO_LOAD_CMD` runs. |
-| `MODULE_DOPPIO_WORKDIR_SUBDIR` | `doppio-sessions` | Subfolder under `getUserWorkspacePath(user).path` where each session's own `work_dir` (`<workspace>/doppio-sessions/<sessionId>/`) is created. |
-| `MODULE_DOPPIO_STARTUP_TIMEOUT_S` | `120` | How long `submit.sh` itself polls its own log for `"Doppio is now running."` before giving up and writing an error status. |
-| `MODULE_DOPPIO_STATUS_POLL_INTERVAL_MS` | `3000` | Rate-limits how often `GET /sessions/:id` re-checks SLURM state and the status file, so frontend polling doesn't hammer either. |
-| `MODULE_DOPPIO_STATUS_POLL_TIMEOUT_MS` | `180000` | UI give-up point, not a `scancel`: if a session is still non-terminal this long after `created_at` with no status file or terminal SLURM state ever appearing, `GET /sessions/:id` marks it `failed` client-side (the SLURM allocation itself is untouched). |
+| `MODULE_DOPPIO_LOAD_CMD` | none | shell line written into `submit.sh` before `doppio-web` |
+| `MODULE_DOPPIO_BIN` | `doppio-web` | name or full path of `doppio-web` |
+
+These two are deliberately not editable in the app: they are set by the administrator. Fixed in code (no longer config): work folder subfolder `doppio-sessions`, startup timeout 120 s, status poll interval 3 s, status give-up 180 s. The former `MODULE_DOPPIO_SLURM_*`, `WORKDIR_SUBDIR`, `STARTUP_TIMEOUT_S` and `STATUS_POLL_*` values are ignored.
 
 ## What this module does NOT do yet
 
 - **Cancel a running session.** The SLURM module has no cancel route to
   call (`docs/MFF-Module-SLURM_slurm-config.md` documents `POST
-  /external/jobs` and `GET /external/jobs/:jobId` only) — a session's
-  `MODULE_DOPPIO_SLURM_TIME` wall-time limit is its only lifecycle bound.
+  /external/jobs` and `GET /external/jobs/:jobId` only) — the time limit set
+  in Doppio setup is a session's only lifecycle bound.
   The frontend (`DoppioTab.js`) deliberately has no cancel/stop button.
-- **Auto-detect a GPU partition.** `MODULE_DOPPIO_SLURM_PARTITION`/`_GRES`
-  are static, admin-configured defaults — no per-request partition
-  selection or auto-detection against SLURM's `GET
-  /external/gpu-partitions`.
-- **Offer a disposable/"virtual account" mode.** Every session runs as the
-  real logged-in user's own workspace and SLURM identity.
+- **Choose settings per session.** One set of job settings applies to every
+  new session.
+- **Offer a disposable/"virtual account" mode.** Sessions use the user's own
+  workspace; for the SLURM job see the internal notes.
 
 ## Security model
 
@@ -169,6 +160,10 @@ running. Reverse-proxies to the session's `doppio-web` process.
 ### `GET`/`PUT /page-access`
 
 Unchanged, generic role-gated tab-visibility admin (`doppio_page_access`).
+
+### `GET`/`PUT /settings`
+
+`GET` returns `{settings, partitions, partitionsError, canEdit}`; `PUT {settings}` (developer/administrator) returns `{settings}`. `400` for an invalid value or unknown partition, `503` if a new partition cannot be checked with SLURM.
 
 ## Open items — verify against a real cluster + real `doppio-web` install
 
