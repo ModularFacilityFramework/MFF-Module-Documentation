@@ -34,6 +34,7 @@ Everything else — roles, groups, preferences, files, modules, tickets, page ac
      `deploymentMode: "predetermined"`), enter a count and role, click **Generate & Download Excel**. Downloads
      one `.xlsx` with one row per account: its QR code image, the plain login link, username, password, role,
      and a blank Email column for you to fill in yourself before sending each row to its tester.
+     Only a developer creates testers with the `developer` role (core v0.1.251/0.1.252).
    - **CLI**, if you'd rather run it from the server directly:
      ```
      node install/generate-predetermined-users.js --count 120 --role facility_user
@@ -60,7 +61,8 @@ Download Excel"**. It finds every existing `tester###` account, gives each one a
 password, and downloads the same `.xlsx` format (QR code, login link, username, new password,
 role, blank Email column) for them. It creates no accounts and deletes none — only each
 account's password changes — but it does mean any tester still signed in, or about to sign in
-with their old password, needs the new one instead from this point on.
+with their old password, needs the new one instead from this point on. When an administrator does this, testers
+with the `developer` role are left alone (core v0.1.251/0.1.252).
 
 ## Opening/closing tester logins
 
@@ -70,7 +72,8 @@ Closed"**. It flips every existing `tester###` account's `status` between `activ
 account in the app, so closing it just makes every tester see "Account is not active" at
 login, same as a suspended account would. It only ever matches usernames against the
 `tester###` pattern, so no other account — including the administrator using this switch —
-is ever affected. No accounts are created, deleted, or have their passwords touched by this.
+is ever affected. No accounts are created, deleted, or have their passwords touched by this. When an
+administrator uses the switch, testers with the `developer` role are left alone (core v0.1.251/0.1.252).
 
 ## The tester roster
 
