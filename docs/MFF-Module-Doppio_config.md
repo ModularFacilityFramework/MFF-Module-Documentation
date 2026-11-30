@@ -13,7 +13,7 @@ submits its own jobs: `coreApi.callModule(token, 'slurm', 'POST',
 `docs/MFF-Module-SLURM_slurm-config.md`), then reverse-proxies the user's
 browser to that job's live `doppio-web` process for the session's lifetime.
 
-**Known fault (v0.1.58): launching does not work.** `backend/routes/sessionRoutes.js` passes `{ workDir, jobName }` as `opts` itself, not as `opts.body`, so no body is sent and SLURM 0.1.52 answers `400 no_body`. The module's own tests used a stand-in that did not check this. Not fixed yet.
+Versions up to 0.1.58 passed the job as `opts` itself, so nothing was sent and every launch failed. Fixed in v0.1.59. Tested with a stand-in that sends only `opts.body`; not yet tried with a real core and SLURM module.
 
 SLURM's own external API never creates, reads, or serves `workDir`'s
 contents — this module owns that entirely. `backend/services/doppioSlurm.js`
