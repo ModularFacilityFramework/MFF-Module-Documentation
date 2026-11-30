@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS cryoem_added_folders (
   scan_started_at BIGINT NULL,
   scan_finished_at BIGINT NULL,
   scan_error TEXT NULL,
-  rescan_requested_at BIGINT NULL,
+  rescan_requested_at BIGINT NULL, -- will be dropped: do not declare, read or use it (section 2)
   UNIQUE KEY uq_tab_path (tab, path_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -122,7 +122,7 @@ Ask the module's owner for any further column.
 
 **Not built yet:** MFF-core's helper for this does not exist. In modules 0.1.49 and 0.1.50 nothing starts a scan.
 
-- The job: app `cremp`, CREMP's scan task, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>`. While a job with that key has not finished, submitting again returns it and starts no second one.
+- The job: app `cremp`, task `rawdata_scan`, params `{"folder_id": <cryoem_added_folders.id>}`, key `cryoem:folder:<id>:<added_at>`. While a job with that key has not finished, submitting again returns it and starts no second one. `added_at` is in the key so that a folder removed and added again gets a new job, not the old one, which stops without writing on the row. The module is also to cancel the folder's job on "Remove folder".
 - The task scans the folder it is given, if that row has `tab='rawdata'` and `removed_at IS NULL`.
 - **Add folder** (also adding a removed one again, on the same row and id) writes `scan_state='never'`, the other `scan_*` columns NULL, `removed_at` NULL and `added_at` = now.
 - **`rescan_requested_at` will be dropped. A scanner must not declare, read or use it.** In 0.1.49 and 0.1.50 "Rescan" only sets it.
