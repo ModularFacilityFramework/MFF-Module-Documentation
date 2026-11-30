@@ -85,6 +85,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-AlphaPulldown_library.md`](docs/MFF-Module-AlphaPulldown_library.md) | AlphaPulldown module — shared proteome and feature library |
 | [`MFF-Module-AlphaPulldown_target.md`](docs/MFF-Module-AlphaPulldown_target.md) | AlphaPulldown module — Target tab |
 | [`MFF-Module-CryoEM_cryosparc.md`](docs/MFF-Module-CryoEM_cryosparc.md) | CryoEM module: the cryoSPARC page |
+| [`MFF-Module-CryoEM_cryosparc-export.md`](docs/MFF-Module-CryoEM_cryosparc-export.md) | CryoEM module: Export to cryoSPARC |
 | [`MFF-Module-CryoEM_projects.md`](docs/MFF-Module-CryoEM_projects.md) | CryoEM module: projects |
 | [`MFF-Module-CryoEM_rawdata.md`](docs/MFF-Module-CryoEM_rawdata.md) | CryoEM module: the Raw data tab |
 | [`MFF-Module-CryoEM_rawdata-contract.md`](docs/MFF-Module-CryoEM_rawdata-contract.md) | CryoEM "Raw data": table contract for an outside scanner |

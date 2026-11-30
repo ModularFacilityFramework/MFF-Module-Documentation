@@ -25,7 +25,7 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
 - `cryosparc`: see the page and recount a folder.
 - `cryosparc_manage`: also assign groups, recount everything, add and remove folders, and use the actions. Give it with care.
 Calls by other modules, background calls and AI are refused. Under "view as" no action can be started.
-The Raw data tab's "Export to cryoSPARC" has its own permission, `cryosparc_export` (see `MFF-Module-CryoEM_rawdata.md`).
+The Raw data tab's "Export to cryoSPARC" has its own permission, `cryosparc_export`. Switching its creating step on or off needs that and `cryosparc_manage` (see `MFF-Module-CryoEM_cryosparc-export.md`).
 
 ## Actions
 | Action | Offered on | What cryoSPARC does | Undo |
@@ -60,9 +60,9 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | Name | Meaning |
 |---|---|
 | `URL` | cryoSPARC's API address: `https`, or `http` only to the same machine |
-| `EMAIL` | a cryoSPARC administrator account's sign-in. The Raw data tab's export check uses it too |
+| `EMAIL` | a cryoSPARC administrator account's sign-in. The Raw data tab's export uses it too, and that account owns what the export makes |
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
-| `EXPORT_ACCOUNT` | optional: the cryoSPARC user name that exported jobs are to belong to. The export check then fails for any other account; empty, it only shows which account signed in |
+| `EXPORT_ACCOUNT` | optional: the cryoSPARC user name that exported jobs are to belong to. The export's check and the export then stop for any other account; empty, the check only shows which account signed in |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
 

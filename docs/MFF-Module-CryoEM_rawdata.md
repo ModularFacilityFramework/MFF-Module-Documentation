@@ -11,7 +11,7 @@ tables; the tab shows them. What the scanner must do is in `MFF-Module-CryoEM_ra
 
 ## Read-only
 The tab and its scans' records need no disc work by the module beyond checking a folder as it is added.
-The one exception is the check behind "Export to cryoSPARC" (below), which reads only. It
+The one exception is "Export to cryoSPARC" (below): its check reads only, and its create step, off by default, writes to cryoSPARC. The tab
 writes nothing in a data folder. Of the scan records it changes only the fields people type over a dataset's
 guessed ones. The scanner's rules (names, sizes and dates only; no file opened, no link followed, nothing outside `/home`) are in the contract.
 
@@ -72,29 +72,21 @@ unsaved correction of a dataset's fields.
 Also kept: whether the folder list is open, and whether the folder browser is open. MFF-core keeps the browser's last folder and sort.
 The export pop-up also reopens as it was left: which dataset, the choices and last check for the 10 most recent datasets, folded sections and its tables' sorting.
 
-## Export to cryoSPARC (check only)
-Module 0.1.58 and later. **Only the check is built: it creates, changes and queues nothing in cryoSPARC and writes nothing on disc.** Creating, queueing and sharing are not built. It has been tested on made-up files and a stand-in cryoSPARC only, never on a real cryoSPARC or real raw data.
-
-Each dataset row has an **Export to cryoSPARC** button (permission `cryosparc_export`). It is off, with the reason, for loose files, a dataset that may not be looked at or was not found, a disc that is away, a scan still open, or no recorded file. In the pop-up the user picks which movies to import (patterns made from the scan's records, never typed), a gain reference from the records, and optionally an existing folder for a new project. **Check** then:
-- reads cryoSPARC's version, and signs in only to a tested one (5.1.2); the account must be a cryoSPARC administrator (and the one named in `EXPORT_ACCOUNT`, if set); the cluster lane must start each job as its creator;
-- lists the pattern's matches itself, following links one by one. A match is refused if it leads outside the dataset or into a folder named "excluded" (movies set aside); those are not looked at. Only if nothing is refused does it ask cryoSPARC to list the same pattern, and compares the two. On large sets this takes minutes;
-- opens three files read-only (one EPU XML file, one movie header, the gain header) and shows the values an import would be given, each with its source; some are marked to be confirmed or asked;
-- checks the chosen project folder (inside `/home`, not inside a raw data folder or a cryoSPARC project, reached through no link) and shows its free space. Whether it can be written to is not checked.
-
-Signing in is the only request it sends to cryoSPARC that is not a read.  A person has one check running at a time (two in all); results are not kept over a restart of MFF.
+## Export to cryoSPARC
+Module 0.1.61. Each dataset row has an **Export to cryoSPARC** button, which checks an export and, once creating is switched on (off by default), makes it in cryoSPARC. **The writing steps have been tested only against a stand-in, never against a real cryoSPARC.** Everything about it is in `MFF-Module-CryoEM_cryosparc-export.md`.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
 - `rawdata_manage`: also add and remove folders, ask for a rescan and correct fields.
-- `cryosparc_export` ("Export to cryoSPARC"), together with `rawdata` or `rawdata_manage`: use the export button and run its check. Developers and administrators have it until it is granted. It gives none of the cryoSPARC page's powers. Only a signed-in person acting as themselves: not other modules, background calls, AI or "view as". Checking signs in to cryoSPARC with the account in the server settings.
+- `cryosparc_export` ("Export to cryoSPARC"), together with `rawdata`: use the export. See "Permissions" in `MFF-Module-CryoEM_cryosparc-export.md`.
 Calls by other modules, background calls and AI are refused. Under "view as" nothing can be changed.
 
 ## Configuration
-The tab itself has no module setting. The export check uses the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256` settings and the optional `EXPORT_ACCOUNT` (see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`). Adding a folder needs MFF-core 0.1.244 or later. To send scans it needs MFF-core 0.1.245 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.10.0 or later, and CREMP's scan task installed in it. Nucleo may refuse the person asking; the tab then shows why.
+The tab itself has no module setting. The export uses the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256` settings and the optional `EXPORT_ACCOUNT` (see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`). Adding a folder needs MFF-core 0.1.244 or later. To send scans it needs MFF-core 0.1.245 or later with Nucleo set up there (see "Nucleo jobs" in `MFF-Core_module-core-api.md`), Nucleo 0.10.0 or later, and CREMP's scan task installed in it. Nucleo may refuse the person asking; the tab then shows why.
 
 ## Tables
 `cryoem_added_folders`, `cryoem_rd_datasets`, `cryoem_rd_dirs`, `cryoem_rd_files`. Created
 when the module is updated and its schema applied. The year, place, sample and date typed by users are
 hand-made data, as are the added folders; the directory and file records can be rebuilt by scanning.
 Updating from 0.1.46–0.1.48: apply the schema (new columns on `cryoem_added_folders`). Columns no longer used stay
-in the database. From 0.1.49 or 0.1.50 to 0.1.51 the schema needs no change. From 0.1.51 to 0.1.54 the schema needs no change. Updating to 0.1.59: `cryoem_places` and `cryoem_rd_state` are no longer used and stay in an existing database until dropped by hand.
+in the database. From 0.1.49 or 0.1.50 to 0.1.51 the schema needs no change. From 0.1.51 to 0.1.54 the schema needs no change. Updating to 0.1.59: `cryoem_places` and `cryoem_rd_state` are no longer used and stay in an existing database until dropped by hand. Updating to 0.1.61: apply the schema (the export's tables, see `MFF-Module-CryoEM_cryosparc-export.md`).
