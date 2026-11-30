@@ -21,6 +21,8 @@ Editable. A change applies from the next desktop opened.
 Read-only on the page: the Guacamole address, the guacd address, whether the account and password are set (never their values) and the allowed accounts. These stay in core's `.env`. The address is deliberately not editable from the browser, because Desk sends the Guacamole password to it.
 
 ## Health tab
+Dates (version 0.1.19 and later): connection times are shown as `dd/MM/yyyy HH:mm`. Dates inside log lines and error messages from other software are shown day month year too, with their times left as written. Dates inside file paths are not changed, and a date format Desk does not recognise shows as written.
+
 ### Chain status
 - Service states from systemd (guacd, Tomcat, xrdp, xrdp-sesman), only when Guacamole runs on the app server.
 - Whether Guacamole's web app answers.
