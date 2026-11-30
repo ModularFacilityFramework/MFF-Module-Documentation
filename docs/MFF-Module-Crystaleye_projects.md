@@ -30,6 +30,7 @@ Columns: `barcode`, `rockmaker_plate_id`, `project_id` (MFF project id, not the 
 - `GET /crystaleye/plate-links?projectId=&source=`
 - `POST /crystaleye/plate-links` `{projectId, source: "folder"|"plate", folder: {id, path} (folder only), plates: [{barcode, rockmakerPlateId?}]}`, at most 500 plates
 - `DELETE /crystaleye/plate-links/:barcode`
+- Further staff routes for the web setup screen: see "Plate links setup screen (web)".
 
 Links to archived projects and to the Project template are refused.
 
@@ -40,7 +41,23 @@ Links to archived projects and to the Project template are refused.
 
 Answers: `{linked: [barcode], skipped: [{barcode, reason, projectId}], itemsNotUpdated}`. Reasons: `linked_individually`, `in_another_request`, `no_write_access_to_current_project`.
 
-There is no setup screen yet: its layout has not been designed.
+## Plate links setup screen (web) (v0.1.20, not deployed)
+CrystalEye module, "Setup" tab, page "Plate links". Shown to facility staff (`developer`, `administrator`, `facility_manager`, `facility_staff`). It does not follow the project tabs at the top.
+- Left: the RockMaker folder tree with a search box. Each folder shows its number of plates (subfolders included) and its project(s): "P-0007", "P-0007 (2 of 3)" or "2 projects".
+- Right: the plates of the chosen folder and its subfolders (all plates when none is chosen), searchable over every column and sortable: barcode, name, owner, folder, created, MFF project, how linked ("Folder", "This plate", "MX request"). At most 1000 rows are drawn; search or choose a folder to see the rest.
+- Bottom: a searchable, sortable list of the projects that take plates (writable by you, not archived, not the Project template) and the buttons "Link folder", "Link selected plates", "Unlink". The last two act only on ticked plates that are in the table. The screen asks for confirmation before a folder link, before moving plates from another project and before unlinking.
+- Kept per user: chosen folder, open folders, the three searches, ticked plates, chosen project, and the sort of both tables.
+- Deployment needs core's Update (two new tables). RockMaker's plates and folders have to be copied into them by a desktop tool that does not exist yet; until then the screen lists only plates that already have a project, and no folders.
+
+Routes (staff):
+- `GET /crystaleye/setup/plate-links` -> `{ folders:[{id,parentId,name,path}], plates:[{barcode,rockmakerPlateId,name,ownerName,folderId,folderPath,createdAt,link|null}], listedAt, projects:[{id,number,title,ownerLabel,takesPlates}] }`. `listedAt` is null while no plate has been copied.
+- `POST /crystaleye/plate-links/folder` `{ projectId, folderId }` -> `{ linked, skipped, itemsNotUpdated, itemsPending? }`. Links every copied plate in the folder and its subfolders as a folder link; plates linked one by one or by an MX request keep their project (reason `linked_individually`); barcodes that cannot be linked are skipped (`invalid_barcode`). 404 unknown folder; 400 no plates or more than 5000.
+- `POST /crystaleye/plate-links/unlink` `{ barcodes: 1-500 }` -> `{ unlinked, skipped:[{barcode,reason,projectId}], itemsNotUpdated, itemsPending? }`. Reasons: `not_linked`, `no_write_access_to_current_project`, `changed_meanwhile`.
+- Link and unlink calls that change more than 100 Science project listings now answer first and finish the listings afterwards; `itemsPending` says how many. This also applies to `POST /crystaleye/plate-links`.
+
+Tables (a copy of RockMaker, written by a desktop tool; rows are never deleted, `gone_at` marks them):
+- `crystaleye_plates`: `barcode` (unique), `rockmaker_plate_id`, `name`, `folder_node_id` (folder the plate is directly in), `owner_name`, `format`, `created_at`, `last_seen_at`, `gone_at`.
+- `crystaleye_folders`: `node_id` (unique), `parent_node_id`, `name`, `path`, `last_seen_at`, `gone_at`.
 
 ## Plate format and screen lists (v0.1.15, not deployed)
 For MX's "Register plate for imaging" form. Read routes for the MX module only (delegated calls; MX decides which of its users may call):
