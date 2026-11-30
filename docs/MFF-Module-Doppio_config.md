@@ -66,6 +66,10 @@ Every Doppio session runs in a Science project (`docs/MFF-Module-Science_project
 - Sessions created before this change are moved into Science's "Project template" by a background job (first run 15 s after start, delay doubling up to 1 h, until none are left), acting as each session's owner; owners core refuses (e.g. inactive or without Doppio access) stay unadopted and are logged. Moved sessions are listed, to their owner only, under the "Project template" tab.
 - New columns on `doppio_sessions`: `project_id`, `project_item_state`, `project_is_template` (added by core's schema diffing).
 
+## Doppio setup (v0.1.55)
+
+The module registers one Dashboard tab, "Doppio". "Doppio setup" is no longer a separate Dashboard tab: the Doppio window has its own tabs, "Sessions" and "Doppio setup", and the chosen one is saved per user (page-state key `doppio.view`). Anyone who can open the module sees both, as before. In Doppio setup, the screen lets users with `canManageUsers` edit and others only read; the server accepts a save (`PUT /page-access`) from developers and administrators only. An old `?tab=doppio-setup` link no longer names a tab. Not yet seen on a real core.
+
 ## Config keys
 
 | Variable | Default | Purpose |
