@@ -16,10 +16,27 @@ switched on) detaching and removing projects by cryoSPARC's own calls.
 - **Which folders** (module 0.1.59 and later; fixed, nothing to set): MFF looks nowhere outside `/home`, and nothing inside it is left out. It looks at every project folder cryoSPARC records there, and searches the folders added with "Add folder" for more. A recorded folder outside `/home` is listed from the record only.
 - **Add folder:** a user with the manage permission can add folders to search. The folder is chosen in MFF-core's browser (MFF-core 0.1.244 or later), which starts at `/home`; it must be inside `/home`, not `/home` itself, a real folder (no link), on a mounted disc, and not overlapping one already added. Projects found there are listed and their links count in the link check. While an added folder's disc is away nothing on it is concluded. Removing a folder stops the search there and narrows the link check; the confirmation says so. Projects cryoSPARC records stay listed.
 - **A missing disc is noticed by itself.** MFF keeps the disc on which it last saw cryoSPARC's files in each project folder. While that disc is not mounted at the same place, nothing in the folder is judged, counted over or forgotten; its last figures stay, and the page names the missing disc. A folder without cryoSPARC's files that MFF has never seen is judged missing only if cryoSPARC project folders beside it are on the disc mounted there now; otherwise it shows as unknown. If a disc once seen inside a project folder is gone, the earlier figures are kept and the count is marked incomplete.
-- Folders start "Not assigned"; a user with the manage permission assigns research groups.
+- **Research groups:** see "Groups" below.
 - Kept per user: view, filters, folded tables, open and ticked rows, chart selection and each table's sort. An
   open confirmation and anything typed in it are not kept.
   Also kept: whether the folder panel is open, and whether the folder browser is open.
+
+## Groups
+Module 0.1.62.
+- A project inside the folder that holds one folder per research group gets its group from the first folder below that one. The folder name is matched to: the group's name; otherwise the name without words such as "lab", or one word of it; otherwise a PI's last name. Groups in use come before archived ones. If two groups fit, none is given.
+- A group given this way cannot be changed by hand. An older, different hand choice is shown and can be forgotten.
+- Where a folder names no group, a user with the manage permission can give one by hand. Other projects in the same folder follow when all hand choices there agree.
+- Projects elsewhere get a group by hand only.
+- A project with no group is "Not assigned".
+
+## "Shared with" column
+Module 0.1.62. A sortable column showing everybody a project is shared with besides the account MFF signs in with, checked against the project's group. It only reads.
+- A person is a member if it is their group, or they are one of its PIs.
+- Their MFF account is matched by user name, otherwise by a unique e-mail address.
+- People who are not in the group, have no MFF account, or whom cryoSPARC cannot name are shown. A banner can show only the projects with such people.
+- For a project with no group, nothing is judged.
+
+To match accounts, the module keeps cryoSPARC users' names and e-mail addresses with its last reading. The addresses are not sent to the browser.
 
 ## Permissions (Setup → Preferences → Access)
 - `cryosparc`: see the page and recount a folder.
