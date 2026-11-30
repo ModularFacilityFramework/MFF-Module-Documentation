@@ -55,7 +55,7 @@ Core's `WORKSPACE_BASE_DIR` must be set, and "workspace storage" ticked for each
   - speech to text (the microphone button; never given to the model);
   - plus one tool per family of MCP servers added on Setup → Tool servers (the facility's: "PDBe" for PDBe API + PDBe Search, 48 operations; "BioMCP", 7 operations).
 
-  A "Source" filter shows the Built-in tools or the tools of one tool server. It is kept per user; if the chosen server has been removed, it falls back to "all".
+  A "Source" filter shows the built-in tools, or the tool that one tool server belongs to (choosing PDBe API or PDBe Search both show the one PDBe tool). It is kept per user; if the chosen server has been removed, it falls back to "all".
 
   Each tool also has a status (tested, done, planned) in "What the AI can do" at the top of the tab. None is installed at first. Only models with the `tools` capability use them.
 - **Tool servers** (developers and administrators only): a tool server is a separate program that gives the AI more tools, for example to look up protein structures (PDBe) or scientific articles and genes (BioMCP). The tab lists every server with its name, address, a status light (green "answering", red "not answering", grey "switched off"), its tool family (the one tool of the AI its tools belong to), how many operations it gives that tool, and an "In use" tick box. A server that does not answer has the reason under its red light.
