@@ -181,8 +181,8 @@ All keys are optional and go in core's `.env` as `MODULE_FLEET_<KEY>`.
 | `BIN_PING` | `ping` | `ping` program |
 | `NVIDIA_URL` | NVIDIA's Linux x86_64 folder | Where the driver is taken from; https only |
 | `NVIDIA_CACHE_DIR` | a private folder in the temporary directory | Where the server keeps the downloaded driver |
-| `BIN_SUDO` | | Where `sudo` is on the MFF server |
-| `MUNIN_HELPER` | | Where the Munin master's helper is on the MFF server |
+| `BIN_SUDO` | `/usr/bin/sudo` | Where `sudo` is on the MFF server |
+| `MUNIN_HELPER` | see the Fleet repository's README | Where the Munin master's helper is on the MFF server |
 | `WEB_PORTS` | `8080,443` | Ports where a QNAP device's web page may answer |
 | `SEED_FILE` | | Another machine list for the very first start, for test systems |
 
