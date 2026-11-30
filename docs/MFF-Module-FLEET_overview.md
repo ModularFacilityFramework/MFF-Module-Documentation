@@ -1,8 +1,8 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `6fb9c2c` (v0.1.22).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with three actions on each Linux machine (upgrade, **Install NVIDIA driver** and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `dd561d8` (v0.1.23).
 
-**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. Join fleet has not been run on a real machine.
+**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. 0.1.22 is not deployed. 0.1.23 is not deployed. Join fleet has not been run on a real machine.
 
 ## Pages
 A machine may have a nickname (set on Settings). The cards, machine tabs, table, Settings and confirmations show the nickname first with the machine's name next to it; sorting and the Settings search use it too. The typed confirmation for a reboot is still the machine's name.
@@ -93,7 +93,7 @@ Fleet tries about 15 s after the backend starts, then hourly for unverified mach
 At every start-up Fleet also re-checks keys that it stored by itself: one with no record, or differing from the record, is blocked at once until a person accepts it (v0.1.16 verified machines without a record). Keys accepted by a person are left alone.
 
 ## Join fleet
-A green button below Reboot on the tab of every Linux machine that does not run this version of Fleet's code: never installed, wiped by a reinstall, an older copy, or a broken one (a part or a Fleet Munin plugin missing, or munin-node missing or silent). The reason is written under the button. Using it needs both the "Machine tabs" and "Settings" rights (it accepts a host key and installs as root); with only "Machine tabs" it is shown disabled. Not shown for shut-down, unmonitored or non-Linux entries. There is no confirmation dialog: the button opens a form in the tab. The open form and the account name are remembered per user; passwords and the fingerprint tick are not. Join fleet also sets up Munin.
+A green button below Reboot on the tab of every Linux machine that does not run this version of Fleet's code: never installed, wiped by a reinstall, an older copy, or a broken one (a part or a Fleet Munin plugin missing, or munin-node missing or silent). The reason is written under the button. Using it needs both the "Machine tabs" and "Settings" rights (it accepts a host key and installs as root); with only "Machine tabs" it is shown disabled. Not shown for shut-down, unmonitored or non-Linux entries. From 0.1.23 it is not offered for the entry of the MFF server itself (the Munin master): Fleet never joins it. There is no confirmation dialog: the button opens a form in the tab. The open form and the account name are remembered per user; passwords and the fingerprint tick are not. Join fleet also sets up Munin.
 
 From 0.1.21 it is also offered on the machine's Summary card (under the "Reboot:" line) and in the table's Reboot column, where it opens the machine's tab with the form open. The same rights apply.
 
@@ -118,6 +118,8 @@ From 0.1.21 it is also offered on the machine's Summary card (under the "Reboot:
    - a separate check: the master connects to the machine's munin-node.
 7. Reads its health from munin-node.
 
+From 0.1.23, before anything is installed: if the machine cannot look up its own name (`sudo: unable to resolve host`), the name is added to its `/etc/hosts` (as `127.0.1.1`). A name that resolves is left alone. The Munin step needs no Fleet entry for the master, and so no joined or verified one.
+
 The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a final check fails) or "Result unknown" (connection lost or no end after 30 minutes). Running it again is safe. A failure up to step 4 stops the run. Later ones do not: the result is "Failed", "Installed, but ..." with every reason. Success reads "Fleet is installed on the machine and works. Munin: ...".
 
 **Passwords** are typed for each run, held in memory for that run only, and never stored or logged.
@@ -127,7 +129,7 @@ The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a 
 **Windows** cannot be joined: Fleet does not support Windows yet.
 
 ## Munin master
-The master is the computer the MFF server runs on: the verified Linux entry with one of its addresses or its hostname. Machines are added to `/etc/munin/munin-conf.d/fleet.conf` by a small helper that an administrator installs once, by hand, on the master only (see the Fleet repository's README); a join never installs it, and until it is there Join fleet reports Munin as not complete. The master also needs this version of Fleet's code. Entries written by hand are never changed: a machine already listed by name or address is reported as listed, a name listed with another address is reported as a conflict, and "update no" is reported. Where the master lists a machine under another name, the output says to set "Munin name" in Settings to it. New graphs appear after the master's next runs (every 5 minutes).
+The master is the computer the MFF server runs on. Fleet works on it directly: no Fleet entry, no SSH, no Fleet code installed there. The MFF backend adds a machine to `/etc/munin/munin-conf.d/fleet.conf` through a small helper that an administrator installs once, by hand, on that server (see the Fleet repository's README); a join never installs it. While something is missing, Join fleet installs everything else and its result says exactly what is missing. The check that the master reaches the machine's munin-node is run on the server too. Entries written by hand are never changed: a machine already listed by name or address is reported as listed, a name listed with another address is reported as a conflict, and "update no" is reported. Where the master lists a machine under another name, the output says to set "Munin name" in Settings to it. New graphs appear after the master's next runs (every 5 minutes).
 
 ## Install NVIDIA driver
 A button with the other action buttons of a Linux machine, between upgrade and reboot. It is on only when the machine has an NVIDIA GPU, is verified, has this version of Fleet's code and is not on the latest driver; otherwise it is greyed, with the reason. It has the same confirmation and rights as upgrade ("Machine tabs"). Not run on a real machine or with a real NVIDIA file.
@@ -179,6 +181,8 @@ All keys are optional and go in core's `.env` as `MODULE_FLEET_<KEY>`.
 | `BIN_PING` | `ping` | `ping` program |
 | `NVIDIA_URL` | NVIDIA's Linux x86_64 folder | Where the driver is taken from; https only |
 | `NVIDIA_CACHE_DIR` | a private folder in the temporary directory | Where the server keeps the downloaded driver |
+| `BIN_SUDO` | | Where `sudo` is on the MFF server |
+| `MUNIN_HELPER` | | Where the Munin master's helper is on the MFF server |
 | `WEB_PORTS` | `8080,443` | Ports where a QNAP device's web page may answer |
 | `SEED_FILE` | | Another machine list for the very first start, for test systems |
 
@@ -186,7 +190,7 @@ The backend's OS user must be able to read the key files and `MUNIN_DB_DIR`, and
 
 ## Security
 - **Keys:** the private keys stay as files on the MFF host. Their paths and contents are never sent to the browser.
-- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, only fixed words are sent as commands; no command text comes from the browser. Some words also take data on standard input: the Munin words (a machine's name, address and port) and `nvidia` (a check request, or a driver version followed by NVIDIA's driver file). See the internal notes. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
+- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, only fixed words are sent as commands; no command text comes from the browser. Only `nvidia` also takes data on standard input (a check request, or a driver version followed by NVIDIA's driver file). See the internal notes. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
 - **Before the buttons work:** the machine must be verified (see "Verification").
 - **Confirmation:** upgrade and Install NVIDIA driver need a confirmation. Reboot needs the exact machine name to be typed.
 - **One at a time:** one action per machine at a time.
@@ -212,12 +216,13 @@ Remove:
 sh uninstall.sh
 ```
 
-It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`. On the Munin master it also removes the helper; the machines it listed stay listed. It leaves the NVIDIA driver and the nouveau blacklist.
+It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`. It leaves the NVIDIA driver and the nouveau blacklist. From 0.1.23 it does not touch the Munin master's helper.
+
+From 0.1.23 `fleet-munin-check` is not installed on machines: it and the helper are in `agent/munin-master/` and are for the MFF server only (see "Munin master").
 
 **What the install adds:**
 - The script `agent/bin/fleet-nvidia` is installed by `install.sh` (from 0.1.22). Because `agent/` changed, every machine offers Join fleet again after this update.
 - The file `/usr/local/lib/fleet/version` (see "Join fleet"). `--plugins-only` does not write it.
-- `fleet-munin-check`, installed by `install.sh` on every machine and used only on the Munin master. The master's helper is separate, in `agent/munin-master/` (see "Munin master").
 - The accounts `fleetread` (no sudo) and `fleetact`. There are no passwords. The `authorized_keys` files are root-owned, with `restrict`, `from=` and the forced command `/usr/local/sbin/fleet-dispatch`.
 - Narrow sudo rules for the action account, covering only the upgrade, the NVIDIA driver installer and the reboot; see the internal notes.
 - A `fleet-rootfacts` systemd service and timer.
