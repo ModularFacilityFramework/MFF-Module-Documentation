@@ -1,8 +1,8 @@
 # MX module: the Raw data tab
 
-Module `mx` (0.1.5 and later). A record of the MX raw data on disc, display only: MX never looks at the disc itself. guida-MX scans, through Nucleo, whose service writes the records into MX's database (`mff_module_mx`).
+Module `mx` (0.1.5 and later; scan requests from 0.1.8). A record of the MX raw data on disc, display only: MX never looks at the disc itself. guida-MX scans, run by Nucleo, which writes the records into MX's database (`mff_module_mx`). MX asks for the scans (see Scans).
 
-**State of this version:** built and tested on made-up records in a scratch MariaDB. It has not run in a real core, and no real scan has written to it yet.
+**State of this version:** built and tested on made-up records in a scratch MariaDB. It has not run in a real core, and no real scan has written to it yet. Scan requests were tested against a stand-in for core's Nucleo helper, not a real Nucleo.
 
 ## What it shows
 - **Datasets:** one per visit folder (BAG and experiment, such as `lbNNNNN-NN`), with year, trip (such as `dls`), files, size, image series, images, formats, last change, last scan and state. Filters: year, trip, text, show gone.
@@ -19,10 +19,13 @@ Nothing is deleted. A file, folder, series or dataset that has gone is kept and 
 ## Folders (managers)
 Add folder, Remove and Exclude are done in the tab; folders never come from configuration or `.env`. A path must be absolute, without `.` or `..` parts, and not `/`. Scanned folders may not lie inside each other, and a folder inside an excluded place is refused. Remove only takes a folder off the list: its records stay and come back if it is added again.
 
+## Scans
+Adding a folder, or pressing **Rescan** on it, asks Nucleo to run guida-MX's scan of that one folder (app `guidamx`, task `rawscan`, through core's Nucleo helper, core 0.1.242 or later). One scan per folder at a time: asking again while it is unfinished shows the same scan. The Folders view shows each folder's latest scan job (waiting, running with its progress and current path, done, failed, stopped), who asked for it, and refreshes every 5 seconds while one is unfinished. **Stop scan** ends it; what it recorded so far is kept and the folder is marked incomplete. Removing a folder stops its unfinished scan. If Nucleo cannot be reached the last known states are shown and marked; on an older core, or where Nucleo is not set up, the tab says why scans cannot be started.
+
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
-- `rawdata_manage`: also add, remove and exclude folders.
-Calls by other modules and background calls cannot change the folder list; under "view as" nothing can be changed.
+- `rawdata_manage`: also add, remove and exclude folders, and start or stop scans.
+Calls by other modules and background calls cannot change the folder list or start or stop scans; under "view as" nothing can be changed.
 
 ## Kept per user
 View, open dataset and folder, dataset filters, search and its page, the big-folder filter and page, open or folded sections, the unsaved Add folder form, and each table's sort.
