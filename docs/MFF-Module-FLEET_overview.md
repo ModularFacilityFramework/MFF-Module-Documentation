@@ -1,8 +1,8 @@
 # Fleet module: overview, access, configuration and machine setup
 
-Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with two actions on each Linux machine (upgrade and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine. This describes commit `3f714f3` (v0.1.19).
+Module `fleet` (repository `MFF-Module-FLEET`): monitoring of the facility's machines, with two actions on each Linux machine (upgrade and reboot) and **Join fleet**, which puts Fleet's code on a Linux machine and sets up Munin. This describes commit `5e50c6f` (v0.1.20).
 
-**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. Join fleet has not been run on a real machine.
+**Status:** `prod-mff-core` reported fleet 0.1.17 loaded in production on 28/11/2026 (0.1.18 is not deployed yet). On 27/11/2026 the machine scripts (`agent/`) from commit `1fad83e` were installed, checked, uninstalled and reinstalled on one machine. Two faults in the BeeGFS mount check were found there and fixed in `7781f89`. That fix has **not** yet been re-run on a machine; it has only been tested offline with fake mount tables. 0.1.19 is not deployed. 0.1.20 is not deployed. Join fleet has not been run on a real machine.
 
 ## Pages
 A machine may have a nickname (set on Settings). The cards, machine tabs, table, Settings and confirmations show the nickname first with the machine's name next to it; sorting and the Settings search use it too. The typed confirmation for a reboot is still the machine's name.
@@ -93,7 +93,7 @@ Fleet tries about 15 s after the backend starts, then hourly for unverified mach
 At every start-up Fleet also re-checks keys that it stored by itself: one with no record, or differing from the record, is blocked at once until a person accepts it (v0.1.16 verified machines without a record). Keys accepted by a person are left alone.
 
 ## Join fleet
-A green button below Reboot on the tab of every Linux machine that does not run this version of Fleet's code: never installed, wiped by a reinstall, an older copy, or a broken one (a part or a Fleet Munin plugin missing, or munin-node missing or silent). The reason is written under the button. Using it needs both the "Machine tabs" and "Settings" rights (it accepts a host key and installs as root); with only "Machine tabs" it is shown disabled. Not shown for shut-down, unmonitored or non-Linux entries. There is no confirmation dialog: the button opens a form in the tab. The open form and the account name are remembered per user; passwords and the fingerprint tick are not.
+A green button below Reboot on the tab of every Linux machine that does not run this version of Fleet's code: never installed, wiped by a reinstall, an older copy, or a broken one (a part or a Fleet Munin plugin missing, or munin-node missing or silent). The reason is written under the button. Using it needs both the "Machine tabs" and "Settings" rights (it accepts a host key and installs as root); with only "Machine tabs" it is shown disabled. Not shown for shut-down, unmonitored or non-Linux entries. There is no confirmation dialog: the button opens a form in the tab. The open form and the account name are remembered per user; passwords and the fingerprint tick are not. Join fleet also sets up Munin.
 
 **What the machine needs:**
 - Debian or Ubuntu with systemd, at the address in Settings, calling itself the "Expected hostname";
@@ -108,17 +108,24 @@ A green button below Reboot on the tab of every Linux machine that does not run 
 1. Pins the SSH host key. A key Fleet already trusts (accepted by a person, or matching the recorded fingerprint) is used as it is. Any other, as after a reinstall, is shown with the command that prints it on the machine; the run starts only after the person ticks that it is the same. No password is sent before that.
 2. Logs in, checks hostname and system, and finds a way to root (root login, sudo, or su). A problem here stops the run with nothing changed.
 3. Copies `agent/` to a new private folder in the machine's `/tmp`, removed afterwards.
-4. Runs `agent/join-root.sh` as root in its own systemd unit `fleet-join`, so a lost connection cannot leave apt half done (log `/var/log/fleet/join.log`): installs missing packages (`smartmontools`, `dmidecode`, `pciutils`, `sudo`, `iproute2`, `munin-node`), adds `allow` lines for the server to `/etc/munin/munin-node.conf` between `# fleet-join` markers (original kept as `munin-node.conf.fleet-orig`), runs `install.sh`, starts the services. It changes no firewall or sshd settings and warns if either is in the way. It refuses while an upgrade runs.
-5. Checks both Fleet accounts from the server; the machine is then verified.
-6. Reads its health from munin-node.
+4. Installs Fleet as root: runs `agent/join-root.sh fleet` as root in its own systemd unit `fleet-join`, so a lost connection cannot leave apt half done (log `/var/log/fleet/join.log`): installs missing packages (`smartmontools`, `dmidecode`, `pciutils`, `sudo`, `iproute2`, `munin-node`), runs `install.sh`, starts the services. It changes no firewall or sshd settings and warns if either is in the way. It refuses while an upgrade runs. This step no longer touches `munin-node.conf` itself.
+5. Checks the two Fleet accounts from the server; the machine is then verified.
+6. Munin, with its own result line, "Munin: OK" or "Munin: NOT complete" with the reason:
+   - on the machine (`agent/join-root.sh munin`, log `/var/log/fleet/join-munin.log`): installs munin-node if needed, allows the MFF server in `munin-node.conf` (between `# fleet-join` markers, original kept as `.fleet-orig`), switches on the usual plugins by name (`cpu`, `df`, `df_inode`, `diskstats`, `entropy`, `forks`, `interrupts`, `irqstats`, `load`, `memory`, `netstat`, `open_files`, `open_inodes`, `proc_pri`, `processes`, `swap`, `threads`, `uptime`, `users`, `vmstat`; `if_` and `if_err_` for each physical network port), enables and restarts munin-node, and warns about an active ufw firewall;
+   - on the Munin master (see "Munin master"): adds the machine unless it is listed already;
+   - a separate check: the master connects to the machine's munin-node.
+7. Reads its health from munin-node.
 
-The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a final check fails) or "Result unknown" (connection lost or no end after 30 minutes). Running it again is safe.
+The result is "Succeeded", "Failed" (with the reason; "Installed, but ..." if a final check fails) or "Result unknown" (connection lost or no end after 30 minutes). Running it again is safe. A failure up to step 4 stops the run. Later ones do not: the result is "Failed", "Installed, but ..." with every reason. Success reads "Fleet is installed on the machine and works. Munin: ...".
 
 **Passwords** are typed for each run, held in memory for that run only, and never stored or logged.
 
 **Which copy is current:** `install.sh` writes a sum of the installed files to `/usr/local/lib/fleet/version`; the identity collection reads it (daily, and "Collect now"). A copy installed before 0.1.19 has none, so after this Update **every installed machine offers Join fleet** until it is joined or installed again from this version (after the next identity collection it shows current).
 
 **Windows** cannot be joined: Fleet does not support Windows yet.
+
+## Munin master
+The master is the computer the MFF server runs on: the verified Linux entry with one of its addresses or its hostname. Machines are added to `/etc/munin/munin-conf.d/fleet.conf` by a small helper that an administrator installs once, by hand, on the master only (see the Fleet repository's README); a join never installs it, and until it is there Join fleet reports Munin as not complete. The master also needs this version of Fleet's code. Entries written by hand are never changed: a machine already listed by name or address is reported as listed, a name listed with another address is reported as a conflict, and "update no" is reported. Where the master lists a machine under another name, the output says to set "Munin name" in Settings to it. New graphs appear after the master's next runs (every 5 minutes).
 
 ## Access
 There are two layers:
@@ -158,7 +165,7 @@ The backend's OS user must be able to read the key files and `MUNIN_DB_DIR`, and
 
 ## Security
 - **Keys:** the private keys stay as files on the MFF host. Their paths and contents are never sent to the browser.
-- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, the only thing sent is one fixed word: `identity`, `upgrade` or `reboot` (one more case, after a join: see the internal notes). Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
+- **SSH:** run with an argument list (no shell), `-F /dev/null`, only the pinned host key, strict checking, and no agent or forwarding. With the Fleet keys, the only thing sent is one fixed word: `identity`, `upgrade` or `reboot` (one more case, after a join: see the internal notes) and, to the Munin master only, two more fixed words for the Munin step. Join fleet is the one exception: it logs in with a person's account and password, only to the pinned host key, and runs the installer.
 - **Before the buttons work:** the machine must be verified (see "Verification").
 - **Confirmation:** upgrade needs a confirmation. Reboot needs the exact machine name to be typed.
 - **One at a time:** one action per machine at a time.
@@ -184,17 +191,18 @@ Remove:
 sh uninstall.sh
 ```
 
-It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`.
+It refuses while an upgrade is running. It keeps the packages, the munin-node configuration and `/var/log/fleet`. On the Munin master it also removes the helper; the machines it listed stay listed.
 
 **What the install adds:**
 - The file `/usr/local/lib/fleet/version` (see "Join fleet"). `--plugins-only` does not write it.
+- `fleet-munin-check`, installed by `install.sh` on every machine and used only on the Munin master. The master's helper is separate, in `agent/munin-master/` (see "Munin master").
 - The accounts `fleetread` (no sudo) and `fleetact`. There are no passwords. The `authorized_keys` files are root-owned, with `restrict`, `from=` and the forced command `/usr/local/sbin/fleet-dispatch`.
 - Narrow sudo rules for the action account; see the internal notes.
 - A `fleet-rootfacts` systemd service and timer.
 - The Munin plugins `fleet_updates`, `fleet_reboot`, `fleet_services`, `fleet_raid`, `fleet_temps`, `fleet_netlink` and `fleet_nfs`. `fleet_gpu` is added only where `nvidia-smi` exists. `fleet_nfs` is added only where there are NFS mounts (it reports whether each is mounted and answering, 5 s limit per mount, all at once), `fleet_mounts` only with BeeGFS. A machine set up before `fleet_nfs` existed needs `sh install.sh --plugins-only` again from this version. `fleet_nfs` has only been tested offline with fake mount tables. The BeeGFS mount check matches every mount type starting `beegfs` (a local build shows, for example, `beegfs7-7`).
 - Debian 13 starts munin-node with `ProtectHome=yes`, which hides `/home`, `/root` and `/run/user` from plugins. Only where a BeeGFS or NFS mount is in one of those, `install.sh` adds `/etc/systemd/system/munin-node.service.d/fleet.conf` with `ProtectHome=read-only`, so munin-node plugins on that machine can see those folders read-only. `uninstall.sh` removes it.
 
-**By hand:** (the "install these packages first" and "munin-node must allow the MFF server" notes apply to a manual install; Join fleet does both. `AllowUsers`/`AllowGroups` stays manual.)
+**By hand:** (the "install these packages first" and "munin-node must allow the MFF server" notes apply to a manual install; Join fleet does both (allowing the MFF server in its Munin step). `AllowUsers`/`AllowGroups` stays manual.)
 - If `sshd` uses `AllowUsers` or `AllowGroups`, add both accounts.
 - munin-node must allow the MFF server. If it does not, add a `cidr_allow` line in `/etc/munin/munin-node.conf`.
 
