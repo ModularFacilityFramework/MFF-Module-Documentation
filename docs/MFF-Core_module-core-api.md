@@ -34,6 +34,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     getModuleConfig,                      // () => Record<string, string> - see below
     docs,                                 // { available, list, read } - read-only shared documentation, see "Documentation"
     dates,                                // day-month-year date formatting - see "Dates" (core v0.1.247)
+    serverFolders: { route, list, check }, // pick a folder on the server, under /home - see "Server folders under /home" (core v0.1.244)
     toChartSlices, chartResponse,         // build the data a DrillDownPie loads - see "Charts: the shared drill-down pie"
     apiBasePath,                          // e.g. "/mff-api" - the prefix your own routes are mounted under
     config: {
