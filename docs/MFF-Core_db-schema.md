@@ -313,7 +313,7 @@ One row per job a module asked Nucleo to run (`coreApi.nucleo`), v0.1.242. In `s
 - title VARCHAR(255) NOT NULL
 - params_json MEDIUMTEXT NOT NULL
 - requested_by BIGINT NULL (no foreign key; an account merge moves it)
-- on_behalf_of VARCHAR(128) NOT NULL (what Nucleo was told)
+- on_behalf_of VARCHAR(128) NOT NULL (the MFF username the job was submitted under; Nucleo is asked about it and cancels it in that name)
 - project VARCHAR(255) NULL, job VARCHAR(32) NULL (Nucleo's names)
 - nucleo_state VARCHAR(16) NOT NULL
 - progress_json TEXT NULL
