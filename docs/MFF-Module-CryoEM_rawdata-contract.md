@@ -128,10 +128,13 @@ Ask the module's owner for any further column.
 
 ## 4. What may be looked at
 **Changed in module 0.1.59: the lists of places are gone.** There is no `cryoem_places` table and no `cryoem_rd_state` table or `places` row, and no allowed or excluded places. **Do not read either table**, even where an older database still has them. A scanner that waits for the `places` row, or requires an `allowed` row, would scan nothing: it must change.
+
+**Deploy together:** module 0.1.59 and a scanner changed to these rules must go live together. A scanner that still reads the two tables fails or looks at nothing without them, and a changed one used with an older module would ignore that module's excluded places.
+
 - Only folders in `cryoem_added_folders` with `tab='rawdata'` and `removed_at IS NULL`.
 - **Nothing outside `/home`**: a data folder is inside `/home` and never `/home` itself. Compare the path text ('/' boundary) before any disc call, whatever a row says (rows made by earlier versions may point elsewhere). Everything inside such a folder may be looked at, subject to the rules below.
 - A missing disc is found by the disc identity rules below.
-- **Read the folder's row again before every piece of disc work. If it cannot be read, look at nothing.** If the folder is removed, stop the work on it.
+- **Read the folder's row again before each batch of disc work (finding the datasets, or a batch of at most 500 directories or about 20,000 entries; not before every single listing). If it cannot be read, look at nothing.** If the folder is removed, stop the work on it.
 
 ### Disc identity and file servers
 - Mounts are read from `/proc/self/mountinfo` (reading it cannot hang on a dead disc). The mount of a path is the
