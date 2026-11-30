@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.66. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.67. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 30/11/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -20,6 +20,8 @@ One Dashboard tab, "Doppio", with its own tabs "Doppio" and "Doppio setup" (the 
 
 - **Doppio:** the state of your own Doppio, **Start Doppio** or **Stop Doppio**, and, once running, Doppio's interface in a frame, with **Reload Doppio** and **Open Doppio in a new tab**.
 - **Doppio setup:** how Doppio is started, then page access. Anyone who can open the module sees whether starting is switched on. Only developers see the details and change them. Unsaved edits are kept per user (`doppio.settings.draft`).
+
+In Doppio's job results, an HTML report that loads further files from the project may show without them. Reports made by real job programs have not been tried.
 
 | Setting | Default | Meaning |
 |---|---|---|
