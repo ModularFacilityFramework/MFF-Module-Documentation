@@ -267,7 +267,9 @@ if (coreApi.registerIdentifiedRoute) coreApi.registerIdentifiedRoute('/sessions/
     page: 'run'                                    // optional
 });
 ```
-The path must also be in the manifest's `identifiedRoutes`. On it, every method, `identify` is the only sign-in: core ignores `Authorization` and leaves the query and cookies as sent. On every request core, in this order: refuses a path with a `.` or `..` segment (`400`); refuses a cross-site request (`403`, before `identify`, so a one-time ticket is not used up); calls `identify` (`null` or a throw `401`, no answer in 10 s `503`); loads the user and refuses an account that can no longer sign in, i.e. deactivated, no-login or pending (`401`, database error `503`); runs the module access check (`404`) and, with `page`, the page check (`403`). `req.user` has `identifiedBy: <module id>`. `identify` may set its own property on `req` for the route handler (for example to set a cookie on the first, ticket-signed request). `callModule` cannot call these paths.
+The path must also be in the manifest's `identifiedRoutes`. On it, every method, `identify` is the only sign-in: core ignores `Authorization` and leaves the query and cookies as sent. On every request core, in this order: refuses an unsafe path (`400`, see "Unsafe paths" below); refuses a cross-site request (`403`, before `identify`, so a one-time ticket is not used up); calls `identify` (`null` or a throw `401`, no answer in 10 s `503`); loads the user and refuses an account that can no longer sign in, i.e. deactivated, no-login or pending (`401`, database error `503`); runs the module access check (`404`) and, with `page`, the page check (`403`). `req.user` has `identifiedBy: <module id>`. `identify` may set its own property on `req` for the route handler (for example to set a cookie on the first, ticket-signed request). `callModule` cannot call these paths.
+
+**Unsafe paths** (core v0.1.253): an unsafe path is one with a `.` or `..` segment (encoded or not, with or without `;parameters`, or with a NUL), or with a raw `#`. Identified routes, service-token routes and WebSocket upgrades answer `400`. A `publicRoutes` or `queryTokenRoutes` entry does not match it, so it needs core's token in the `Authorization` header (`401` without). A module that forwards or opens a path taken from the request must check it itself. For what core's check does not cover, see the internal notes.
 
 **Cross-site check:** with `Sec-Fetch-Site`, it must be `same-origin` (`none` for GET/HEAD/OPTIONS only), or the `Origin` must be the app's own. Without it, an `Origin` must be the app's own, and any method other than GET/HEAD/OPTIONS must send one. The app's own = the request's `Host`, `FRONTEND_URL` or a `CORS_ORIGINS` entry (`X-Forwarded-Host` is not read). GETs on these paths must not change anything. Core sets `Referrer-Policy: same-origin` on these responses so the application's own form posts send a real `Origin`; do not pass on a proxied `Referrer-Policy: no-referrer`.
 
@@ -287,6 +289,7 @@ coreApi.registerUpgradeHandler('/stream', (req, socket, head) => {
 **Client URL:** `wss://<host><apiBasePath><mountPath><path>?token=<access token>`.
 
 **What core checks before the handler runs:**
+- An unsafe path answers `400` (core v0.1.253, see "Unsafe paths" above).
 - The URL must be under a module mount path that has a registered handler; otherwise `404` and the socket is closed. A module with no handler is always refused.
 - A login is required: `Authorization: Bearer` or `?token=`. The token is removed from `req.url` and `req.query` before the module sees it.
 - The module access check (`404` if the user has no access, the same as the HTTP gate), and the page check if `{ page }` is given (the same as `requirePage`).
