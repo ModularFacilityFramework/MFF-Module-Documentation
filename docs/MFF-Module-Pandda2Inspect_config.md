@@ -66,7 +66,7 @@ Core requires a login on every module route except those in the manifest's `publ
 
 ## Inspections belong to projects
 
-The manifest has `"requires": ["science"]` and `"actsAsUsers": true`, so Science must be installed before this module is installed or updated. It needs core v0.1.227 or later. Core's `ProjectTabs` sits at the top of the inspection tab, one tab per project the user can see; the chosen tab is remembered per user. A tab shows that project's inspections (who saved each one, when, and the file name, in a sortable table whose sort is remembered) and, only where the user can add to the project (not read-only, archived or the Project template), the app. The app reloads when the project changes, so anything unsaved inside it is lost then. Each saved decision is one inspection: a row in `pandda2inspect_inspections` (project, file name, who saved it) and a project item in Science (`item_type` `inspection`, link `/dashboard?tab=pandda2inspect`).
+The manifest has `"requires": ["science"]` and `"actsAsUsers": true`, so Science must be installed before this module is installed or updated. It needs core v0.1.227 or later. Core's `ProjectTabs` sits at the top of the inspection tab, one tab per project the user can see; the chosen tab is remembered per user. A tab shows that project's inspections (who saved each one, when, and the file name, in a sortable table whose sort is remembered) and, only where the user can add to the project (not read-only, archived or the Project template), the app. Dates are shown as `dd/MM/yyyy HH:mm` in the browser's time zone, and a file name is shown with its date day first, as it is named in the download zip. The app reloads when the project changes, so anything unsaved inside it is lost then. Each saved decision is one inspection: a row in `pandda2inspect_inspections` (project, file name, who saved it) and a project item in Science (`item_type` `inspection`, link `/dashboard?tab=pandda2inspect`).
 
 Decisions saved before this go into Science's "Project template", found through Science's route, never by title. It runs about 15 seconds after the backend starts, retries until it succeeds (calling Science as an administrator or developer), and only takes files older than the backend's start. The author comes from the file name; if no single user matches, the item has no author and only the template's owner and administrators see it (`saved_by` 0). New work cannot be saved into the template.
 
@@ -80,7 +80,7 @@ signed cookie described in "Who can load the app's files".
 
 ## `POST /decisions`
 
-`POST /decisions?projectId=<id>`, for a user who can write to that project (checked with `coreApi.projects.access`). Saves the JSON body as a new file in `MODULE_PANDDA2INSPECT_DECISIONS_DIR`, named `<username>_<timestamp>.json` (e.g. `jsmith_2026-11-05T13-40-12-345Z.json`; the timestamp in the file name is a storage format, ISO-based), records its project and lists it in Science. Returns `{ fileName, inspectionId, projectId, registered, registrationError }`; `registered: false` means the decision is saved but is not listed in Science, and the tab shows a warning. Nothing is ever overwritten. Characters unsafe in a file name are replaced with `_` in the username, since core doesn't restrict them. Limited to core's global 1 MB JSON body size. `400` if the setting isn't configured or no project is given, `404` for a project the user can't read, `403` for one they can only read, `409` for an archived project or the Project template, `503` if projects aren't available.
+`POST /decisions?projectId=<id>`, for a user who can write to that project (checked with `coreApi.projects.access`). Saves the JSON body as a new file in `MODULE_PANDDA2INSPECT_DECISIONS_DIR`, named `<username>_<timestamp>.json` (e.g. `jsmith_2026-11-05T13-40-12-345Z.json`; the timestamp in the file name is a storage format, ISO-based), records its project and lists it in Science. That is the stored name; the API returns it as stored. The Science item is titled `PanDDA2 inspection by <username>, dd/MM/yyyy HH:mm UTC`. Returns `{ fileName, inspectionId, projectId, registered, registrationError }`; `registered: false` means the decision is saved but is not listed in Science, and the tab shows a warning. Nothing is ever overwritten. Characters unsafe in a file name are replaced with `_` in the username, since core doesn't restrict them. Limited to core's global 1 MB JSON body size. `400` if the setting isn't configured or no project is given, `404` for a project the user can't read, `403` for one they can only read, `409` for an archived project or the Project template, `503` if projects aren't available.
 
 The embedded app itself knows nothing about this: it still tries to download
 `decision.json`, and `frontend/components/catchDecisionDownload.js` stops that
@@ -98,8 +98,11 @@ tab shows an error above the app.
 `developer`/`administrator` only — the setup tab's "Download all
 decisions" button. Every `.json` file in
 `MODULE_PANDDA2INSPECT_DECISIONS_DIR` in one zip
-(`pandda2inspect_decisions_<timestamp>.zip`, UTC, e.g.
-`pandda2inspect_decisions_2026-11-10T15-20-03-123Z.zip`; again a file-name storage format, ISO-based), built by `backend/services/zip.js`
+(`pandda2inspect_decisions_<timestamp>.zip`, UTC, day first, e.g.
+`pandda2inspect_decisions_10-11-2026_15-20-03-123Z.zip`). Files inside it are
+named the same way, e.g. `jsmith_05-11-2026_13-40-12-345Z.json` for the stored
+`jsmith_2026-11-05T13-40-12-345Z.json`; a name not made by this module is kept
+as it is, built by `backend/services/zip.js`
 rather than a zip dependency. `404` if no decision has been saved yet,
 `400` if the setting isn't configured.
 
