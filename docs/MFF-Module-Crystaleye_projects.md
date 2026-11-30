@@ -9,7 +9,15 @@ Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`.
 - There are no create forms yet. When there are, they go inside `coreApi.ui.ProjectTask` and follow `selection.canCreate`.
 
 ## Menu
-- The left-menu entry "CrystalEye" (`registerMenuPage`, path `/crystaleye`) passes `underModule: 'mx'` (crystaleye v0.1.13, da9b765; core v0.1.239 or later for the indented place). It sits indented below MX's left-menu entry. If MX isn't installed, the user has no access to it or MX has no left-menu entry, or the core is older, it is an ordinary top-level entry. CrystalEye doesn't require `mx`; only the menu is affected. Not deployed.
+
+CrystalEye registers its left-menu entry with `underModule: 'mx'`. The module does not require MX.
+
+With core v0.1.240 or later:
+- A user who sees MX reaches CrystalEye through the entry directly below MX (`/crystaleye`). CrystalEye then has no Dashboard tab and no sidebar shortcut for its tab.
+- A link to `/dashboard?tab=crystaleye` (such as a notification link) opens `/crystaleye` and keeps the other query parameters. A remembered Dashboard tab does not redirect.
+- A user who does not see MX keeps the Dashboard tab and an ordinary menu entry.
+
+The exact rules for `underModule` are in MFF-Core_module-ui-guide.md.
 
 ## Backend
 - `GET /api/crystaleye/plates?projectId=N` (signed in) returns `{ projectId, project, canWrite, plates: [] }`. 400 for a bad id; 404 when the user cannot read the project (`coreApi.projects.access`); 503 when projects are not available.
