@@ -294,7 +294,7 @@ An optional second address (the "apps origin"), with its own backend port (the "
 
 **WebSocket:** use `registerUpgradeHandler` with `{ identify }` on a flagged path. The handler's path takes no `:id`.
 
-**Pages on the apps origin:** a module must not rely on this address to keep its pages apart from other pages on it. It should send pages it does not trust (job output, reports, uploads) with `Content-Security-Policy: sandbox`, without `allow-same-origin`. For the limits of this address's separation, see the internal notes.
+**Pages on the apps origin:** a module must not rely on this address to keep its pages apart from other pages on it. It should send pages it does not trust (job output, reports, uploads) with `Content-Security-Policy: sandbox`, without `allow-same-origin`. The header does not cover HTML that a page puts into a frame it builds (an `iframe srcdoc` or a `blob:` URL takes the page's origin). Such a frame needs its own `sandbox` attribute without `allow-same-origin`, and untrusted HTML must never be inserted into the page itself (core v0.1.257, documentation only; behaviour unchanged). For the limits of this address's separation, see the internal notes.
 
 ### WebSocket: `registerUpgradeHandler`
 
