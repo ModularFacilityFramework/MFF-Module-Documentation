@@ -210,6 +210,8 @@ const result = await coreApi.callModule(
 This is what "Modules never import directly from each other — all cross-module communication goes through core" actually means in code. Core resolves `moduleId`'s real `mountPath` from its own registry and makes a real HTTP request to it — the same request any other authenticated client would make — over a loopback connection. It **never** hardcodes which modules exist or what their APIs look like; there is no `coreApi.slurm`, `coreApi.abcfold`, or any other module-named function anywhere in core, on principle (see `CLAUDE.md`'s "MFF architecture rules" — core must stay generic, domain-specific code is a module's job, not core's).
 
 Behavior worth knowing:
+- **The 5th argument takes only `{ params, body, timeoutMs }`.** Data goes INSIDE `body`, as an object or list (core turns it into JSON; do not stringify it yourself): `callModule(token, 'slurm', 'POST', '/external/jobs', { body: { workDir, jobName } })`.
+- **From v0.1.249** a `POST`, `PUT` or `PATCH` with any other key and no `body` is not sent: `{ ok: false, status: 0, error }`, where `error` names the keys and says to use `body`. Other unknown keys are ignored with a log warning. `callModuleAsUser` behaves the same. Earlier core silently sent no body.
 - **Never throws.** Module-not-installed, network errors, timeouts (default 15s, override via `timeoutMs`), and non-2xx responses all come back as `{ ok: false, ... }` instead of an exception — always safe to call with no `try/catch` of your own.
 - **Response body is content-type aware, not forced to text.** `application/json` is parsed for you (`data` is the parsed object), `text/*` comes back as a string, anything else (a raw file download, for example) comes back as a plain `Buffer` — untouched, not corrupted by an unconditional `.text()`.
 - **`token` is yours to extract and pass through** — typically just `req.headers.authorization` from the request your own route handler is already inside. The target module's own `authenticateToken`/`checkRole` and any per-user ownership logic apply exactly as if that user had called it directly — `callModule` grants no elevated *role*. What it can bypass is the target's module and page grants, and only for a declared dependency (see "Calling a module you depend on" below).
@@ -241,7 +243,7 @@ const ws = await coreApi.getUserWorkspacePathForUserId(userId);
 // ws = { active, path, reason }
 ```
 
-- **`opts`** is the same as for `callModule` and nothing else: `params` (an object, sent as the query string), `body` (any JSON-serialisable value, sent as JSON) and `timeoutMs` (default 15000).
+- **`opts`** is the same as for `callModule` and nothing else: `params` (an object, sent as the query string), `body` (an object or list, which core turns into JSON; do not stringify it yourself) and `timeoutMs` (default 15000).
 - **Never throws.** Same convention as `callModule`.
 - **`reason` on a refusal** (`refused: true`) is one of:
   - `not_declared`: the calling module's manifest lacks `actsAsUsers`.
@@ -374,7 +376,7 @@ You get core's raw connection pool because some things (like the two functions a
     usePageState, clearPageState,              // remember a page's state per user - see "`usePageState`: page state persistence"
     registerProjectsProvider,                  // (provider) => void - owner module only (Science); fallback when the server has no provider, see "Projects"
     useProjectStatus, notifyProjectsChanged,   // does this person have a project; tell core's project components something changed - see "Projects"
-    ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
+    ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput, dateInputReportsText },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
     dates,                                     // day-month-year date formatting - see "Dates" (core v0.1.247)
     useSortedRows, sortRows, naturalCompare,   // natural table sorting - see "Sortable tables"
     getAllRoles,                               // () => Promise<string[]>
@@ -625,7 +627,7 @@ Values read: `Date`, milliseconds, ISO text (a storage and API format), day-firs
 The `onChange` contract (as of v0.1.248):
 
 - `onChange(value, { text, problem })` receives the value, not an event. The value is `""` while the box is empty, half typed, wrong, or outside `min`/`max`. `onChange` is called when the value changes AND on every change of the text while the value is `""` (including the calendar's Clear). Last call: `""` with `text.trim() === ""` is an emptied box; `""` with text is a wrong or half-typed date (`problem` says why) and **must not be saved as empty** (keep `bad = value === "" && text.trim() !== ""` and refuse to save while `bad`).
-- Core v0.1.247 did not call `onChange` again while the value stayed `""`, so this guard needs v0.1.248; `coreApi` has no flag for it.
+- Core v0.1.247 did not call `onChange` again while the value stayed `""`, so this guard needs v0.1.248. `coreApi.ui.dateInputReportsText === true` (from v0.1.250) says the date boxes follow "The `onChange` contract". A module that must not save a wrong date as empty uses core's boxes only when it is `true` (v0.1.248 and v0.1.249 behave the same but have no flag).
 - While the page passes the same `value`, the box keeps the typed text; a different `value` replaces it. To empty a box whose value is already `""`, give it a new `key`. The typed text is not remembered across leaving the page.
 - When `min` or `max` changes and typed text becomes allowed, `onChange` gives the value. A value the page already holds is never turned into `""` by a changed limit: the box shows the error and no call is made, so the page and server check limits on save.
 - The box blocks a native HTML form submit while wrong; a Save button that does not submit the form is not blocked.

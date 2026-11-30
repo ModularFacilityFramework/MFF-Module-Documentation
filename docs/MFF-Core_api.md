@@ -361,6 +361,8 @@ A provider failure answers `500` "The projects request failed".
 
 Errors generally follow `{ success: false, message, error? }`, though a few endpoints (groups, tickets, search) instead return `{ error: <string> }` directly.
 
+**A request body core cannot read** (from core v0.1.249) is answered `400` (not valid JSON, including text turned into JSON twice), `413` (over the limit, 1 MB) or `415` (unsupported character set or compression) instead of `500`, as `{ success: false, message, error, code }`. The log has one warning with method, route, status, reason, content type and length, and the calling module for a `callModule` call. Service-token paths keep their own answers.
+
 ## Notes
 
 - API base path is configurable via `API_BASE_PATH`; examples above assume `/api`.
