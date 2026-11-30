@@ -364,13 +364,9 @@ Submits a job on the calling user's behalf. Body:
 }
 ```
 
-**This module never creates, writes into, or reads any file or directory
-itself.** `workDir` must already exist and already contain a `submit.sh`
-script (`backend/services/slurmJobs.js`'s `SCRIPT_FILENAME`) plus any input
-files the job needs - written there by the caller (ultimately core's
-responsibility, same "requires, never provisions" boundary as
-`SLURM_SSH_KEY_PATH` above) *before* calling this route.  `workDir` must be readable by every compute node too (the
-job's script/input files need to exist wherever it actually runs).
+**This module never creates or writes anything in `workDir`, and never reads a file's content there.** The caller prepares it, with a `submit.sh` and the job's input files, and every compute node must be able to read it. The module does check it (below), then passes it to `sbatch --chdir`.
+
+**Who may submit, and from where (as of 0.1.55).** This route accepts only calls that core marks as delegated (`callModule` or `callModuleAsUser`, with `slurm` in the caller's `requires`) by these modules, each only from its own folder inside the submitting user's core workspace: `abcfold` from `module-ABCFold/...`, `alphapulldown` from `module-AlphaPulldown/...`, `doppio` from `doppio-sessions/...`. The list is fixed in `backend/services/slurmWorkDir.js`. Paths are compared after resolving symlinks; the module's own base folder must not be a link; `submit.sh` must be an ordinary file; `slurm.out` and `slurm.err`, if present, must be ordinary files. A direct call, also by staff, or any other module gets `403` with `reason: "caller_not_allowed"`; other refusals are `workdir_not_allowed` (403, the same for a missing folder and one elsewhere), `no_workspace` (403, or 503 on a core without workspaces), `bad_script` and `bad_output_file` (400). Nothing is submitted. Status and cancel are unchanged.
 
 The job's stdout/stderr are always written as fixed filenames - `slurm.out`
 / `slurm.err` - inside `workDir` (via `sbatch --output=... --error=...`),
@@ -380,8 +376,8 @@ whoever owns `workDir` always knows exactly where to find them. Response:
 (who submitted it, the `workDir` string it was given) - audit/ownership
 metadata only, never read back off disk by this module.
 
-**This module provides no file-listing/download routes** - it never reads
-`workDir`'s contents, so it can't serve them back either. Whoever
+**This module provides no file-listing/download routes** - it never reads a file's content in
+`workDir`, so it can't serve any back either. Whoever
 provisions `workDir` (core) owns serving its contents to a caller, if
 that's needed.
 
@@ -419,4 +415,4 @@ submitted through this API.
   `502 { "error": "Failed to cancel job", "message": "..." }`.
 
 No filesystem access is involved, consistent with this module never
-reading or writing `workDir`.
+writing in `workDir` or reading a file's content there.
