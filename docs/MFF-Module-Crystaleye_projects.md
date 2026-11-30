@@ -66,7 +66,7 @@ CrystalEye does not copy or store these lists. Each call to its routes runs a Nu
 Routes, callable only by the MX module:
 - `GET /crystaleye/external/containers` -> `{ containers:[{id,name,rows,columns,drops}], listedAt }`. Formats that RockMaker has disabled or that take no drop are left out.
 - `GET /crystaleye/external/screens` -> `{ screens:[{id,name,folder}], listedAt }`. Screen names repeat between folders, so show the folder too.
-- `GET /crystaleye/external/barcode-check?barcode=` -> `{ exists, plates:[{barcode,rockmakerPlateId,format}], checkedAt }`. RockMaker ignores case and may have more than one plate for a barcode; link a plate under the returned barcode. `exists` false does not mean the barcode is free. The plate's owner is not returned. 400 for a barcode outside 1-64 of `A-Z a-z 0-9 _ . -`.
+- `GET /crystaleye/external/barcode-check?barcode=` -> `{ exists, plates:[{barcode,rockmakerPlateId,format}], checkedAt }`. RockMaker ignores case and may have more than one plate for a barcode; link a plate under the returned barcode. `exists` false does not mean the barcode is free. The plate's owner is not returned. 400 for a barcode that is not 1-64 of `A-Z a-z 0-9 _ . -` (but not just `.` or `..`).
 
 `listedAt` and `checkedAt` are when RockMaker was read. A failed read answers 503 (Nucleo not set up or unreachable, or core too old) or 502 (any other failure) with `{ error, reason }`, never an empty list.
 
