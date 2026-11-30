@@ -8,7 +8,7 @@ Authentication
 - When an access token expires, refresh via `POST /auth/refresh` (rotates the refresh token).
 - File downloads (`GET /files/:filename`) also accept the access token as a `?token=` query parameter, since `<img>`/`<a>` tags can't send an `Authorization` header. Besides this, only module routes listed in their manifest's `queryTokenRoutes` accept it; no other core endpoint should be relied on for it. Core's request log shows such a token as `token=[redacted]`.
 
-`?token=` is for the app's own pages (core v0.1.251/0.1.252; applies to core's file download, `coreApi.authenticateTokenFromHeaderOrQuery` and routes in a manifest's `queryTokenRoutes`):
+`?token=` is for the app's own pages (core v0.1.251; applies to core's file download, `coreApi.authenticateTokenFromHeaderOrQuery` and routes in a manifest's `queryTokenRoutes`):
 - Where the browser sends `Sec-Fetch-Site` (HTTPS and localhost), a `?token=` request answers `403` unless it is same-origin or carries an `Origin` named in `FRONTEND_URL` or `CORS_ORIGINS`. Typed, e-mailed and other-site links are refused.
 - Where the browser does not send it, see the internal notes.
 - A request with an `Authorization` header is unchanged.
@@ -26,7 +26,7 @@ POST /auth/register-mail
 - Same body/behavior as `register-smtp`, but notifies via the local `mail` command instead of SMTP.
 - Response: `{ success: true, message, mfaSetupToken }`
 
-Registration checks (both register routes, core v0.1.251/0.1.252): username 3–50 characters; password at least 8 characters with an uppercase letter, a lowercase letter and a digit; first and last name required; a valid e-mail address. Otherwise `400 { success: false, message, fields }`.
+Registration checks (both register routes, core v0.1.252): username 3–50 characters; password at least 8 characters with an uppercase letter, a lowercase letter and a digit; first and last name required; a valid e-mail address. Otherwise `400 { success: false, message, fields }`.
 
 Registering with the username or email of a no-login record (both register routes, core v0.1.222):
 - The username or email of a **no-login** record is accepted. The registration is a new pending row linked to that record; the record is not changed.
@@ -119,8 +119,9 @@ POST /users/no-login
 - The account is stored with `account_type` `no_login`, `password_hash` `!no_login`, `registration_pending` 0, no MFA, and one role row `facility_user` (the same as the migrated users).
 
 ### Developer accounts and account changes
-Core v0.1.251/0.1.252. This covers every route under `/users/:id` that changes an account (edit, status, approve, reject, activate, workspace storage, delete):
+Core v0.1.252. This covers every route under `/users/:id` that changes an account (edit, status, approve, reject, activate, workspace storage, delete):
 - Changing a developer account answers `403` "Only a developer can change a developer account." to anyone but a developer.
+- Granting the `developer` role also answers `403` to anyone but a developer.
 - An `id` that is not plain digits answers `400`.
 - A role must be written exactly as stored.
 
@@ -274,7 +275,7 @@ GET /files/available-roles
 
 GET /files/:filename
 - Access: **Protected and authorized** — accepts the token via `Authorization` header or `?token=` query param (`?token=` only from the app's own pages: see "Authentication" above).
-- `:filename` is a plain file name; anything else is `404` (core v0.1.251/0.1.252).
+- `:filename` is a plain file name; anything else is `404` (core v0.1.251).
 - Answers `503` if access cannot be checked.
 - Uploaded files, here and under `/public-files`, are sent with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`.
 - Access is granted to: the file's owner, an `administrator`/`developer`, or a user sharing one of the file's assigned `core_file_roles`.
