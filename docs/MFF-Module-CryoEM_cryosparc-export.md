@@ -1,11 +1,11 @@
 # CryoEM module: Export to cryoSPARC
 
-Module `cryoem`, v0.1.62. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), it checks an export and, once creating is switched on, makes it in cryoSPARC.
+Module `cryoem`, v0.1.64. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), it checks an export and, once creating is switched on, makes it in cryoSPARC.
 
 **Status: the writing steps have been tested only against a stand-in, never against a real cryoSPARC.** Make the first real run on a small dataset. In module 0.1.58, which had only the check, the check had been tested on made-up files and a stand-in cryoSPARC only, never on a real cryoSPARC or real raw data. No check or export of 0.1.61 or 0.1.62 is known to have run on a real cryoSPARC.
 
 ## Where
-On the Raw data tab, the last column of each dataset row ("cryoSPARC") stays at the right edge. It has Edit, the **Export to cryoSPARC** button and a badge for the latest export. The button opens a pop-up with the details filled in beforehand.
+On the Raw data tab, the last column of each dataset row ("cryoSPARC") stays at the right edge. It has Edit, the **Export to cryoSPARC** button and a badge for the latest export. The button opens a pop-up with the details filled in beforehand. From v0.1.64 the whole form shows as soon as the pop-up opens, also when no movies are chosen yet (a dataset with several movie folders has none preselected): the choice of a new project or a workspace in an existing one, the jobs, Sharing and the Export button. Until movies are chosen the pop-up says so, Export stays off with the reason, and the values read from the movies stay empty. A first choice of movies keeps what was already typed; changing to other movies resets the titles and Import Movies values. The gain confirmation is not asked for while no gain is chosen.
 
 Loose files get no button. The button is off, with the reason, for a dataset that may not be looked at or was not found, a disc that is away, a scan still open, or no recorded file.
 
