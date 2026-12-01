@@ -1,12 +1,12 @@
 # doppio module configuration
 
-For module version 0.1.68. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.69. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
-**Not yet run on a real MFF core.** Tested on 30/11/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
+**Not yet run on a real MFF core.** Tested on 01/12/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
 ## Configuration
 
-One `coreApi.getModuleConfig()` call in `register(coreApi)` gives the database credentials (`backend/config/database.js`), which core's provisioner writes on Install. The module has no other server configuration: the manifest's `config` list is empty, and `MODULE_DOPPIO_LOAD_CMD` and `MODULE_DOPPIO_BIN` are no longer read. Everything else is set in the app. The module never reads a config file of its own.
+One `coreApi.getModuleConfig()` call in `register(coreApi)` gives the database credentials (`backend/config/database.js`), which core's provisioner writes on Install. The one other setting is `MODULE_DOPPIO_PATH` in core's `.env`: the full path of the Doppio installation (the folder holding `app/doppio-web`), for example `MODULE_DOPPIO_PATH=/path/to/doppio_1.6.0b1` (for the real path, see the internal notes). The manifest's `config` list names it as `PATH`. Restart the backend after changing it. Without it Doppio cannot be started. `MODULE_DOPPIO_LOAD_CMD` and `MODULE_DOPPIO_BIN` are no longer read. The server also needs a one-time set-up by an administrator: see the internal notes. The module never reads a config file of its own.
 
 The manifest has `"requires": ["science"]`, `"actsAsUsers": true` and `"identifiedRoutes": [{ "path": "/sessions/:id/proxy", "origin": "apps" }]`. `slurm` is no longer required.
 
@@ -19,26 +19,24 @@ A separate web address for Doppio's pages: `coreApi.appsOrigin` and manifest `"o
 One Dashboard tab, "Doppio", with its own tabs "Doppio" and "Doppio setup" (the chosen one is saved per user, `doppio.view`). Doppio setup is not an entry in core's menu.
 
 - **Doppio:** the state of your own Doppio, **Start Doppio** or **Stop Doppio**, and, once running, Doppio's interface in a frame, with **Reload Doppio** and **Open Doppio in a new tab**.
-- **Doppio setup:** how Doppio is started, then page access. Anyone who can open the module sees whether starting is switched on. Only developers see the details and change them. Unsaved edits are kept per user (`doppio.settings.draft`).
+- **Doppio setup:** how Doppio is run, when an unused one stops, then page ticks. Only developers see the server's details (the Doppio folder, and any problem with it or with the server set-up) and change the setting. Unsaved edits are kept per user (`doppio.settings.draft`). The page ticks do not limit who can use Doppio; that is core's module access (Setup → Preferences → Modules → Access).
 
 In Doppio's job results, an HTML report that loads further files from the project may show without them. Reports made by real job programs have not been tried.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| Starting Doppio | Switched off | "Switched off", or on, on this server (see the internal notes) |
-| Doppio folder | empty | Full path of the Doppio installation, the folder holding `app/doppio-web`. It is checked before use; for the requirements, see the internal notes |
 | Stop an unused Doppio | after 12 hours | Never, or after 1, 4, 12, 24 or 72 hours without use. It is not stopped while a process Doppio started on this server is still running |
 
 The settings are kept in table `doppio_settings`. Job settings saved by earlier versions are ignored.
 
 ## One Doppio per user
 
-`doppio-web` runs on the MFF server. Only a user who has the developer role and also meets a further condition can start it, so today at most one person per installation can use it. For that condition, and the account it runs as, see the internal notes. It is never started by a backend running as root. Linux only.
+`doppio-web` runs on the MFF server, under the user's own account on that server (how it is chosen: see the internal notes). Everyone who has been given the Doppio module can start their own; no developer role is needed. It is never started by a backend running as root. Linux only.
 
 - It is started with `--no-browser --host 127.0.0.1 --port 0` from a login shell, so Doppio and its jobs get the programs the account's login profile provides.
-- Its files are in `<workspace>/doppio-server/`: `config/` (its own settings home), `project/` (the Doppio project it starts on), `runtime/`, and `doppio-web.log` (this run's output). On the first start the account's own Doppio settings are copied, apart from the project entries; the rest of the account's config home is linked in. After that the settings file is Doppio's own, so projects added in Doppio are still listed next time. The account's own Doppio settings are not changed. Doppio itself can open other projects from its interface.
+- It uses the user's own Doppio settings and projects in their home folder there; on someone's first use Doppio makes its usual new project. The module's files for each run, including the log `doppio-web.log`, are under `.mff-doppio/` in that home folder. No MFF workspace is needed.
 - Updating or restarting MFF can end Doppio and the jobs it is running on the MFF server itself (under systemd's default KillMode it does). Jobs sent to a cluster queue are not affected. Keeping Doppio and such jobs running through a restart is not built.
-- **Stop Doppio**, the unused-time limit, switching starting off, or losing the right to start it end the server. Jobs Doppio has already started run apart from it and carry on. Stopping while a real Doppio job runs has not been tried.
+- **Stop Doppio**, the unused-time limit, or losing access to the module end the server. Jobs Doppio has already started run apart from it and carry on. Stopping while a real Doppio job runs has not been tried.
 
 Doppio is not tied to MFF (Science) projects: there is one Doppio per user, with Doppio's own projects. Whether MFF projects should be used is not decided.
 
@@ -48,21 +46,21 @@ Launching through SLURM, the job settings and the per-project session list are r
 
 ## Database
 
-New table `doppio_servers` (one row for each start), added by Update's schema step.
+Table `doppio_servers` (one row for each start); 0.1.69 adds three columns to it. Both are made by Update's schema step.
 
 ## Routes
 
 | Route | What it does |
 |---|---|
 | `GET /server` | `{ server, liveView: { available, reason }, startBlockedReason }`. `server` is the caller's newest (`id`, `state` `starting`/`running`/`stopped`/`failed`, `message`, `startedAt`, `endedAt`) or `null` |
-| `POST /server/start` | Starts the caller's Doppio, or returns the one already up. `201 { server }`; `403` not allowed or switched off; `409` the Doppio folder is not usable; `400` no workspace |
+| `POST /server/start` | Starts the caller's Doppio, or returns the one already up. `201 { server }` (a launch that fails gives `server.state` `failed` with a message); `403` with the reason when it cannot be started |
 | `POST /server/stop` | Stops the caller's Doppio |
 | `POST /sessions/:id/proxy-ticket` | `:id` is the server's number. Owner only, server running. `{ ticket, expiresAt, url }`; `url` is on the separate address |
 | `ALL /sessions/:id/proxy/*` | Doppio's interface and API, on the separate address only. Signed in by the module's ticket through core's identified route; `409` if Doppio is not running. Further rules: see the internal notes |
-| `GET`/`PUT /settings` | `GET`: `{ settings, canEdit }`, plus `account` and `installProblem` for developers (others get only whether starting is on). `PUT { settings }` (developer) returns `{ settings }`; `400` for a value or folder that is not usable |
+| `GET`/`PUT /settings` | `GET`: `{ settings, canEdit }`, plus `server` (`folder`, `folderProblem`, `launcherProblem`) for developers; others get empty `settings`. `PUT { settings: { idleStopHours } }` (developer) returns `{ settings }`; `400` for a value that is not offered |
 | `GET`/`PUT /page-access` | Unchanged |
 
-`POST /server/start`, `POST /server/stop` and `POST /sessions/:id/proxy-ticket` are refused while viewing as another user. Routes removed: `GET /live-view`, `POST /sessions`, `GET /sessions`, `GET /sessions/:id`.
+`POST /server/start`, `POST /server/stop` and `POST /sessions/:id/proxy-ticket` work only for the user themselves: not while viewing as another user. Routes removed: `GET /live-view`, `POST /sessions`, `GET /sessions`, `GET /sessions/:id`.
 
 How the proxy and the sign-in to Doppio protect users: see the internal notes.
 
@@ -77,8 +75,8 @@ The proxy also rewrites dates in log text (`logs`, `get-package-logs`, `project-
 
 ## What was tested, and what was not
 
-Tested (30/11/2026): start of the real `doppio-web` (ready in 3 to 13 s), its interface loading in a frame on the second address and as a full page, API reads and one saved change, a reload of the page, stop, the unused-time limit, and the refusals above.
+Tested (01/12/2026): start of the real `doppio-web` through the module's launcher (ready in about 3 s), including on an empty home folder, its interface and API on the second address, stop, the unused-time limit, and the refusals above; with a stand-in for core and for the server's account switching, on one account only.
 
-Not tested: a real MFF core, HTTPS and a second computer, two real users, running a Doppio job, stopping while a job runs, uploads and downloads, job reports, a production Doppio installation.
+Not tested: a real MFF core, HTTPS and a second computer, the server's real account switching, a second user's account, running a Doppio job, stopping while a job runs, uploads and downloads, job reports, a production Doppio installation.
 
 Moorhen does not start inside the frame (it needs a cross-origin isolated page) and writes errors to the browser console there.
