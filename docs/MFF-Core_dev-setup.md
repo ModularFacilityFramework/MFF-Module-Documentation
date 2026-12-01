@@ -62,7 +62,7 @@ A deployment needs an MFF-docs checkout beside the core checkout (so that core's
 
 A module that uses WebSockets (`"websocket": true`, `docs/MFF-Core_module-core-api.md`) needs the web server to pass upgrades through to the backend. The installer (`scripts/install.sh`, `render.js`) and the README already enable and write this for Apache. By hand:
 
-- **Apache:** enable `proxy_wstunnel` (`sudo a2enmod proxy_wstunnel`) and add `upgrade=websocket` to the API `ProxyPass` line, for example `ProxyPass /MFF-cloud-api http://127.0.0.1:5000/MFF-cloud-api upgrade=websocket` (`ProxyPassReverse` is unchanged). Then `sudo apachectl configtest && sudo systemctl restart apache2`.
+- **Apache:** add `upgrade=websocket` to the API `ProxyPass` line, for example `ProxyPass /MFF-cloud-api http://127.0.0.1:5000/MFF-cloud-api upgrade=websocket` (`ProxyPassReverse` is unchanged). From Apache 2.4.47, `mod_proxy_http` handles `upgrade=websocket`; older versions need `mod_proxy_wstunnel` (`sudo a2enmod proxy_wstunnel`). The installer still enables it. (Tested with Apache 2.4.71 without `proxy_wstunnel`, through the `<Location>` block of the second address below. Not tested: an older Apache, `proxy_wstunnel` loaded alongside, or a WebSocket through MFF's own virtual host.) Then `sudo apachectl configtest && sudo systemctl restart apache2`.
 - **nginx (manual):** in the API `location`, add `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`, and a long `proxy_read_timeout`.
 
 ## A second address for proxied applications (optional)
