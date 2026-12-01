@@ -66,20 +66,40 @@ A module that uses WebSockets (`"websocket": true`, `docs/MFF-Core_module-core-a
 - **nginx (manual):** in the API `location`, add `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`, and a long `proxy_read_timeout`.
 
 ## A second address for proxied applications (optional)
-Core v0.1.255. Only for modules that show an application on a second address (`MFF-Core_module-core-api.md`, "A second address for proxied applications"). The installer does **not** write any of this; with Apache, by hand:
+Core v0.1.255; these web server steps were corrected in v0.1.258 (documentation only). Only for modules that show an application on a second address (`MFF-Core_module-core-api.md`, "A second address for proxied applications"). The installer does **not** write any of this; with Apache, by hand. The paths, ports and host name below are examples: use your own API path and `APPS_BACKEND_PORT`.
 
-1. Set `APPS_ORIGIN` and `APPS_BACKEND_PORT` in `App_backend/.env` (see `MFF-Core_configuration.md`).
-2. Add a second virtual host for that address, which forwards the API path to `APPS_BACKEND_PORT`.
-3. On MFF's own static folder, add the line below. It needs `mod_headers`.
+1. Check that the port you want for `APPS_BACKEND_PORT` is free, or the backend does not start:
+   ```bash
+   ss -ltn
+   ```
+2. Set `APPS_ORIGIN` and `APPS_BACKEND_PORT` in `App_backend/.env` (see `MFF-Core_configuration.md`).
+3. Apache needs the modules `ssl`, `headers`, `proxy` and `proxy_http`.
+4. Add a second virtual host for that address, with these three things:
+   - `ProxyPass` and `ProxyPassReverse` for the API path **inside** a `<Location>` block, pointing at `APPS_BACKEND_PORT`. A plain `ProxyPass` there loses to a server-wide `ProxyPass` for the same path, and the second address then reaches `BACKEND_PORT`.
+     ```apache
+     <Location "/api">
+         ProxyPass        http://127.0.0.1:5001/api upgrade=websocket
+         ProxyPassReverse http://127.0.0.1:5001/api
+     </Location>
+     ```
+   - A `404` for every other path:
+     ```apache
+     RedirectMatch 404 "^/(?!api(/|$))"
+     ```
+   - The forwarded protocol:
+     ```apache
+     RequestHeader set X-Forwarded-Proto "https"
+     ```
+5. On MFF's own static folder, add the line below. It needs `mod_headers`.
    ```apache
    Header always set Content-Security-Policy "frame-ancestors 'self'"
    ```
-4. Open the port.
-5. Check with `curl` (the host and port here are examples):
+6. Open the port.
+7. Check with `curl` (the host and port here are examples):
    ```bash
    curl -sI https://lab.example.org:8443/api/health
    ```
-   Expected: `404` with `Content-Security-Policy: frame-ancestors ...`, and no `X-Frame-Options`. A `200` means the new virtual host points at `BACKEND_PORT` instead of `APPS_BACKEND_PORT`.
+   Expected: `404` with `Content-Security-Policy: frame-ancestors ...`, and no `X-Frame-Options`. A `200` means the second address reaches `BACKEND_PORT` (a wrong port, or a server-wide rule winning): fix this before use.
 
 ## After install: modules
 Modules are set up by hand, once the core is installed (with the installer or the manual steps above). The details of what the provisioning account does are in `docs/MFF-Core_module-database-provisioning.md`.
