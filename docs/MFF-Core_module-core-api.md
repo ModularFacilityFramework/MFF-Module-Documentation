@@ -29,7 +29,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     serviceTokens, findServiceUser,       // serviceTokens (true) and findServiceUser(req, { username } | { id }): another program's calls to a module's internal routes (core v0.1.238). See MFF-Core_service-tokens.md
     registerProjectsProvider,             // (provider) => void - owner module only, see "Projects"
     projects: { available, access, get, list, status, hasWritableProject, mayCreate },  // every module - see "Projects"
-    notify,                               // (userIdOrIds, { title, message, link }) - tell people something happened, see "Projects"
+    notify,                               // (userIdOrIds, { title, message, link, cc }) - tell people something happened, see "Projects"
     hasPage, listPageUsers,               // the module's own declared pages: who may open them, see "Projects"
     getModuleConfig,                      // () => Record<string, string> - see below
     docs,                                 // { available, list, read } - read-only shared documentation, see "Documentation"
@@ -573,7 +573,13 @@ Core v0.1.211. One module owns projects (Science); the others never import it.
 **Registration approval.** When an administrator or developer approves a registration (also "Approve & merge"), the same step offers, always optional: a new project for the person (they own it) and/or read or write access to existing projects. The account is approved first; a failed project step can be retried. With "Approve & merge" the project list is asked for the registration's id, because a no-login record cannot have projects, and the choice is applied to the merged account.
 
 **Backend, every module: notifications and page checks.**
-- `coreApi.notify(userIdOrIds, { title, message, link })` returns `{ ok, notified, emailed, error }`; never throws. E-mail plus a `core_notifications` row, to active accounts that can log in only; at most 200 people; `link` is a path inside the app starting with "/".
+- `coreApi.notify(userIdOrIds, { title, message, link, cc })` returns `{ ok, notified, emailed, error }`; never throws. E-mail plus a `core_notifications` row, to active accounts that can log in only; `link` is a path inside the app starting with "/". At most 200 people in both lists together.
+  - `cc` (core v0.1.267) is an id or a list of ids. Feature test: `coreApi.notifyCc === true`. An older core ignores `cc` and e-mails each person in the first list separately.
+  - **Without `cc`:** one e-mail per person, "Hello <first name>," (unchanged).
+  - **With `cc`** (any value, `[]` too): ONE e-mail. The first list is in To, the `cc` list in Cc, so everyone sees every address. A person in both lists is in To only. Everyone gets the same text, starting "Hello,". The module never sees an address.
+  - Accounts with the same address get the e-mail once; empty or malformed addresses are left out. If no one in To has an address, the Cc people are in To instead. With no address at all, nothing is sent.
+  - Every person in either list gets a `core_notifications` row.
+  - `notified` counts the people stored (To and Cc); `emailed` counts the addresses the mail server accepted. A mail failure gives `emailed: 0` and still `ok: true`.
 - `coreApi.hasPage(userOrId, pageKey)` returns a boolean and `coreApi.listPageUsers(pageKey)` returns `[{ id, username, first_name, last_name, email }]`, for the module's own declared pages only; false / [] on anything else.
 
 A `Project` is `{ id, number, title, owner_label, access, can_write, can_manage, archived, is_template, item_count, item_counts, updated_at }`. (`item_counts` is `{ "<moduleid>": n }`.)
