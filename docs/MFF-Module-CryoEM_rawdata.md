@@ -82,7 +82,7 @@ Also kept: whether the folder list is open, and whether the folder browser is op
 The export pop-up also reopens as it was left: which dataset, the choices for the 10 most recent datasets, folded sections and its tables' sorting.
 
 ## Export to cryoSPARC
-Module 0.1.61 and later. Each dataset row (not loose files) has an **Export to cryoSPARC** button, where one click on Export checks the export and makes it in cryoSPARC (module 0.1.72; who may use it is in the export doc). **As last reported (0.1.65), the writing steps had been tested only against a stand-in, never against a real cryoSPARC.** Everything about it is in `MFF-Module-CryoEM_cryosparc-export.md`.
+Module 0.1.61 and later. Each dataset row (not loose files) has an **Export to cryoSPARC** button, where one click on Export checks the export and makes it in cryoSPARC (module 0.1.72; who may use it is in the export doc). **As of 0.1.73 the export is tested against a stand-in cryoSPARC, and there is no record that its writing steps have run on a real one.** Everything about it is in `MFF-Module-CryoEM_cryosparc-export.md`.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.

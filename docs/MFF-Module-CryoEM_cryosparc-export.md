@@ -1,8 +1,8 @@
 # CryoEM module: Export to cryoSPARC
 
-Module `cryoem`, v0.1.72. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
+Module `cryoem`, v0.1.73. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
 
-**Status, as last reported (v0.1.65): the writing steps have been tested only against a stand-in, never against a real cryoSPARC.** Make the first real run on a small dataset. In module 0.1.58, which had only the check, the check had been tested on made-up files and a stand-in cryoSPARC only, never on a real cryoSPARC or real raw data. No check or export of 0.1.61 or 0.1.62 is known to have run on a real cryoSPARC. Version 0.1.65 has been tested only against a stand-in cryoSPARC.
+**Status (v0.1.73): unit and database tests pass against a stand-in cryoSPARC. There has been no browser walk-through since 0.1.70, and there is no record that the writing steps have run on a real cryoSPARC.** Make the first real run on a small dataset.
 
 ## Where
 On the Raw data tab, the last column of each dataset row ("cryoSPARC") stays at the right edge. It has Edit, the **Export to cryoSPARC** button and a badge for the latest export. The button opens a pop-up with the details filled in beforehand. From v0.1.64 the whole form shows as soon as the pop-up opens, also when no movies are chosen yet (a dataset with several movie folders has none preselected): the choice of a new project or a workspace in an existing one, the jobs, the Export button and, for a new project only, Sharing. Until movies are chosen the pop-up says so, Export stays off with the reason, and the values read from the movies stay empty. A first choice of movies keeps what was already typed; changing to other movies resets the titles and Import Movies values.
@@ -26,6 +26,7 @@ Choose what to export (below), then click **Export**. That one click does it all
 - A gain reference, or "None (already gain-corrected)" (see "Gain").
 - **Project:** a new one or an existing one (see "Projects and folders").
 - **Jobs:** Import Movies, Patch Motion Correction, Patch CTF Estimation and Curate Exposures.
+- **Curate Exposures** has one field, "CTF fit resolution cut-off (Å)" (from v0.1.73; before, four limit fields). Exposures whose CTF fit resolution is a larger number (worse) are left out; one exactly at the cut-off is kept. With a cut-off the job finishes by itself; with the field empty it waits for a person in cryoSPARC.
 - **GPUs per GPU job:** the person's SLURM limit, never more than 4. This needs module `slurm` 0.1.56 or later, and module `finance`.
 - **Sharing** with cryoSPARC users, for a new project only (see "Sharing").
 
@@ -46,9 +47,9 @@ Choose what to export (below), then click **Export**. That one click does it all
 - Read-only or full. Read-only is proposed for cryoSPARC users who are members in MFF of the target group. Full access is never proposed. Nobody is proposed if no group is known or read-only sharing is not there.
 - Chosen users who are not in the group are named. A choice made for one group does not carry to another.
 - The project is **not** shared when it is made. MFF stores the pending share in its database, so it survives a restart, and asks cryoSPARC about the jobs every minute. It shares by itself once the export itself is finished and the last job is, with all earlier jobs completed.
-- When Curate Exposures is the last job, one setting in the module code (`SHARE_CURATION_AT`) decides the moment: "completed" (the present value: after a person presses Done in cryoSPARC) or "waiting" (as soon as the job waits for a person). The choice is still with the user.
+- When Curate Exposures is the last job, one setting in the module code (`SHARE_CURATION_AT`) decides the moment: "completed" (the present value: when the job has completed, which it does by itself with a cut-off, and without one after a person presses Done in cryoSPARC) or "waiting" (as soon as the job waits for a person). The choice is still with the user.
 - While cryoSPARC cannot be asked, it waits. Jobs that were not queued leave it waiting too.
-- If a job fails, is killed or is no longer in cryoSPARC, MFF does not share. The export's history says why and has **Share now**, and the person who asked for the export is notified. It stays held even if the job is later run again and finishes. The same holds for an export marked as checked while unfinished, and for a share that cryoSPARC refused or that no longer passes MFF's checks.
+- If a job fails, is killed or is no longer in cryoSPARC, MFF does not share. The export's history says why and has **Share now**. It stays held even if the job is later run again and finishes. The same holds for an export closed while unfinished, and for a share that cryoSPARC refused or that no longer passes MFF's checks.
 - If the answer to a sharing call is lost, or MFF restarts while sharing, whether it happened is unknown: MFF never sends it again by itself. Look at the project's sharing in cryoSPARC, then use **Share now** (possible after 5 minutes).
 - **Share now** needs the same permission as the export, signed in directly, by the person who may export (see "Who can export"). It adds only what is missing. Access is only added, never removed, and only on a project that this export made and the signed-in account owns.
 
@@ -66,7 +67,7 @@ Only exactly v5.1.2. The export refuses any other version.
 ## The account
 MFF's backend signs in to cryoSPARC's API with the account in the module settings, which must be a cryoSPARC administrator. That account owns what is made. MFF never changes owners. It only adds access: it never removes access and never turns read-only access into full access.
 
-The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and the optional `EXPORT_ACCOUNT` (module key `CRYOSPARC_EXPORT_ACCOUNT`; see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`). With it set, the check and the export stop if the sign-in is any other account.
+The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and the optional `EXPORT_ACCOUNT` (module key `CRYOSPARC_EXPORT_ACCOUNT`; see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`). Set: an export stops if MFF's sign-in is any other account. Empty: no account is insisted on.
 
 ## Permissions
 - Using the export needs `rawdata` ("Raw data: see") and `cryosparc_export` ("Export to cryoSPARC"). Developers and administrators have `cryosparc_export` until it is granted. It gives none of the cryoSPARC page's powers.
@@ -84,12 +85,12 @@ The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and 
 - A refused write leaves the export **stopped**.
 - A lost answer leaves it **unknown**: look in cryoSPARC. **Continue** is possible after 5 minutes.
 - **Continue** makes only what is missing.
-- **Mark as checked** closes an export and leaves cryoSPARC as it is.
+- An unfinished export has **Continue** and **Close export**.
 
-A dataset can have one unfinished export. The history in the pop-up lists the exports and their job states. The person who asked for an export is notified of changes.
+A dataset can have one unfinished export. The history in the pop-up lists the exports and their job states.
 
 ## E-mails
-From v0.1.72. All export e-mails are recorded (table `cryoem_cs_export_mails`) and logged.
+From v0.1.72. These e-mails are the export's notices (core's `notify` sends them); there is no separate notification. All export e-mails are recorded (table `cryoem_cs_export_mails`) and logged.
 - **Finished:** the person who clicked is e-mailed when the last job has finished and, for a new project, the project is shared.
 - For that finished-and-shared message, everyone given access also gets it, one e-mail each. It lists every access (name, full or read-only), never the owner account.
 - **A new workspace:** only the person who clicked is e-mailed.

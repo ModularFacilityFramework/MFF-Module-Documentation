@@ -79,7 +79,7 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | `URL` | cryoSPARC's API address: `https`, or `http` only to the same machine |
 | `EMAIL` | a cryoSPARC administrator account's sign-in. The Raw data tab's export uses it too, and that account owns what the export makes |
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
-| `EXPORT_ACCOUNT` | optional: the cryoSPARC user name that exported jobs are to belong to. The export's check and the export then stop for any other account; empty, the check only shows which account signed in |
+| `EXPORT_ACCOUNT` | optional: the cryoSPARC user name that exported jobs are to belong to. Set: an export stops if MFF's sign-in is any other account. Empty: no account is insisted on |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
 
