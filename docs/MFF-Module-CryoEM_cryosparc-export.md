@@ -1,6 +1,6 @@
 # CryoEM module: Export to cryoSPARC
 
-Module `cryoem`, v0.1.73. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
+Module `cryoem`, v0.1.74. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
 
 **Status (v0.1.73): unit and database tests pass against a stand-in cryoSPARC. There has been no browser walk-through since 0.1.70, and there is no record that the writing steps have run on a real cryoSPARC.** Make the first real run on a small dataset.
 
@@ -16,6 +16,7 @@ Choose what to export (below), then click **Export**. That one click does it all
 - The check (below) runs inside the export. It is recorded and logged; its warnings are not shown.
 - A value that cannot be read leaves its field empty. Only real errors are shown.
 - A failure before anything is made shows **Failed**, and Export works again.
+- From v0.1.74 the export window closes as soon as the server accepts the export. Progress and results are in the dataset's export history and in the e-mails (see "E-mails"). If the request is refused, the window stays open with the error.
 
 ## Who can export
 - The owner of an export is whoever clicks.
@@ -38,13 +39,13 @@ Choose what to export (below), then click **Export**. That one click does it all
 
 ## Projects and folders
 - **Titles:** project and workspace titles are the raw data folder's name. No date is added.
-- **A new project needs an existing folder.** An export to a new project does not go ahead without a folder that passes the check.
+- **A new project needs an existing folder.** An export to a new project does not go ahead without a folder that passes the check. A new cryoSPARC project is never made without its chosen folder: with none chosen, Export refuses with "Choose the folder for the new project." A new workspace in an existing project sends no folder and makes no project.
 - The folder is proposed (a folder named like the dataset, otherwise where the dataset's last export put its project), picked from a list of the group folders and those below them, or any folder. The group folders are worked out each time from the folders of the projects on the cryoSPARC tab, plus the folders added there; none is fixed. The pop-up names the MFF group that the folder belongs to (see "Groups" in `MFF-Module-CryoEM_cryosparc.md`).
 - **Existing project:** only projects owned by the account MFF signs in with are offered. They are listed with their group. A project that is already the dataset's is offered for a new workspace, also right after an export made it.
 
 ## Sharing
 - Sharing is set up only for a new project. A new workspace in an existing project has no sharing step (the project is already set up and shared): the form hides it, MFF changes no sharing, and the server refuses sharing sent with an existing project.
-- Read-only or full. Read-only is proposed for cryoSPARC users who are members in MFF of the target group. Full access is never proposed. Nobody is proposed if no group is known or read-only sharing is not there.
+- Read-only or full. Sharing starts with nobody chosen: the person picks each user.
 - Chosen users who are not in the group are named. A choice made for one group does not carry to another.
 - The project is **not** shared when it is made. MFF stores the pending share in its database, so it survives a restart, and asks cryoSPARC about the jobs every minute. It shares by itself once the export itself is finished and the last job is, with all earlier jobs completed.
 - When Curate Exposures is the last job, one setting in the module code (`SHARE_CURATION_AT`) decides the moment: "completed" (the present value: when the job has completed, which it does by itself with a cut-off, and without one after a person presses Done in cryoSPARC) or "waiting" (as soon as the job waits for a person). The choice is still with the user.
@@ -87,7 +88,7 @@ The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and 
 - **Continue** makes only what is missing.
 - An unfinished export has **Continue** and **Close export**. **Close export** leaves cryoSPARC as it is: it changes only MFF's record. No "finished" e-mail is then owed, and a waiting sharing is held, with **Share now**.
 
-A dataset can have one unfinished export. The history in the pop-up lists the exports and their job states.
+A dataset can have one unfinished export. The dataset's export history lists the exports and their job states.
 
 ## E-mails
 From v0.1.72. These e-mails are the export's notices (core's `notify` sends them); there is no separate notification. All export e-mails are recorded (table `cryoem_cs_export_mails`) and logged.
