@@ -66,6 +66,7 @@ There are no Scan, Stop, "Find datasets" or nightly controls. "Remove folder" ca
 ## File kinds
 The scanner guesses each file's kind from its name, extension and enclosing folders only: movie, micrograph, gain
 or defect reference, tilt series, metadata, overview image, processing file, log or text, archive, link, other.
+From module 0.1.75 the page also labels kind 11, "Acquisition values".
 The commonest unrecognised extensions are listed in the tab, to improve the rules (in the contract).
 
 ## Using the tab

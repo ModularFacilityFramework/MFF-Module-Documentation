@@ -225,6 +225,7 @@ Worked out from rows with `gone_since IS NULL`.
 ### Kinds (stored numbers; never reuse one). Rules version 1
 1 movie, 2 micrograph, 3 reference (gain or defect), 4 tilt, 5 metadata, 6 overview, 7 processing, 8 text,
 9 archive, 10 link, 0 other.
+From module 0.1.75 the page labels kind 11 "Acquisition values".
 
 From names only, case-insensitive; extension = text after the last '.', empty if the only '.' is first.
 "image" = tif tiff mrc mrcs dm3 dm4 eer. "Folders" = every folder name from the dataset folder down.
