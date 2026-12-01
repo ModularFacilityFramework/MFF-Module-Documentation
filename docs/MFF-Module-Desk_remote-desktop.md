@@ -129,6 +129,6 @@ Desk handles Guacamole's WebSocket tunnel through `coreApi.registerUpgradeHandle
 - The tunnel also requires the `developer` role on every connect and reconnect, the same as the HTTP `/proxy` routes: `403`, or `503` if the role lookup fails.
 - The backend relays frames to Guacamole's `/websocket-tunnel` with the `guacamole` subprotocol.
 - `http-proxy-middleware`'s own `ws` option is off: it forwarded every upgrade without authentication.
-- Production needs `mod_proxy_wstunnel` and `upgrade=websocket` on the API `ProxyPass` (`docs/MFF-Core_dev-setup.md`, "WebSockets through the web server"). Without it Guacamole's client falls back to its HTTP tunnel, which still works.
+- Production needs `upgrade=websocket` on the API `ProxyPass`. From Apache 2.4.47 `mod_proxy_http` handles it; older versions need `mod_proxy_wstunnel` (`docs/MFF-Core_dev-setup.md`, "WebSockets through the web server"). Without WebSocket support, Guacamole's client is expected to fall back to its HTTP tunnel, which Desk also serves. Neither tunnel has been tested with a real Guacamole or through MFF's own virtual host.
 - Requires mff-core 0.1.233 or newer. On an older core Remote Desktop does not work (the module gate answers `401`), including the HTTP-tunnel fallback.
 
