@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.69. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.70. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 01/12/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -19,7 +19,7 @@ A separate web address for Doppio's pages: `coreApi.appsOrigin` and manifest `"o
 One Dashboard tab, "Doppio", with its own tabs "Doppio" and "Doppio setup" (the chosen one is saved per user, `doppio.view`). Doppio setup is not an entry in core's menu.
 
 - **Doppio:** the state of your own Doppio, **Start Doppio** or **Stop Doppio**, and, once running, Doppio's interface in a frame, with **Reload Doppio** and **Open Doppio in a new tab**.
-- **Doppio setup:** how Doppio is run, when an unused one stops, then page ticks. Only developers see the server's details (the Doppio folder, and any problem with it or with the server set-up) and change the setting. Unsaved edits are kept per user (`doppio.settings.draft`). The page ticks do not limit who can use Doppio; that is core's module access (Setup → Preferences → Modules → Access).
+- **Doppio setup:** how Doppio is run, the one setting (when an unused one stops), then page ticks. Only developers see and change the setting. If the server is not set up for Doppio, the Doppio tab says why. Unsaved edits are kept per user (`doppio.settings.draft`). The page ticks do not limit who can use Doppio; that is core's module access (Setup → Preferences → Modules → Access).
 
 In Doppio's job results, an HTML report that loads further files from the project may show without them. Reports made by real job programs have not been tried.
 
@@ -57,7 +57,7 @@ Table `doppio_servers` (one row for each start); 0.1.69 adds three columns to it
 | `POST /server/stop` | Stops the caller's Doppio |
 | `POST /sessions/:id/proxy-ticket` | `:id` is the server's number. Owner only, server running. `{ ticket, expiresAt, url }`; `url` is on the separate address |
 | `ALL /sessions/:id/proxy/*` | Doppio's interface and API, on the separate address only. Signed in by the module's ticket through core's identified route; `409` if Doppio is not running. Further rules: see the internal notes |
-| `GET`/`PUT /settings` | `GET`: `{ settings, canEdit }`, plus `server` (`folder`, `folderProblem`, `launcherProblem`) for developers; others get empty `settings`. `PUT { settings: { idleStopHours } }` (developer) returns `{ settings }`; `400` for a value that is not offered |
+| `GET`/`PUT /settings` | `GET`: `{ settings, canEdit }`; users other than developers get empty `settings`. `PUT { settings: { idleStopHours } }` (developer) returns `{ settings }`; `400` for a value that is not offered |
 | `GET`/`PUT /page-access` | Unchanged |
 
 `POST /server/start`, `POST /server/stop` and `POST /sessions/:id/proxy-ticket` work only for the user themselves: not while viewing as another user. Routes removed: `GET /live-view`, `POST /sessions`, `GET /sessions`, `GET /sessions/:id`.
