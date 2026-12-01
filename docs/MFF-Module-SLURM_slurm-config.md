@@ -306,6 +306,23 @@ Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-s
    This is a different rejection from the per-job ownership
    check below - "you're not a Slurm user at all" vs. "this isn't your job".
 
+### `GET /my-gpu-limit`
+
+Added in module version 0.1.56. How many GPUs the **calling** user is allowed, and which limit sets that number. There are no parameters and nothing in the request can name another user. Used by cryoem for its export to cryoSPARC. Reached as `callModule(userToken, 'slurm', 'GET', '/external/my-gpu-limit')`; the calling module lists `slurm` in `requires`.
+
+- **Access:** the Access gate above (a Slurm user with an association; staff roles are no exception). With `requires`, a user of the calling module needs no grant on slurm.
+- **Response `200`:** `{ slurmUser, account, gpuLimit, limitedBy, userLimit, accountLimit, accountLimitFrom, maxPerJobLimit, qos, qosLimit, generatedAt }`.
+  - `gpuLimit`: the most GPUs the user is allowed. A whole number, `0` (none), or `null` (no GPU limit anywhere). It is the lowest of the four limits below. It is not capped: a caller with its own maximum takes `min(gpuLimit ?? max, max)`.
+  - `limitedBy`: which one sets `gpuLimit`: `"user"`, `"account"`, `"both"` (user and account limits are equal to it), `"maxPerJob"`, `"qos"`, or `null` when `gpuLimit` is null. When several are equal, user and account are named first.
+  - `userLimit`: GrpTRES `gres/gpu` of the user's association; `null` if none.
+  - `accountLimit`: the lowest GrpTRES `gres/gpu` of the account and its parent accounts up to root; `null` if none. `accountLimitFrom` is the account that sets it.
+  - `maxPerJobLimit`: MaxTRES per job `gres/gpu` on the associations (nearest level that sets it); `null` if none.
+  - `qos`: the QOS a job gets when it names none; `qosLimit`: the lowest of that QOS's `gres/gpu` limits (GrpTRES, MaxTRES per job, per user, per account); `null` if none.
+  - `account`: the account these are for, the user's default account. With several associations in it (per partition), the lowest user limit is used.
+- **What it is not:** a count of free GPUs. User and account GrpTRES cover all running jobs together (the account's: all its members'), so a job within the limit can still wait. Per-node limits and partition QOS are not counted. All GPU models count together; the AI card is not a GPU. Where Slurm would let one limit override another, the route takes the lower, so it can answer lower than Slurm would allow, not higher among the limits it counts.
+- **Freshness:** read from Slurm at each call (cached at most 5 seconds). Limits can change at any time (Users tab, Allocations sync), so callers should ask when they submit and not store the answer.
+- **Errors:** `403 { error: "No Slurm access", reason: "not_slurm_user" | "no_association", username, message }`; `502 { error: "Failed to verify Slurm access", username, message }` (the gate could not ask Slurm); `502 { error: "Failed to read the GPU limit", message }` when any limit cannot be read for certain (the reason goes to the backend log). A 502 never carries a number: callers must not read it as "no limit".
+
 ### `GET /gpu-capacity`
 
 Added in module version 0.1.40. Used by the finance module for its "GPUs allocated vs the cluster's real GPUs" total line. Reached as `/api/slurm/external/gpu-capacity` (`coreApi.callModule(userToken, 'slurm', 'GET', '/external/gpu-capacity')`).
@@ -323,7 +340,7 @@ Added in module version 0.1.46, for the local AI's tools; any module that lists 
 
 **Who may call.** Staff (`developer`, `administrator`, `facility_manager`, `facility_staff`) need no Slurm account. Anyone else must be a Slurm user with an association (the MFF user name is the Slurm user name, compared case-insensitively).
 
-**What a normal user never gets:** another person's job, any host name except the node(s) of their own RUNNING job, a node's state reason, or the AI card (`gpus` counts only `gres/gpu`, never `gres/aicard`). A pending reason is cut to its leading code word (for example `ReqNodeNotAvail`), because the full text can name nodes. **Nobody** gets working directories, scripts, command lines, environment, addresses, configuration, logs or limits. Partition names are shown to everyone, as configured in Slurm.
+**What a normal user never gets:** another person's job, any host name except the node(s) of their own RUNNING job, a node's state reason, or the AI card (`gpus` counts only `gres/gpu`, never `gres/aicard`). A pending reason is cut to its leading code word (for example `ReqNodeNotAvail`), because the full text can name nodes. From these three views, **nobody** gets working directories, scripts, command lines, environment, addresses, configuration, logs or limits (this is about these views only, not the whole external API: see `GET /my-gpu-limit`). Partition names are shown to everyone, as configured in Slurm.
 
 **`GET /queue[?scope=own|all]`** (default `own`: the caller's own jobs; `all` is staff only). A job is the caller's own when its Slurm user name equals their MFF user name (any case), and this module has not recorded it as submitted by another MFF user. Jobs sent through `POST /external/jobs` normally do **not** appear in the sender's own `/queue` or `/job-state`; the sender reads them with `GET /jobs/:jobId`. The same definition of "own" applies to `/job-state`. (`scope=all`, and staff using `/job-state` without a scope, still see every job.)
 Response: `{ scope, totals: { running, pending }, jobs: [...], generatedAt }`. `totals` count the whole cluster and name nobody. Each job: `jobId`, `arrayJobId`, `arrayTaskId` (both null unless an array job), `arrayTasks` (the waiting task range of a pending array, such as "1-5", else null), `name`, `state`, `reason`, `partition`, `gpus`, `cpus`, `memMb`, `submittedAt`, `startedAt` (epoch seconds; null while pending), `timeLimitMin` (null = no limit), `nodes` (Slurm node list string or null; a normal user sees it only for their own running job). With `scope=all`, staff also get `user` and `account` on each job, `nodes` for every job, and the full pending reason text. The queue is what `squeue` shows: jobs that finished some minutes ago are gone (use `/job-state`).
