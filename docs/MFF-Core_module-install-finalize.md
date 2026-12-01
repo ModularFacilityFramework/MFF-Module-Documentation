@@ -80,6 +80,7 @@ Routes: see `docs/MFF-Core_api.md`, "Modules management". No web server change i
 
 Core v0.1.266. After an update, open MFF pages reload by themselves.
 - A page checks every minute, when it gets the focus, and after a `404`, `405` or `410` answer or a part of the app that fails to load (a failed chunk). It asks `GET <api>/app-version` (see `MFF-Core_api.md`, "Health, Config, Metrics").
+- It does not reload while `/app-version` says `updating`. That is so while a module job is unfinished, and after a job that ended needing a restart by hand, until the backend has been restarted. A core update done by hand on the command line does not set it.
 - It waits while a module job runs, while something holds the reload (for modules: "Automatic reload after an update" in `MFF-Core_module-core-api.md`), and until 30 s after typing. While waiting it shows a notice with **Reload now**.
 - Pages opened before v0.1.266 need one reload by hand.
 - A developer's "view as" preview ends on reload.
