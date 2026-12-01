@@ -342,7 +342,7 @@ Behavior worth knowing:
 - **Returns `{}` if nothing is set**, never `null`/`undefined`/an exception — check for the specific keys you need (`cfg.APP_URL === undefined` means unset), same "never throws" convention as `callModule`/`getUserWorkspacePath`.
 - **Read at the moment you call it, not cached at module load** — but since it reads `process.env`, which is only populated once at process startup (`dotenv.config()`), a value added to `App_backend/.env` still needs a backend restart before a call to `getModuleConfig()` sees it. This removes the "wrong file" class of error, not the "needs a restart" one.
 
-### Nucleo jobs: `coreApi.nucleo` (backend, core v0.1.242; changed in v0.1.245; quick requests added in v0.1.246)
+### Nucleo jobs: `coreApi.nucleo` (backend, core v0.1.242; changed in v0.1.245; quick requests added in v0.1.246; training records added in v0.1.261)
 A module asks Nucleo (the facility's job service, 0.10.0 or later) to run a job, reads its state and cancels it. Only core knows Nucleo's address and token. Feature test: `typeof coreApi.nucleo?.submit === 'function'`.
 - Manifest (required): `"nucleoTasks": [{ "app": "guidamx", "task": "rawscan" }]`. Any other app/task is refused. App and task are letters, digits, `_ - .`.
 - `await nucleo.submit({ app, task, params, key?, title?, requestedBy })` → `{ ok: true, job, alreadyRunning }`. `params`: an object, at most 256 KB. `key`: free text, 1–128 characters, no space at either end; there is at most one unfinished job per module and key, so asking again returns that job with `alreadyRunning: true`, and after it has finished the same key makes a new job. `title` is cut to 200 characters (default "<module> <task>"). `requestedBy` (required since v0.1.245): `req.user` or a user id. Without it: `invalid_params`.
@@ -360,6 +360,28 @@ A module asks Nucleo (the facility's job service, 0.10.0 or later) to run a job,
   - `args`: an object, at most 64 KB. `result`: at most 4 MB. Nucleo stops a request after 30 s; core gives up after 35 s. No cache, no retry, nothing stored, no project or job folder.
   - `requestedBy` is required, same user rules as `submit`. The module's route checks the page permission (`requirePage`) first. Use only for requests that read: core cannot tell whether one writes.
   - The request must also be allowed on Nucleo's side (server setup, not for users or module admins).
+- Training records: `coreApi.nucleo.training` (core v0.1.261). For reading Nucleo's training records, correcting them and reviewing them. MFF creates no records. It needs Nucleo 0.16.0, which is not built or installed yet; core's side has been tested only against a stand-in, not a real Nucleo. Feature test: `typeof coreApi.nucleo?.training?.request === 'function'`.
+  - Manifest (required): `"nucleoTraining": { "read": true, "review": true }`. Without it, calls are refused. Every call needs `read`; `PATCH` and validation also need `review`.
+  - `await nucleo.training.request({ method, path, query, body, requestedBy })` → `{ ok: true, status, data }` or `{ ok: false, reason, error, status?, code? }`; never throws.
+  - Only these calls are allowed, with `path` under `/api/v1/training`; anything else is refused:
+
+    | Call | What it takes |
+    |---|---|
+    | `GET /cases` | |
+    | `GET /records` | query: `case`, `key`, `status`, `app`, `instrument`, `marked_by`, `complete`, `linked_to`, `rel`, `since`, `until`, `after`, `limit`, `full`, `subject.<name>` |
+    | `GET /records/<id>` | |
+    | `GET /records/<id>/events` | query: `after`, `limit` |
+    | `GET /records/<id>/history` | |
+    | `GET /records/<id>/revisions/<n>` | |
+    | `PATCH /records/<id>` | body: `revision`, `note`, and at its top level `subject`, `time`, `images`, `marks`, `score`, `score_label`, `class`, `data`, `links`, `complete`. `"review": true` is accepted but not sent on |
+    | `POST /records/<id>/validation` | body: `revision`, `status`, `note` |
+
+  - In `query`, booleans are sent as `true` / `false`; `null` and `undefined` values are left out.
+  - `await nucleo.training.image(sha256, { max, requestedBy })` → `{ ok: true, type, bytes }`. `bytes` is a Buffer; the image is PNG, JPEG, WebP or TIFF. `max`: 256, 512, 1024 or 2048. Without `max` you get the stored image, up to 64 MiB.
+  - `requestedBy` is required: `req.user` or a user id. Pass the `req.user` of the person calling your route; a user name cannot be passed. The user must be active and able to sign in. Core sends Nucleo that user's stored username as the person acting. For what core can and cannot check here, see the internal notes.
+  - Who may review is decided by the module's page access: your route checks it first. A review for a `req.user` that is being viewed as ("view as") is refused. Core logs reviews.
+  - Limits: request body 4 MiB, answer 32 MiB, 60 s. Core stores nothing.
+  - Nucleo's side needs its own setup (see MFF-Core_configuration.md).
 - Server setup (not for users or module admins): `NUCLEO_URL` and `NUCLEO_TOKEN` in `App_backend/.env`, then restart; see MFF-Core_configuration.md.
 
 ### Server folders under /home: `coreApi.serverFolders` (backend, core v0.1.244)
