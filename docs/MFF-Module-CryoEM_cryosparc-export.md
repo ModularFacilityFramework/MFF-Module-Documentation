@@ -2,7 +2,7 @@
 
 Module `cryoem`, v0.1.74. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
 
-**Status (v0.1.73): unit and database tests pass against a stand-in cryoSPARC. There has been no browser walk-through since 0.1.70, and there is no record that the writing steps have run on a real cryoSPARC.** Make the first real run on a small dataset.
+**Status (v0.1.74): unit and database tests (against a stand-in cryoSPARC) and lint pass. There has been no browser walk-through since 0.1.70, so the window closing on submit has not been seen in a browser. There is no record that the writing steps have run on a real cryoSPARC; 0.1.74 has not been tried against the live one, and it was not deployed when it was pushed.** Make the first real run on a small dataset.
 
 ## Where
 On the Raw data tab, the last column of each dataset row ("cryoSPARC") stays at the right edge. It has Edit, the **Export to cryoSPARC** button and a badge for the latest export. The button opens a pop-up with the details filled in beforehand. From v0.1.64 the whole form shows as soon as the pop-up opens, also when no movies are chosen yet (a dataset with several movie folders has none preselected): the choice of a new project or a workspace in an existing one, the jobs, the Export button and, for a new project only, Sharing. Until movies are chosen the pop-up says so, Export stays off with the reason, and the values read from the movies stay empty. A first choice of movies keeps what was already typed; changing to other movies resets the titles and Import Movies values.
