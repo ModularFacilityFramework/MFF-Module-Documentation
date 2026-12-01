@@ -1,4 +1,4 @@
-# CryoEM "Raw data": table contract for an outside scanner (module 0.1.59, commit e4d3f21, 30/11/2026)
+# CryoEM "Raw data": table contract for an outside scanner (module 0.1.59, commit e4d3f21, 30/11/2026; Rescan rules added for module 0.1.66, commit a5606bb)
 
 For whoever writes the scanner that fills the Raw data tables (module 0.1.49 and later).
 
@@ -188,7 +188,8 @@ digits. UTF-8 bytes, cut to 768 for a name, 1500 for a path. Datasets: `path_key
 | folder_id, container, name, folder_year, loose | set each time the folder is found. container = year folder's name relative to the added folder, '' if directly in it. loose row: name '' and path = the folder that holds the loose files |
 | first_seen / gone_since | first found (never change it) / set while not found (keep the first value) |
 | year_edit, place_edit, sample_edit, date_edit, edited_by, edited_at | **typed by people; never write them** (the grants do not allow it) |
-| run, run_mode, run_started | your bookkeeping; the page ignores them |
+| run | the dataset's scan number. From module 0.1.66 the module relies on it: see "What the module relies on for Rescan" in section 6 |
+| run_mode, run_started | your bookkeeping; the page ignores them |
 | run_open | 1 while you are scanning this dataset (page: "Scanning"), 0 when done. Reset one left at 1 by a killed job |
 | scan_state | 'never', 'complete', 'incomplete' (no other values) |
 | scanned_at, scan_seconds, scanned_mode | of the last scan that reached its end; the page shows them |
@@ -267,8 +268,7 @@ module change before the page can name it.
 - Problems met while finding datasets belong in the folder's `scan_error` (state `incomplete`).
 
 ### Scanning one dataset
-- Resume, if you want it: with run_open 1 and the same mode, keep run; directories whose run equals it are done and
-  their children not gone are queued. Otherwise run + 1.
+- **No resuming an old run** (changed for module 0.1.66): each dataset a job starts gets run + 1, together with run_open 1 (see below).
 - Walk directory by directory from the root row. A loose dataset records only the files directly in the folder.
 - Quick: a directory whose current mtime in ns equals the stored mtime_ns is not listed; mark it ok with this run
   and queue its known children that are not gone. (So a file rewritten in place is not noticed by a quick scan.)
@@ -276,7 +276,7 @@ module change before the page can name it.
   vanished during the listing, no name was unreadable and nothing was passed over; otherwise NULL.
 - Passed over and reported in problems: a subfolder that is a mount point.
 - Each directory's changes are one transaction. If something was passed over or a name unreadable, its run is
-  stored as 0, so that a resumed scan lists it again.
+  stored as 0: it was not dealt with fully.
 - **Gone** is set only from a successful listing of the directory that held the thing: a stored file not in it, or
   a child directory not in it (then its whole subtree and files). Never for what was passed over. A file row never gets a new gone_since once it has one.
 - **Revived:** a file seen again is updated with gone_since NULL. A directory seen again gets gone_since NULL and
@@ -288,6 +288,13 @@ module change before the page can name it.
 - A dataset scan that cannot go on (disc away, dataset folder cannot be opened, error, stopped):
   recompute totals; scan_state 'incomplete', problems = reason first; run_open 0. What was written stays.
 - Do not scan a dataset that is gone, or whose folder is removed or not available.
+
+### What the module relies on for Rescan (module 0.1.66)
+The module writes none of the scanner's scan columns for this. It keeps its Rescan marks in its own table `cryoem_rd_rescans`, which the scanner never writes. It relies on this:
+- each dataset a job starts gets `run` + 1, together with `run_open` = 1, in one commit before any other change (no resuming an old run);
+- `run_open` = 0 and the final `scan_state` are written in one update at the end;
+- `'complete'` is written only by a run that finished without problems;
+- the scanner never deletes, replaces or re-inserts dataset rows.
 
 ## 7. Rights the scanner's database account needs
 Nothing more than: read `cryoem_added_folders`; update only the four
