@@ -31,6 +31,13 @@ Core's `WORKSPACE_BASE_DIR` must be set, and "workspace storage" ticked for each
 - Setup: the manifest page `setup` (Setup → Preferences → Access; developer and administrator until granted).
 - On Setup, limits, tools, benchmark questions and the switch list can be changed by administrators and developers only. Switching the model and running benchmarks: those two, plus the roles and people added under Model → "Who may switch the model" (they also need the Setup page).
 
+## Training data page
+Module `ai` 0.1.44.
+- The Training data page needs MFF core 0.1.261 or later (`coreApi.nucleo.training`) and Nucleo 0.16.0 or later with its training-data store switched on.
+- MFF's Nucleo client entry needs a `"training"` entry that allows reading and review. Nucleo's own docs cover it; core's line for it is in `MFF-Core_configuration.md` (`NUCLEO_TOKEN`).
+- The module's manifest declares `"nucleoTraining": {"read": true, "review": true}`.
+- On an older core the page says the store is not connected.
+
 ## Levels and kinds of tool
 - There are two AI levels: **Standard** (everyone) and **Advanced** (core's administrator and developer roles). Core's roles decide (security stays in core). There is no "facility staff" level any more, and the "roles that count as facility staff" setting on Setup → Safety is gone. Older stored values are read safely: "user" counts as Standard; "staff", "developer" and "developer-admin" count as Advanced.
 - Every tool is, in code, either **Direct** (direct access to a database or server: Advanced only, always; Setup refuses a lower level) or **Service** (gives the AI only the asker's own, filtered data, or public data: Standard or Advanced, as set on Setup → Tools).

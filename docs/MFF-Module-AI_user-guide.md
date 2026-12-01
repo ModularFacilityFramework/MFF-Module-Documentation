@@ -28,6 +28,32 @@ The AI works at one of two levels, shown beside the model name: Standard (everyo
 ## Skills
 Your facility can write skills: short instructions for particular tasks, for example how a buffer recipe should be written here. When your question matches a skill, the AI loads it and follows its steps; the chat shows this as "Used a tool: Load skill". Only the Qwen model uses skills; with another model loaded, the AI answers without them. Skills are written and managed by administrators and developers on Setup -> Skills.
 
+## Training data
+Module `ai` 0.1.44.
+
+Images marked by people and instruments are kept by Nucleo for training and testing the AI. Examples: CrystalEye drops with a score and crystal positions, loop centrings, cryo-EM atlases and squares, and TEM beam-centring episodes. On this page you check them. MFF keeps no copy; every change is recorded by Nucleo.
+- Who sees it: people with access to the page "Training data" (set by an administrator in core's page access).
+- Browse:
+  - filter by case, status (unchecked, validated, edited, rejected), app, who marked it, and one field of what the image is of (for example sample = ABC-1);
+  - "Show more" loads the next records;
+  - every column can be sorted up or down.
+- Open a record: click its row. You see:
+  - the image with its marks drawn on it: points, boxes and outlines;
+  - for an episode (several frames), Previous and Next, and the list of its steps;
+  - what the image is of, the score and class, where it came from, and who marked it.
+- Correct it:
+  - choose "Add point" and click on the image, or "Add box" and drag;
+  - "Select" picks a mark;
+  - the label of new marks comes from the case's list;
+  - in the marks table you can change a label, number or position, or remove a mark;
+  - change the score, class or the fields of what the image is of;
+  - then "Save as edited", optionally with a note. The record becomes "edited".
+- Decide: "Validate as it is" (correct as it is), "Reject" (must not be used), or "Back to unchecked". A note can say why. The record shows who decided and when.
+- Records are never deleted; a wrong one is rejected.
+- History: every change, with who, when and what. "Show" opens an earlier version read-only, with its marks.
+- If someone else changed the record while you were editing, saving is refused and the page says so. Undo your changes, or note them and start again.
+- The page remembers your filters, the open record, an unsaved correction, the drawing tool and the sort, also after a reload.
+
 ## Safety
 The AI only helps with MFF, the facility and its servers, structural biology and scientific writing, and politely says so for anything else. A safety check reads questions and answers and stops harmful ones. If you are struggling, the AI will point you to help: Samaritans are free on 116 123, day and night.
 
