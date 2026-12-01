@@ -1,6 +1,6 @@
 # CryoEM module: Export to cryoSPARC
 
-Module `cryoem`, v0.1.75. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
+Module `cryoem`, v0.1.77. Starting from a dataset on the Raw data tab (`MFF-Module-CryoEM_rawdata.md`), one click on **Export** checks an export and makes it in cryoSPARC.
 
 **Status (v0.1.75): unit and database tests with a stand-in and lint pass, and the reader of `cremp_acquisition.json` was run on CREMP's example file. No browser walk-through was done, no real dataset's file was read, and 0.1.75 was not deployed when it was pushed. There has been no browser walk-through since 0.1.70, so the window closing on submit has not been seen in a browser. The writing steps have run on a real cryoSPARC: on 01/12/2026 production's database showed two exports with status "created", both made with a version before 0.1.74 (one made a new project with its first workspace, one added a workspace to an existing project). Whether their jobs finished, and their sharing and e-mails, have not been checked. 0.1.74 has not been tried against the live cryoSPARC, and it was not deployed when it was pushed.**
 
@@ -26,7 +26,7 @@ Choose what to export (below), then click **Export**. That one click does it all
 - Which movies to import (patterns made from the scan's records, never typed).
 - A gain reference, or "None (already gain-corrected)" (see "Gain").
 - **Project:** a new one or an existing one (see "Projects and folders").
-- **Jobs:** Import Movies, Patch Motion Correction, Patch CTF Estimation and Curate Exposures.
+- **Jobs:** Import Movies, Patch Motion Correction, Patch CTF Estimation and Curate Exposures. From v0.1.77 the chain ends with Micrograph Denoiser and Micrograph Junk Detector after Curate Exposures, all queued with no interaction.
 - **Curate Exposures** has one field, "CTF fit resolution cut-off (Å)" (from v0.1.73; before, four limit fields). Exposures whose CTF fit resolution is a larger number (worse) are left out; one exactly at the cut-off is kept. With a cut-off the job finishes by itself; with the field empty it waits for a person in cryoSPARC.
 - **GPUs per GPU job:** the person's SLURM limit, never more than 4. This needs module `slurm` 0.1.56 or later, and module `finance`.
 - **Sharing** with cryoSPARC users, for a new project only (see "Sharing").
@@ -55,7 +55,7 @@ From v0.1.75.
 - Sharing is set up only for a new project. A new workspace in an existing project has no sharing step (the project is already set up and shared): the form hides it, MFF changes no sharing, and the server refuses sharing sent with an existing project.
 - Read-only or full. Sharing starts with nobody chosen: the person picks each user.
 - Chosen users who are not in the group are named. A choice made for one group does not carry to another.
-- The project is **not** shared when it is made. MFF stores the pending share in its database, so it survives a restart, and asks cryoSPARC about the jobs every minute. It shares by itself once the export itself is finished and the last job is, with all earlier jobs completed.
+- The project is **not** shared when it is made. MFF stores the pending share in its database, so it survives a restart, and asks cryoSPARC about the jobs every minute. From v0.1.77 sharing and the "finished" e-mail wait for the last job of the chain. It shares by itself once the export itself is finished and the last job is, with all earlier jobs completed.
 - When Curate Exposures is the last job, one setting in the module code (`SHARE_CURATION_AT`) decides the moment: "completed" (the present value: when the job has completed, which it does by itself with a cut-off, and without one after a person presses Done in cryoSPARC) or "waiting" (as soon as the job waits for a person). The choice is still with the user.
 - While cryoSPARC cannot be asked, it waits. Jobs that were not queued leave it waiting too.
 - If a job fails, is killed or is no longer in cryoSPARC, MFF does not share. The export's history says why and has **Share now**. It stays held even if the job is later run again and finishes. The same holds for an export closed while unfinished, and for a share that cryoSPARC refused or that no longer passes MFF's checks.
@@ -101,7 +101,9 @@ A dataset can have one unfinished export. The dataset's export history lists the
 ## E-mails
 From v0.1.72. These e-mails are the export's notices (core's `notify` sends them); there is no separate notification. All export e-mails are recorded (table `cryoem_cs_export_mails`) and logged.
 - **Finished:** the person who clicked is e-mailed when the last job has finished and, for a new project, the project is shared.
-- For that finished-and-shared message, everyone given access also gets it, one e-mail each. It lists every access (name, full or read-only), never the owner account.
+- For that finished-and-shared message, everyone given access also gets it. It lists every access (name, full or read-only), never the owner account.
+- **One message per event** (from v0.1.77; before, one e-mail each): the person who clicked and everyone given access are in To, the facility's own MFF account is in Cc, and everybody sees everybody. This needs core's `notify` with `cc` (core v0.1.267, `coreApi.notifyCc`); an older core sends one mail with all the addresses in To.
+- **"Open in cryoSPARC" line** (from v0.1.77): a link to the project page (new project) or the workspace page (new workspace). It appears only when the module setting `CRYOSPARC_WEB_URL` is set in the cryoem module's configuration (see `MFF-Module-CryoEM_cryosparc.md`, "Configuration").
 - **A new workspace:** only the person who clicked is e-mailed.
 - **A failed job or export, a job waiting for a person, or a project not shared:** only the person who clicked is e-mailed.
 - A person with no MFF account is not e-mailed; the export's history says so.
