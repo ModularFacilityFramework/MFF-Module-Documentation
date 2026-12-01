@@ -71,7 +71,7 @@ This is why Install can safely be retried via Update after a database-provisioni
 
 `POST /modules-management/:id/reset` (same routes file, `resetModuleDatabase()` in `moduleDatabaseProvisioner.js`) recovers a module that's stuck partway through Install — cloned, but the dependency install (`npm ci`, or the no-lockfile `npm install --no-package-lock` fallback) or the database step then failed, leaving a folder (and sometimes a half-provisioned database) behind with nothing registered for it. It's only offered in the UI for a module in exactly that state (`alreadyCloned` but not in `/api/modules`) — refused outright (409) for a currently active, registered module, since that's what Remove (below) is for instead.
 
-1. **Does `App_backend/.env` have working `MODULE_<ID>_DB_*` credentials for this module?** Yes → back it up the same way Update does, then continue. No (orphaned, or never got that far) → nothing to back up, continue anyway.
+1. **Does `App_backend/.env` have working `MODULE_<ID>_DB_*` credentials for this module?** Yes → back it up the same way Update does, then continue. From core v0.1.259, if the database can be reached but cannot be backed up, Reset stops and removes nothing; an unreachable database is still removed without a backup, as before. No (orphaned, or never got that far) → nothing to back up, continue anyway.
 2. `DROP DATABASE IF EXISTS` / `DROP USER IF EXISTS` via the `DB_PROVISION_USER` admin account — safe no-ops if either never existed.
 3. Strip this module's four `MODULE_<ID>_DB_*` lines back out of `App_backend/.env` (and out of the running process's own `process.env`), so a later Install doesn't find stale credentials pointing at a database that no longer exists.
 4. Delete the module's cloned folder entirely.
@@ -85,6 +85,17 @@ The module id is now fully back to "never installed" — a plain Install works c
 ## Naming and length limits
 
 Database and username are both derived as `mff_module_<id>`. Module ids are already required to be short/lowercase (`^[a-z][a-z0-9_]*$`), but MariaDB usernames were capped at 32 characters before version 10.4.3 (and 16 before that, in older MySQL). The provisioner rejects any module id that would push the derived name past 32 characters total, rather than let MariaDB fail unpredictably later — if you hit this, the module needs a shorter `id` in its `module.manifest.json`.
+
+## In-app backups (core v0.1.259)
+
+This covers the backups made by Update, Update all, Apply Schema and the module and core backup buttons.
+
+- `mysqldump` is streamed through gzip into the file, so the size of the database no longer matters to memory. Before, a dump over 1 GiB failed with an empty message.
+- While a backup runs, the file name ends in `.partial`. The file gets its `.sql.gz` name only when `mysqldump` ends cleanly.
+- The format and the `.sha256` file are the same, and restoring is unchanged.
+- The backend keeps answering during a backup.
+- A failed backup or schema import reports the cause: the exit code or signal, and what the program printed.
+- Failed backups, a failed Apply Schema, each module that fails in Update all and a failed module job are written to the server log ("Failed to back up database", "Apply Schema failed ...", "Update all: a module failed", "Module job failed").
 
 ## Backup retention
 
@@ -119,4 +130,4 @@ This is exposed as the **Database Management** admin page (Setup → Preferences
 ## Not built (deliberately out of scope)
 
 - **No real migration system** for anything schema diffing above can't safely automate — a column's type changing, a column being renamed, or a column being dropped all still need a manual, deliberate `ALTER TABLE` by an admin. Schema diffing only ever *adds* (tables, columns); it never alters or removes anything that already exists.
-- **Update blocks the whole app while it runs.** `mysqldump`/schema-apply run synchronously in the request handler (same trade-off `git clone`/`git pull` already made) — for a module with a lot of data, this can take long enough to hit a reverse proxy's default timeout even though the backend keeps working to completion server-side. Prefer doing large-module updates during low-traffic windows.
+- **Long steps in an Update.** Before core v0.1.259, `mysqldump` ran synchronously in the request handler and blocked the whole app; from v0.1.259 the backend keeps answering during a backup (see "In-app backups"). Schema apply was described as running synchronously too (the same trade-off as `git clone`/`git pull`), and no change to that has been reported. For a module with a lot of data, an Update can take long enough to hit a reverse proxy's default timeout even though the backend keeps working to completion server-side. Prefer doing large-module updates during low-traffic windows.

@@ -9,6 +9,8 @@ The application stores state in two places:
 
 Backups must cover both to enable full disaster recovery.
 
+The app also makes its own database backups (Update, Update all, Apply Schema and the backup buttons for core and modules): see "In-app backups" in `MFF-Core_module-database-provisioning.md`. The rest of this page is about the scripts.
+
 ## Scripts
 The repository includes scripts that implement simple, production‑friendly backups with rotation and integrity checks:
 
