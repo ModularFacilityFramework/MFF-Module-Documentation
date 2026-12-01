@@ -422,6 +422,7 @@ You get core's raw connection pool because some things (like the two functions a
     menuPageOnSelect,                          // true: registerMenuPage calls onSelect on a menu click (core v0.1.237) - see the UI guide
     menuUnderModule,                           // true: registerMenuPage understands underModule (core v0.1.239) - see the UI guide
     usePageState, clearPageState,              // remember a page's state per user - see "`usePageState`: page state persistence"
+    useHoldReload, holdReload, onBeforeReload, // hold off, or act before, the automatic page reload after an update - see "Automatic reload after an update" (core v0.1.266)
     registerProjectsProvider,                  // (provider) => void - owner module only (Science); fallback when the server has no provider, see "Projects"
     useProjectStatus, notifyProjectsChanged,   // does this person have a project; tell core's project components something changed - see "Projects"
     ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput, dateInputReportsText },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
@@ -663,6 +664,23 @@ coreApi.clearPageState('mymodule.jobs.draft');
 **Keys:** named `moduleId.page.what[:id]`, using the characters `A-Za-z0-9 _ . : -`, at most 120. A value is JSON, at most 64 KB. At most 1000 keys per user. Never store secrets.
 
 **Rule:** every page and tab of a module persists the selected tab or sub-tab; the selected year, project, target, job or item; filters, search, sort and columns; open and collapsed sections; and unsaved drafts (call `reset()` after saving a draft). A module must use `coreApi.usePageState` for this and test leave, return and reload. The HTTP routes behind it are in `docs/MFF-Core_api.md` (`/page-state`).
+
+### Automatic reload after an update: `useHoldReload`, `holdReload`, `onBeforeReload` (core v0.1.266)
+
+Open MFF pages reload themselves after an update (when and how: "Open pages reload themselves" in `MFF-Core_module-install-finalize.md`). Feature test: `typeof coreApi.holdReload === 'function'`.
+- `coreApi.useHoldReload(active, reason)`: a React hook. While `active` is true, the page does not reload by itself.
+- `coreApi.holdReload(reason)` → `release()`: the same without a hook.
+- `reason` is shown to the person.
+- `coreApi.onBeforeReload(async () => {})` → `unsubscribe`: runs before an automatic reload. If it throws or takes more than 15 s, the reload is put off. "Reload now" runs it too, but reloads even if it fails.
+
+**A module must hold while a reload would lose work that page state does not keep:**
+- chosen files not yet sent;
+- uploads or saves sent with the module's own `fetch` or `XMLHttpRequest`;
+- a live session, terminal or remote desktop;
+- an embedded application with unsaved work;
+- forms that are not in page state.
+
+Core already waits for requests that change something, and for blob downloads, when they are made with core's API client.
 
 ### Dates: `coreApi.dates`, `ui.DateInput`, `ui.DateTimeInput` (core v0.1.247)
 

@@ -107,6 +107,10 @@ A module may limit itself to certain accounts. It is then hidden from other user
 
 On Setup → Preferences → Modules, the **Update all** button (developer and administrator only) sits above the per-module buttons. Clicking it starts at once, with no confirmation dialog. The progress area shows each module being updated with its version change and commit count (for example "1.0.0 → 1.1.0, 3 new commits"). A module is updated when it has new commits or its last update is unfinished (a failed step, mismatched packages, a site built before the module's current code, or a backend that has an older version loaded or could not load it); a retry installs dependencies again and runs one build and restart, even with nothing to pull, and the single Update button does the same. Such modules are listed in a red panel with reasons and the badge "Update failed - retry needed". If nothing needs updating, a short note says every installed module is already up to date (and names any module that could not be checked) and no job starts. Otherwise one background job backs up the databases, pulls the code (required modules first), syncs the schema, then builds the frontend once and restarts the backend once, only if something changed. A module that fails is reported with its step and message while the others carry on. The progress stays on the page, survives a reload, and is not closed automatically when a module failed. Details: `docs/MFF-Core_module-install-finalize.md`, "Update all".
 
+## Open pages after an update
+
+From core v0.1.266, open MFF pages reload themselves after an update; a page that has to wait shows a notice with **Reload now**. Pages opened before that version need one reload by hand. A deployment set up earlier also needs one web server setting, added by hand ("Cache setting for `index.html`" in `MFF-Core_dev-setup.md`). Details: "Open pages reload themselves" in `MFF-Core_module-install-finalize.md`.
+
 ## Monitoring and Logs
 - Structured logs are emitted via pino
 - Health endpoint: `GET /api/health`

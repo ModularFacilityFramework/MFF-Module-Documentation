@@ -65,6 +65,23 @@ A module that uses WebSockets (`"websocket": true`, `docs/MFF-Core_module-core-a
 - **Apache:** add `upgrade=websocket` to the API `ProxyPass` line, for example `ProxyPass /MFF-cloud-api http://127.0.0.1:5000/MFF-cloud-api upgrade=websocket` (`ProxyPassReverse` is unchanged). From Apache 2.4.47, `mod_proxy_http` handles `upgrade=websocket`; older versions need `mod_proxy_wstunnel` (`sudo a2enmod proxy_wstunnel`). The installer still enables it. (Tested with Apache 2.4.71 without `proxy_wstunnel`, through the `<Location>` block of the second address below. Not tested: an older Apache, `proxy_wstunnel` loaded alongside, or a WebSocket through MFF's own virtual host.) Then `sudo apachectl configtest && sudo systemctl restart apache2`.
 - **nginx (manual):** in the API `location`, add `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`, and a long `proxy_read_timeout`.
 
+## Cache setting for `index.html`
+
+From core v0.1.266 open pages reload themselves after an update, and the web server should send `index.html` with `Cache-Control: no-cache`. The installer and the root README already include the Apache form. **An existing deployment adds it by hand and then reloads the web server.**
+
+- **Apache:** inside the build folder's `<Directory>` block, one directive per line (the path is an example):
+  ```apache
+  <Directory /path/to/App_frontend/build>
+      <Files "index.html">
+          <IfModule mod_headers.c>
+              Header set Cache-Control "no-cache"
+          </IfModule>
+      </Files>
+  </Directory>
+  ```
+  Keep what the block already holds. The `Header` line only takes effect when the `headers` module is enabled.
+- **nginx:** where `index.html` is served, add `add_header Cache-Control "no-cache";`.
+
 ## A second address for proxied applications (optional)
 Core v0.1.255; these web server steps were corrected in v0.1.258 (documentation only). Only for modules that show an application on a second address (`MFF-Core_module-core-api.md`, "A second address for proxied applications"). The installer does **not** write any of this; with Apache, by hand. The paths, ports and host name below are examples: use your own API path and `APPS_BACKEND_PORT`.
 

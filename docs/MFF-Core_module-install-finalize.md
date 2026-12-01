@@ -76,6 +76,15 @@ The page shows per-module progress and results. They survive a reload and stay o
 
 Routes: see `docs/MFF-Core_api.md`, "Modules management". No web server change is needed. Sources: `services/moduleUpdateAll.js`, `services/moduleFinalizeJob.js` (`startBatch`), `setup/routes/modulesManagementRoutes.js`.
 
+## Open pages reload themselves
+
+Core v0.1.266. After an update, open MFF pages reload by themselves.
+- A page checks every minute, when it gets the focus, and after a `404`, `405` or `410` answer or a part of the app that fails to load (a failed chunk). It asks `GET <api>/app-version` (see `MFF-Core_api.md`, "Health, Config, Metrics").
+- It waits while a module job runs, while something holds the reload (for modules: "Automatic reload after an update" in `MFF-Core_module-core-api.md`), and until 30 s after typing. While waiting it shows a notice with **Reload now**.
+- Pages opened before v0.1.266 need one reload by hand.
+- A developer's "view as" preview ends on reload.
+- The web server should send `index.html` with `Cache-Control: no-cache` (see "Cache setting for `index.html`" in `MFF-Core_dev-setup.md`).
+
 ## What this doesn't do
 
 - **Reset** (recovering a stuck, never-activated install) does not rebuild or restart — nothing was ever built or loaded for it.
