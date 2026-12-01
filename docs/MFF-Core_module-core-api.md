@@ -394,6 +394,7 @@ Lets a user pick a folder on the server instead of typing a path (with `coreApi.
 - Nothing outside `/home`, and no `.`, `..` or hidden folder, decided from the text before any disk call. No link below `/home` is listed, followed or accepted, even one that stays inside `/home`.
 - `exclude`: a list of absolute paths, or for `route` a function `(req) => list` (may be async), asked on every request. Nothing at or under an excluded path is listed, looked at or accepted. If the list cannot be had or understood, nothing is shown.
 - Folders are read by a short-lived separate process (8 s limit, at most 8 at once), so a dead disk cannot hang the backend. Folder names only (no sizes or dates), at most 5000 per folder. No file is opened.
+- From core v0.1.265: a disk mounted in a folder is listed without being looked at, so a disk that does not answer cannot make the folder holding it unopenable; an entry that cannot be looked at is left out and the others are listed. Opening the unanswering disk itself still times out (8 s).
 - "The server" is the machine the MFF backend runs on: it lists what the account running the backend can read. A job that scans a chosen folder elsewhere, or as another account, needs the same path to be there and readable. Linux only.
 
 ### Documentation: `coreApi.docs`
