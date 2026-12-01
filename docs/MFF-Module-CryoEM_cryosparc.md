@@ -42,7 +42,7 @@ To match accounts, the module keeps cryoSPARC users' names and e-mail addresses 
 - `cryosparc`: see the page and recount a folder.
 - `cryosparc_manage`: also assign groups, recount everything, add and remove folders, and use the actions. Give it with care.
 Calls by other modules, background calls and AI are refused. Under "view as" no action can be started.
-The Raw data tab's "Export to cryoSPARC" has its own permission, `cryosparc_export`. Switching its creating step on or off needs that and `cryosparc_manage` (see `MFF-Module-CryoEM_cryosparc-export.md`).
+The Raw data tab's "Export to cryoSPARC" has its own permission, `cryosparc_export`. See `MFF-Module-CryoEM_cryosparc-export.md`.
 
 ## Actions
 | Action | Offered on | What cryoSPARC does | Undo |
@@ -68,7 +68,7 @@ The confirmation lasts 5 minutes. Remove intermediate files asks for the project
 ask for `DELETE <number>`. Each request is written to a log before it is sent and **is never sent twice**.
 "Accepted" is not "done": the module watches until cryoSPARC shows the result, and notifies the requester. With no
 clear answer, after a restart, or without a result in time, the action shows **Outcome unknown** and that project's
-buttons stay off until it resolves or a manager, having looked in cryoSPARC, marks it checked. After removing
+buttons stay off until it resolves or a manager, having looked in cryoSPARC, presses **Dismiss** (from module 0.1.72; before, "Mark as checked"), with no extra question. After removing
 intermediate files cryoSPARC does not report whether every job succeeded. Each folder's log shows under its row.
 
 ## Configuration (the backend's single `.env`, restart needed)

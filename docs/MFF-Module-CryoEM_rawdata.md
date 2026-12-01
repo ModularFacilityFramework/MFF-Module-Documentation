@@ -11,7 +11,7 @@ tables; the tab shows them. What the scanner must do is in `MFF-Module-CryoEM_ra
 
 ## Read-only
 The tab and its scans' records need no disc work by the module beyond checking a folder as it is added.
-The one exception is "Export to cryoSPARC" (below): its check reads only, and its create step, off by default, writes to cryoSPARC. The tab
+The one exception is "Export to cryoSPARC" (below): it checks, which only reads, and then writes to cryoSPARC. The tab
 writes nothing in a data folder. Of the scan records it changes only the fields people type over a dataset's
 guessed ones. The scanner's rules (names, sizes and dates only; no file opened, no link followed, nothing outside `/home`) are in the contract.
 
@@ -79,10 +79,10 @@ The commonest unrecognised extensions are listed in the tab, to improve the rule
 Kept per user: view, open dataset and folder, filters, folded years, search, page, each table's sort, and an
 unsaved correction of a dataset's fields.
 Also kept: whether the folder list is open, and whether the folder browser is open. MFF-core keeps the browser's last folder and sort.
-The export pop-up also reopens as it was left: which dataset, the choices and last check for the 10 most recent datasets, folded sections and its tables' sorting.
+The export pop-up also reopens as it was left: which dataset, the choices for the 10 most recent datasets, folded sections and its tables' sorting.
 
 ## Export to cryoSPARC
-Module 0.1.61 and later. Each dataset row (not loose files) has an **Export to cryoSPARC** button, which checks an export and, once creating is switched on (off by default), makes it in cryoSPARC. **The writing steps have been tested only against a stand-in, never against a real cryoSPARC.** Everything about it is in `MFF-Module-CryoEM_cryosparc-export.md`.
+Module 0.1.61 and later. Each dataset row (not loose files) has an **Export to cryoSPARC** button, where one click on Export checks the export and makes it in cryoSPARC (module 0.1.72; who may use it is in the export doc). **As last reported (0.1.65), the writing steps had been tested only against a stand-in, never against a real cryoSPARC.** Everything about it is in `MFF-Module-CryoEM_cryosparc-export.md`.
 
 ## Permissions (Setup → Preferences → Access)
 - `rawdata`: see the tab, browse and search.
@@ -98,4 +98,4 @@ The tab itself has no module setting. The export uses the cryoSPARC page's `URL`
 when the module is updated and its schema applied. The year, place, sample and date typed by users are
 hand-made data, as are the added folders; the directory and file records can be rebuilt by scanning.
 Updating from 0.1.46–0.1.48: apply the schema (new columns on `cryoem_added_folders`). Columns no longer used stay
-in the database. From 0.1.49 or 0.1.50 to 0.1.51 the schema needs no change. From 0.1.51 to 0.1.54 the schema needs no change. Updating to 0.1.59: `cryoem_places` and `cryoem_rd_state` are no longer used and stay in an existing database until dropped by hand. Updating to 0.1.61: apply the schema (the export's tables, see `MFF-Module-CryoEM_cryosparc-export.md`). Updating to 0.1.65: apply the schema again (a new export table for pending shares). Updating to 0.1.66: apply the schema again (`cryoem_rd_rescans`). Without it the tab still shows and folders can be added, but Rescan says to apply the schema. From 0.1.66 to 0.1.67 the schema needs no change.
+in the database. From 0.1.49 or 0.1.50 to 0.1.51 the schema needs no change. From 0.1.51 to 0.1.54 the schema needs no change. Updating to 0.1.59: `cryoem_places` and `cryoem_rd_state` are no longer used and stay in an existing database until dropped by hand. Updating to 0.1.61: apply the schema (the export's tables, see `MFF-Module-CryoEM_cryosparc-export.md`). Updating to 0.1.65: apply the schema again (a new export table for pending shares). Updating to 0.1.66: apply the schema again (`cryoem_rd_rescans`). Without it the tab still shows and folders can be added, but Rescan says to apply the schema. From 0.1.66 to 0.1.67 the schema needs no change. Version 0.1.72 adds the export table `cryoem_cs_export_mails`, and `cryoem_cs_export_switch` is no longer used; the module's Update applies the schema.
