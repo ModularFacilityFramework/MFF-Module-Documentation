@@ -222,10 +222,14 @@ Worked out from rows with `gone_since IS NULL`.
   lower-cased text after the last '.', or '' if the name has no '.' after its first character (a name that
   starts with '.' gives ''); cut to 40 characters.
 
-### Kinds (stored numbers; never reuse one). Rules version 1
+### Kinds (stored numbers; never reuse one). Rules version 2
 1 movie, 2 micrograph, 3 reference (gain or defect), 4 tilt, 5 metadata, 6 overview, 7 processing, 8 text,
-9 archive, 10 link, 0 other.
-From module 0.1.75 the page labels kind 11 "Acquisition values".
+9 archive, 10 link, 11 acquisition (key "acquisition"), 0 other.
+
+**Kind 11** (rules version 2; from CREMP's report on its 1.0.837 change, not yet checked against a real scan): a file named exactly `cremp_acquisition.json`. Other spellings or suffixes do not count, and a link with that name stays kind 10. It takes such a file before rule 9 below would. The page labels it "Acquisition values" (module 0.1.75).
+- A dataset's `kinds` totals gain the key "acquisition".
+- Scanners up to CREMP 1.0.835 record the file as kind 5 (metadata). At the first scan under rules version 2, the kinds are worked out again from the stored names.
+- No schema or grant change. A scan does not flag a dataset that lacks the file.
 
 From names only, case-insensitive; extension = text after the last '.', empty if the only '.' is first.
 "image" = tif tiff mrc mrcs dm3 dm4 eer. "Folders" = every folder name from the dataset folder down.
