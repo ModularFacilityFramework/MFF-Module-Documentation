@@ -25,14 +25,14 @@ A session folder shows one of:
 - `atlas_picker` and `collection_picker`: chosen from the lists that the Nucleo quick requests `atlases.list` and `collections.list` return for the import job.
 - `copy_threads`: 1 to 32 (default 6).
 - `dose_floor`: 0 to 75 (default 30).
-- `dose_k_lo` and `dose_k_hi`: 1 to 10.
-- `dry_run`.
+- `dose_k_lo`: 1 to 10 (default 4). `dose_k_hi`: 1 to 10 (default 2.5).
+- `dry_run`: CREMP's own `copy_epu` option, off by default. A dry run is still a real Nucleo job, shown like any other. The tab labels it "Dry run (copies nothing)", on the strength of CREMP's description; this has not been tested.
 
 A **Cancel** button cancels a job.
 
 ## How the jobs run
 - Jobs run as the signed-in user, through `coreApi.nucleo` (see "Nucleo jobs" in `MFF-Core_module-core-api.md`).
-- The module's manifest lists the two tasks under `nucleoTasks` and the two quick requests under `nucleoQuick` (`MFF-Core_module-manifest.md`). On Nucleo's side, CREMP's `import_epu` and `copy_epu` tasks and the two quick requests must be allowed for MFF.
+- The Nucleo app is `cremp`. The module's manifest lists the tasks `import_epu` and `copy_epu` (besides the existing `rawdata_scan`) under `nucleoTasks`, and the quick requests `atlases.list` and `collections.list` under `nucleoQuick` (`MFF-Core_module-manifest.md`). On Nucleo's side, those two tasks and the two quick requests must be allowed for MFF.
 - Job keys: `cryoem:epu:import:<hash>` for an import, and `cryoem:epu:copy:<import id>:<hash>` for a copy.
 
 ## Page rights (Setup → Preferences → Access)
@@ -40,6 +40,7 @@ A **Cancel** button cancels a job.
 - `epu_run`: add and remove places, run jobs, cancel them, and read in the history (see below).
 
 ## Tables
+After updating, **Apply Schema** for CryoEM (Setup → Preferences → Database) adds the two new tables below. Nothing existing changes.
 - `cryoem_epu_jobs`: the jobs the module asked for. Nucleo's final state is kept once a job has finished.
 - `cryoem_epu_events`: old CREMP events, for display only.
 
