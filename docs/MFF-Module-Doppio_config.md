@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.67. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.68. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 30/11/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -37,7 +37,7 @@ The settings are kept in table `doppio_settings`. Job settings saved by earlier 
 
 - It is started with `--no-browser --host 127.0.0.1 --port 0` from a login shell, so Doppio and its jobs get the programs the account's login profile provides.
 - Its files are in `<workspace>/doppio-server/`: `config/` (its own settings home), `project/` (the Doppio project it starts on), `runtime/`, and `doppio-web.log` (this run's output). On the first start the account's own Doppio settings are copied, apart from the project entries; the rest of the account's config home is linked in. After that the settings file is Doppio's own, so projects added in Doppio are still listed next time. The account's own Doppio settings are not changed. Doppio itself can open other projects from its interface.
-- It keeps running across a restart of MFF's backend, if the service manager does not end the backend's child processes.
+- Updating or restarting MFF can end Doppio and the jobs it is running on the MFF server itself (under systemd's default KillMode it does). Jobs sent to a cluster queue are not affected. Keeping Doppio and such jobs running through a restart is not built.
 - **Stop Doppio**, the unused-time limit, switching starting off, or losing the right to start it end the server. Jobs Doppio has already started run apart from it and carry on. Stopping while a real Doppio job runs has not been tried.
 
 Doppio is not tied to MFF (Science) projects: there is one Doppio per user, with Doppio's own projects. Whether MFF projects should be used is not decided.
