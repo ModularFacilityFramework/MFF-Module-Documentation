@@ -80,7 +80,7 @@ All names start `MODULE_CRYOEM_CRYOSPARC_`:
 | `EMAIL` | a cryoSPARC administrator account's sign-in. The Raw data tab's export uses it too, and that account owns what the export makes |
 | `PASSWORD_SHA256` | SHA-256 (hex) of its password. How to handle it: see the internal notes |
 | `EXPORT_ACCOUNT` | optional: the cryoSPARC user name that exported jobs are to belong to. Set: an export stops if MFF's sign-in is any other account. Empty: no account is insisted on |
-| `WEB_URL` | optional (module 0.1.77): the address people open cryoSPARC's web pages at: scheme, host and port, no path. Without it the Raw data export's e-mails have no "Open in cryoSPARC" line |
+| `WEB_URL` | optional (module 0.1.77), normally left empty. MFF works out where cryoSPARC's web pages are from `URL` (module 0.1.78): the same machine, cryoSPARC's web port; when `URL` points at the same machine (127.0.0.1), MFF uses that machine's full name. If the address cannot be worked out (for example `URL` has no port), the Raw data export's e-mails carry no "Open in cryoSPARC" link. Setting `WEB_URL` (scheme, host, port, no path) replaces it |
 | `ACTIONS` | actions switched on: `detach`, `clear`, `delete` (also covers Delete records). **Empty: all off** |
 | `TEST_PATH` | one throwaway project's folder, where actions work while not switched on. Remove after testing |
 
