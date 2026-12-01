@@ -85,7 +85,7 @@ The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and 
 - A refused write leaves the export **stopped**.
 - A lost answer leaves it **unknown**: look in cryoSPARC. **Continue** is possible after 5 minutes.
 - **Continue** makes only what is missing.
-- An unfinished export has **Continue** and **Close export**.
+- An unfinished export has **Continue** and **Close export**. **Close export** leaves cryoSPARC as it is: it changes only MFF's record. No "finished" e-mail is then owed, and a waiting sharing is held, with **Share now**.
 
 A dataset can have one unfinished export. The history in the pop-up lists the exports and their job states.
 
