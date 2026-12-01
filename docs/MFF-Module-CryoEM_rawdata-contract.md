@@ -291,8 +291,9 @@ module change before the page can name it.
 
 ### What the module relies on for Rescan (module 0.1.66)
 The module writes none of the scanner's scan columns for this. It keeps its Rescan marks in its own table `cryoem_rd_rescans`, which the scanner never writes. It relies on this:
-- each dataset a job starts gets `run` + 1, together with `run_open` = 1, in one commit before any other change (no resuming an old run);
-- `run_open` = 0 and the final `scan_state` are written in one update at the end;
+- Each dataset a job starts gets `run` + 1 with `run_open` = 1 in one commit before any change to its directories, files or totals. Finding datasets comes first: the job upserts the row of every dataset it finds (including `folder_id`, `container`, `name`, `folder_year`, `loose`, and `gone_since` cleared) before it starts any of them. If a later rules version changes the kinds of stored files, those updates go in the same commit as the new run. The same commit also sets `scan_state` 'incomplete' unless it is 'never'.
+- `run_open` = 0 and the final `scan_state` are written in one update at the end of a dataset's scan;
+- A run left open by a killed job and closed by a later one gets `run_open` = 0 in one update with `scan_state` 'incomplete' and a `problems` sentence ('never' stays 'never'). Marking a dataset gone writes only `gone_since` and `run_open` = 0.
 - `'complete'` is written only by a run that finished without problems;
 - the scanner never deletes, replaces or re-inserts dataset rows.
 
