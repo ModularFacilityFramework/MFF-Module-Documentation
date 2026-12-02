@@ -1,6 +1,6 @@
 # Moorhen module (`moorhen`)
 
-Module `moorhen`, v0.1.4. Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, running in MFF **as the signed-in user**, inside a project.
+Module `moorhen`, v0.1.5. Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, running in MFF **as the signed-in user**, inside a project.
 
 ## Where it is
 - A **Moorhen** tab on the Dashboard and a **Moorhen** entry in the left sidebar (the same page).
@@ -14,6 +14,11 @@ Module `moorhen`, v0.1.4. Moorhen (https://moorhen.org), the Coot-based molecula
 - **File → Save to server…** saves a model (mmCIF or PDB) as a **new** file in the folder last opened. It never replaces a file.
 - Files are opened and saved **as your own server account**. You see and change exactly what that account may; saved files belong to you. How MFF does this: see the internal notes.
 - Saving needs write access to the current project. With read-only access you can open and view.
+- The project lists Moorhen's work as items (Science project page, and the counts on the project tabs), from v0.1.5:
+  - a **session**, once a Moorhen window has opened a server file or saved a model;
+  - each **saved model**, with its path.
+
+  Who sees them follows the project's sharing.
 - Moorhen's own backups are kept on the server for you and that project, not in the browser.
 - **Help → Moorhen documentation (copy on this server)** opens a dated copy of moorhen.org/docs.
 - Browsers:
