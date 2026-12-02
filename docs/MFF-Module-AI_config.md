@@ -37,6 +37,7 @@ Module `ai` 0.1.44.
 - MFF's Nucleo client entry needs a `"training"` entry that allows reading and review. Nucleo's own docs cover it; core's line for it is in `MFF-Core_configuration.md` (`NUCLEO_TOKEN`).
 - The module's manifest declares `"nucleoTraining": {"read": true, "review": true}`.
 - On an older core the page says the store is not connected.
+- Contours and multi-view episodes (module 0.1.49) need Nucleo 0.20.0.
 
 ## Levels and kinds of tool
 - There are two AI levels: **Standard** (everyone) and **Advanced** (core's administrator and developer roles). Core's roles decide (security stays in core). There is no "facility staff" level any more, and the "roles that count as facility staff" setting on Setup → Safety is gone. Older stored values are read safely: "user" counts as Standard; "staff", "developer" and "developer-admin" count as Advanced.

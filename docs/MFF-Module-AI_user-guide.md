@@ -54,6 +54,41 @@ Images marked by people and instruments are kept by Nucleo for training and test
 - If someone else changed the record while you were editing, saving is refused and the page says so. Undo your changes, or note them and start again.
 - The page remembers your filters, the open record, an unsaved correction, the drawing tool and the sort, also after a reload.
 
+Contours, and checking a rotation view by view, are from module 0.1.49 and need Nucleo 0.20.0.
+
+### Contours
+On any image, the tools "Draw contour" and "Trace contour" add an outline.
+- Draw contour: click the corners, then close on the first corner, with a double-click or with Enter. Backspace takes the last corner back; Escape cancels.
+- Trace contour: hold the button down and draw round the object.
+- Select a contour to edit it: drag a corner to move it, drag a midpoint to add a corner, double-click a corner to remove it.
+
+### Multi-view episodes (rotations)
+A record with two or more images, each with a goniometer angle (`meta.angle_deg`), is reviewed view by view. Example: the `crystal_volume` case, sent by an instrument agent for a crystal's 360° rotation.
+- **The result:** volume in µm³, the overall agreement of the outlines (0 to 1), the number of views, the pixel size, the rotation axis and the image centre.
+- **The score strip:** one bar per view showing its agreement. Views named as outliers, or below 0.8, are flagged. Click a bar to go to that view.
+- **The views table:** angle, agreement, flag, verdict and where each outline came from.
+- **Per view:** "Approve view" or "Reject view" records a verdict and goes to the next view. A bad outline is redrawn on its view: the new outline replaces the old one, and the view counts as approved.
+- **The whole episode:**
+  - "Approve episode" approves every view that is not rejected;
+  - "Reject episode" rejects the episode and keeps the verdicts given;
+  - "Save view verdicts" sends the verdicts without approving or rejecting the episode;
+  - "Back to unchecked" also clears the verdicts.
+- **Saving:** verdicts not sent yet are kept over a reload. Everything is saved in Nucleo's training store as edits and validations, in the name of the person logged in.
+
+| Key | What it does |
+|---|---|
+| ← / → | previous / next view |
+| A / R | approve / reject this view, then go to the next one |
+| U | clear this view's verdict |
+| F / N | next flagged view / next view without a verdict |
+| E | redraw this view's outline |
+| Esc | back to Select |
+| Z | zoom 1x, 2x or 4x on the outline |
+| Shift+A / Shift+R | approve / reject the episode |
+| Ctrl+S | save an edited outline |
+
+Keys do nothing while you are typing in a field.
+
 ## Safety
 The AI only helps with MFF, the facility and its servers, structural biology and scientific writing, and politely says so for anything else. A safety check reads questions and answers and stops harmful ones. If you are struggling, the AI will point you to help: Samaritans are free on 116 123, day and night.
 
