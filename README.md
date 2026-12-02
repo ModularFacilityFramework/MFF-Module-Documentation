@@ -100,6 +100,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-Finance_api-and-config.md`](docs/MFF-Module-Finance_api-and-config.md) | Finance module — API, files and configuration |
 | [`MFF-Module-MX_rawdata.md`](docs/MFF-Module-MX_rawdata.md) | MX module: the Raw data tab |
 | [`MFF-Module-MX_registerplate.md`](docs/MFF-Module-MX_registerplate.md) | MX module: the Register plate for imaging tab |
+| [`MFF-Module-Moorhen_overview.md`](docs/MFF-Module-Moorhen_overview.md) | Moorhen module (`moorhen`) |
 | [`MFF-Module-Pandda2Inspect_config.md`](docs/MFF-Module-Pandda2Inspect_config.md) | pandda2inspect module configuration |
 | [`MFF-Module-Science_projects.md`](docs/MFF-Module-Science_projects.md) | Science module — projects, sharing, materials (API for other modules) |
 | [`MFF-Module-SLURM_slurm-config.md`](docs/MFF-Module-SLURM_slurm-config.md) | SLURM module configuration |
