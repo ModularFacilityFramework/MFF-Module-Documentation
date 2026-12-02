@@ -1,16 +1,17 @@
 # Moorhen module (`moorhen`)
 
-Module `moorhen`, v0.1.5. Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, running in MFF **as the signed-in user**, inside a project.
+Module `moorhen`, v0.1.8. Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, running in MFF **as the signed-in user**, inside a project.
 
 ## Where it is
 - A **Moorhen** tab on the Dashboard and a **Moorhen** entry in the left sidebar (the same page).
 - Two tabs:
   - **Moorhen**: the project tabs, and under them the full Moorhen app, opened at once in the chosen project.
-  - **Settings**: your build (facility default, Stable or Dev); for administrators (page `admin`), the facility settings.
+  - **Settings**: see "Settings tab" below.
+- While Moorhen starts (from v0.1.7), the Moorhen tab shows one status line with each step, or the error in plain words (for example when the browser cannot reach the apps address). If no project is selected, it says "Choose a project above".
 
 ## Using it
 - Everything in Moorhen's own menus works as on moorhen.org.
-- **File → Open from server…** browses your home folder and the shared folders an administrator has set (see "Settings"). It opens models (`.pdb .ent .cif .mmcif`), maps (`.map .mrc .ccp4`, also `.gz`) and `.mtz` files.
+- **File → Open from server…** browses your home folder, the folders everyone may open from (`MODULE_MOORHEN_ROOTS`, see "Site configuration") and your own extra folders (see "Settings tab"). It opens models (`.pdb .ent .cif .mmcif`), maps (`.map .mrc .ccp4`, also `.gz`) and `.mtz` files.
 - **File → Save to server…** saves a model (mmCIF or PDB) as a **new** file in the folder last opened. It never replaces a file.
 - Files are opened and saved **as your own server account**. You see and change exactly what that account may; saved files belong to you. How MFF does this: see the internal notes.
 - Saving needs write access to the current project. With read-only access you can open and view.
@@ -25,11 +26,17 @@ Module `moorhen`, v0.1.5. Moorhen (https://moorhen.org), the Coot-based molecula
   - Chrome and Edge run Moorhen inside the MFF page.
   - Firefox and Safari show one line, "Open Moorhen in its own tab", where it runs fully.
 
-## Settings (administrators, page `admin`)
-- **Default build**: Stable (npm `moorhen` 1.1.6, the release moorhen.org serves) or Dev (npm `moorhen@1.2.0-beta.0`, the newest pre-release). Both are installed with the module and served by MFF; nothing is loaded from moorhen.org.
-- **Server folders**: one per line; `~` is each user's own home. The default is `~` and two shared folders (which: see the internal notes).
-- **CCP4 monomer library** (ligand restraints): the default is the `CLIBD_MON` setting if set, else the facility's CCP4 installation (the path: see the internal notes).
-- The state of the file helper (below).
+## Settings tab
+- **Everyone**: the Moorhen build you use (facility default, Stable or Dev), and your own extra server folders (absolute paths, opened as your own account).
+- **Administrators** (page `admin`): the facility's default build, and a read-only view of the site configuration.
+- The two builds: Stable is npm `moorhen` 1.1.6 (the release moorhen.org serves) and Dev is npm `moorhen@1.2.0-beta.0` (the newest pre-release). Both are installed with the module and served by MFF; nothing is loaded from moorhen.org.
+
+## Site configuration
+Core's `.env`, set by the server administrator and read with `getModuleConfig`:
+- `MODULE_MOORHEN_HELPER_PATH`: the installed file helper. Unset: server files are off.
+- `MODULE_MOORHEN_ROOTS`: folders everyone may open from, comma-separated; `~` is each user's own home. Unset: users have only their own extra folders.
+- `MODULE_MOORHEN_MONOMER_LIBRARY`: the CCP4 monomer library folder (ligand restraints). Unset: Moorhen's bundled monomers only.
+- Without a value, the app says "not configured"; nothing is guessed. The values: see the internal notes.
 
 ## Server setup
 - **Apps origin**: Moorhen runs on core's second address (`APPS_ORIGIN`, `APPS_BACKEND_PORT`; see `MFF-Core_configuration.md`). Every viewer response carries:
