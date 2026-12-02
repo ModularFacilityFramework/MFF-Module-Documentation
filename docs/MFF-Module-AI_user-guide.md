@@ -54,7 +54,7 @@ Images marked by people and instruments are kept by Nucleo for training and test
 - If someone else changed the record while you were editing, saving is refused and the page says so. Undo your changes, or note them and start again.
 - The page remembers your filters, the open record, an unsaved correction, the drawing tool and the sort, also after a reload.
 
-Contours, and checking a rotation view by view, are from module 0.1.49 and need Nucleo 0.20.0.
+From module 0.1.49. Contours work with any Nucleo training store; multi-view episodes (verdicts per view, the `crystal_volume` case) need Nucleo 0.20.0.
 
 ### Contours
 On any image, the tools "Draw contour" and "Trace contour" add an outline.
