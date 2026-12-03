@@ -428,6 +428,8 @@ You get core's raw connection pool because some things (like the two functions a
     registerDashboardTab, registerMenuPage,    // the two extension points (see main README/CLAUDE.md)
     menuPageOnSelect,                          // true: registerMenuPage calls onSelect on a menu click (core v0.1.237) - see the UI guide
     menuUnderModule,                           // true: registerMenuPage understands underModule (core v0.1.239) - see the UI guide
+    focusMode,                                 // true: registerDashboardTab and registerMenuPage understand focus and viewer (core v0.1.275) - see "Theme and layout"
+    theme,                                     // colours, sizes and light/dark mode (core v0.1.275) - see "Theme and layout"
     usePageState, clearPageState,              // remember a page's state per user - see "`usePageState`: page state persistence"
     useHoldReload, holdReload, onBeforeReload, // hold off, or act before, the automatic page reload after an update - see "Automatic reload after an update" (core v0.1.266)
     registerProjectsProvider,                  // (provider) => void - owner module only (Science); fallback when the server has no provider, see "Projects"
@@ -561,7 +563,10 @@ Core v0.1.211. One module owns projects (Science); the others never import it.
 
 **Every project module (v0.1.227):** put `coreApi.ui.ProjectTabs` at the top of its page, show the content of `selection.projectId`, create new items in that project only when `selection.canCreate` (wrap the forms in `coreApi.ui.ProjectTask`), and keep its own server checks. The lock in the browser is a screen aid only: the module's server must check `coreApi.projects`.
 
-**`<coreApi.ui.ProjectTabs rememberAs moduleId value onChange children />`.** One tab per project the person can see: "Project template" first, then their own and shared ones, read-only ones marked; "+ New project" when they may create (the new tab is selected); "All projects" (search; archived projects; administrators and developers see every project). Many tabs scroll sideways.
+**`<coreApi.ui.ProjectTabs rememberAs moduleId value onChange children />`.** Since core v0.1.275 this is a **picker**, no longer one tab per project. It is a button showing the chosen project (for example "P-0107 Apoferritin ▾"). Its list holds: "Project template" first, then the person's own and shared projects (read-only ones marked), Archived, and for administrators and developers everyone's projects; a search box; and "+ New project" when they may create (the new project is selected). The props, the selection and the page state are unchanged.
+- Where it sits: in the Dashboard's tab row (the project picker is on the right of that row); on a `registerMenuPage` page it has a 30 px row of its own; in Focus mode it is hidden.
+- Module tests that looked for a project's `role=tab` must use the button named "Project" instead.
+- Older text below that says "tab" for a project means a choice in this list.
 - `rememberAs` (required): page-state key `moduleId.page`. The chosen tab is saved per user, only when the person chooses one.
 - `moduleId`: shows `item_counts[moduleId]` on each tab.
 - `value`: a project id makes it controlled. `null` and `undefined` both mean ProjectTabs chooses and remembers (unlike ProjectPicker).
@@ -569,7 +574,7 @@ Core v0.1.211. One module owns projects (Science); the others never import it.
 - `children`: `(selection) => nodes`, or nodes.
 - `selection = { ready, available, error, projectId, project, isTemplate, isArchived, canWrite, canCreate, reason, hasWritableProject, locked, refresh() }`. `ready` is false while loading or when loading failed (`error` set, "Try again" shown): show nothing project-specific. `projectId` null with `ready` true: there is no project, or none is provided (`available` false: the tabs say "Projects are not available here (the module that provides them is not installed)." and the children still render). `canCreate` is true only with write access, not the template, not archived, not locked.
 - A remembered project that is gone or unreadable falls back to another tab without an error and is not overwritten; a failed request keeps the choice.
-- Archived projects have no tab; opening one from "All projects" shows a tab for it, read-only for new items.
+- Archived projects are listed under Archived; opening one shows it as the chosen project, read-only for new items.
 
 **`<coreApi.ui.ProjectTask selection need="selected"|"any">`** greys and disables the form controls inside and shows the reason ("Loading projects...", "You need a project first", "Projects are not available here", "Choose a project", "Project template only holds older work - choose another project", "This project is archived", "Read-only for you: you need write access"). `need="any"`: the task needs a project, not the selected one. Links and clickable non-form elements must check `selection.canCreate` themselves.
 
@@ -680,6 +685,23 @@ coreApi.clearPageState('mymodule.jobs.draft');
 **Keys:** named `moduleId.page.what[:id]`, using the characters `A-Za-z0-9 _ . : -`, at most 120. A value is JSON, at most 64 KB. At most 1000 keys per user. Never store secrets.
 
 **Rule:** every page and tab of a module persists the selected tab or sub-tab; the selected year, project, target, job or item; filters, search, sort and columns; open and collapsed sections; and unsaved drafts (call `reset()` after saving a draft). A module must use `coreApi.usePageState` for this and test leave, return and reload. The HTTP routes behind it are in `docs/MFF-Core_api.md` (`/page-state`).
+
+### Theme and layout: `coreApi.theme`, `focus`, `viewer`, `icon` (core v0.1.275)
+
+Modules take colours and sizes from core and **never write hex colours** of their own. Detect with `coreApi.theme` (exists) and `coreApi.focusMode === true`. An older core has neither and ignores the new registration fields.
+
+**`coreApi.theme`**
+- `color`: strings that are CSS variables, for example `'var(--brand)'`. The keys: `brand`, `brandLight`, `brandDark`, `chrome`, `onChrome`, `accent`, `onAccent`, `info`, `danger`, `ink`, `inkMuted`, `surface`, `surfaceAlt`, `surfaceHover`, `line`, `statusOk`, `statusWarn`, `statusDanger`.
+- `sizes`: `{ header: 32, tabRow: 30, menu: 172, menuFolded: 48, menuRow: 26, pagePadding: 8, focusLine: 3 }` (pixels).
+- `setMode('light' | 'dark')` and `getMode()`.
+- The palette is in core's `styles/theme.css`: `--brand` #2b71a9, `--brand-light` #3884c2, `--chrome` #05365f (dark mode #0a2238), `--accent` #e9ab40, `--info` #00769b, `--ink` #231f20. `--danger` #c4261b is for errors and delete **only**. The status colours are separate from these.
+
+**New optional fields** of `registerDashboardTab` and `registerMenuPage`:
+- `icon`: one short text for the menu entry. Default: the first letter of the label.
+- `focus: true`: the page can go into Focus mode.
+- `viewer: true`: no padding around the page, and Focus mode is on for it.
+
+How the layout looks to a user (header, one row of tabs, menu, Focus mode) is in `MFF-Core_module-ui-guide.md`, "Theme and layout (core v0.1.275)".
 
 ### Automatic reload after an update: `useHoldReload`, `holdReload`, `onBeforeReload` (core v0.1.266)
 

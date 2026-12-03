@@ -21,13 +21,20 @@ After login, you are redirected to the dashboard.
 - The list of users is shown to developers and administrators. Others who have the Users & Groups tab see Groups and Statistics, and a note in place of the user list.
 - The Users edit form has a "Job position" select.
 
+## Layout, menu and Focus mode
+
+- **Header:** a narrow navy bar. The banner (announcements) is the gold pill in it; it shows one line, the full text appears when you point at it, and announcements change every 10 seconds.
+- **Tabs and project:** one row under the header holds the Dashboard's tabs on the left and the project picker on the right.
+- **Left menu:** one line per entry. Fold it to a narrow strip (each entry has one short text) and open it again; your choice is remembered.
+- **Focus mode:** for pages that allow it (for example viewers). Use the button in the header, or press **F** when no field has focus. **Esc** leaves it. Focus mode hides the header, the tab row and the menu, shows a thin line at the top and a floating button, and is remembered for you and for each module.
+
 ## Lists of people and user drop-downs
 
 Every list of people (Users tables, recipient lists, group PIs, search, exports) is sorted by first name, then last name. Drop-downs and recipient lists show "First Last (username)".
 
 ## Projects
 
-Each project module has one tab per project at the top. You need a project before starting project work: one you can write in ("Project template" does not count). If you do not have one, you can request one from the banner. Approvers can create a project for a new person, or give them access to one, while approving their registration.
+Each project module has a project picker at the top (a button such as "P-0107 Apoferritin ▾"). Its list holds the Project template first, your own and shared projects, Archived projects and a search box, with "+ New project" when you may create one. You need a project before starting project work: one you can write in ("Project template" does not count). If you do not have one, you can request one from the banner. Approvers can create a project for a new person, or give them access to one, while approving their registration.
 
 ## Sorting tables
 
