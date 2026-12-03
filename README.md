@@ -92,6 +92,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-CryoEM_projects.md`](docs/MFF-Module-CryoEM_projects.md) | CryoEM module: projects |
 | [`MFF-Module-CryoEM_rawdata.md`](docs/MFF-Module-CryoEM_rawdata.md) | CryoEM module: the Raw data tab |
 | [`MFF-Module-CryoEM_rawdata-contract.md`](docs/MFF-Module-CryoEM_rawdata-contract.md) | CryoEM "Raw data": table contract for an outside scanner |
+| [`MFF-Module-CCP4i2_overview.md`](docs/MFF-Module-CCP4i2_overview.md) | CCP4i2 module (`ccp4i2`) — overview |
 | [`MFF-Module-TEMControl_overview.md`](docs/MFF-Module-TEMControl_overview.md) | TemControl module (`temcontrol`) — overview |
 | [`MFF-Module-Crystaleye_projects.md`](docs/MFF-Module-Crystaleye_projects.md) | CrystalEye module: projects |
 | [`MFF-Module-Crystaleye_views.md`](docs/MFF-Module-Crystaleye_views.md) | CrystalEye module: the Plates tab and scoring setup |
