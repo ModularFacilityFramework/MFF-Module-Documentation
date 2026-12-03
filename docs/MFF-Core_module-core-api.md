@@ -590,7 +590,7 @@ Core v0.1.211. One module owns projects (Science); the others never import it.
   - `notified` counts the people stored (To and Cc); `emailed` counts the addresses the mail server accepted. A mail failure gives `emailed: 0` and still `ok: true`.
 - `coreApi.hasPage(userOrId, pageKey)` returns a boolean and `coreApi.listPageUsers(pageKey)` returns `[{ id, username, first_name, last_name, email }]`, for the module's own declared pages only; false / [] on anything else.
 
-A `Project` is `{ id, number, title, owner_label, access, can_write, can_manage, archived, is_template, item_count, item_counts, updated_at }`. (`item_counts` is `{ "<moduleid>": n }`.)
+A `Project` is `{ id, number, title, owner_label, access, can_write, can_manage, archived, is_template, is_personal, item_count, item_counts, updated_at }`. (`item_counts` is `{ "<moduleid>": n }`; `is_personal` is a boolean, `false` unless the provider returns `true`.) A project with `is_personal: true` (a person's own ALL place) is shown by its title only, without its number, in `ProjectTabs` and `ProjectPicker`; `number` stays in the data and is still used for sorting and search.
 
 **Backend, owner module only: `coreApi.registerProjectsProvider(provider)`.**
 - `list(user, { scope: 'mine' | 'shared' | 'all', search, includeArchived })` returns `Project[]` — only what this user may read.
@@ -605,7 +605,7 @@ A `Project` is `{ id, number, title, owner_label, access, can_write, can_manage,
 - The provider may call `coreApi.projects.*` from inside its own functions (for example `mayCreate` inside `status`): core then answers without calling that same provider function again, so they cannot loop.
 - `user` is `{ id, username, email, group_id, roles: [names] }`.
 
-Only one module may register: a second one's `register()` throws and that module is skipped. A skipped module's provider is removed. Core passes on only `id`, `number`, `title`, `owner_label`, `access` (`'read'`, `'write'`, `'owner'` or `'admin'`), `can_write`, `can_manage`, `archived`, `is_template`, `item_count`, `item_counts` and `updated_at`. `can_write`, `can_manage`, `archived` and `is_template` must be `true` or `1`. Entries without an `id`, with `access` `'none'` or with `can_read` false are dropped, and a `get()` that answers another id counts as `null`.
+Only one module may register: a second one's `register()` throws and that module is skipped. A skipped module's provider is removed. Core passes on only `id`, `number`, `title`, `owner_label`, `access` (`'read'`, `'write'`, `'owner'` or `'admin'`), `can_write`, `can_manage`, `archived`, `is_template`, `is_personal`, `item_count`, `item_counts` and `updated_at`. `can_write`, `can_manage`, `archived` and `is_template` must be `true` or `1`. Entries without an `id`, with `access` `'none'` or with `can_read` false are dropped, and a `get()` that answers another id counts as `null`.
 
 **Backend, every module: `coreApi.projects`.** This is the membership check to use (for example by the `ai` module). No manifest `requires` is needed for these. In a request pass `req.user`; pass only a user the module is really acting for.
 - `available()` returns a boolean.
