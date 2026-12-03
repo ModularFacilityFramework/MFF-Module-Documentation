@@ -4,7 +4,10 @@ Module `cryoem`, v0.1.79. The "EPU import" tab, placed before Raw data. It takes
 
 **Status:** tested only against stand-ins for core and Nucleo. It has not been tried with a real core or a real Nucleo.
 
-## Places and session folders
+## From module 0.1.81
+The tab is **Add folder** plus a CREMP job, `epu_scan`, that documents the folders into the table `cryoem_epu_sessions`. There are no assumed places. The tab shows nothing until CREMP 1.0.838, Nucleo's grant for `epu_scan` and the database schema are in place. The sections below describe module 0.1.79; where they differ from this, this section is the newer.
+
+## Places and session folders (module 0.1.79)
 - A **place** is a folder where EPU sessions arrive. Places are added and removed in the tab (**Add folder**).
 - Each direct sub-folder of a place is one **session folder**.
 - Places are stored as rows of the module's added-folders table (`cryoem_added_folders`), with tab `epu`.
