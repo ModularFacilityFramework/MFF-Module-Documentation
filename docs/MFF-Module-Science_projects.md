@@ -10,10 +10,27 @@ items.
 ## Access rules
 - Levels: none < read < write < owner < admin.
 - read: sees the project, its items and materials. write: read, plus adds items and links materials, and runs jobs in the project. owner: write, plus renames, archives, shares, and hands the project over. admin: administrators and developers have owner rights on every project.
-- A project has exactly one owner (who can hand it over). It is shared with users or groups, read by default, raised to write. Grants add up: the highest one wins (read as a person plus write through a group = write).
+- A project has exactly one owner (who can hand it over).
+- A project is shared with users and/or groups, Read or Write (Write = can run jobs and record work). Sharing can be chosen already in the "New project" form (section "Share with": nobody is chosen at first) and is added in the same step as the project. Afterwards the project's **Sharing** tab lets its owner, administrators and developers add a user or group, change a level and remove anyone; each change applies at once. Everyone who can read the project sees who has access there.
+- Grants add up: the highest one wins (read as a person plus write through a group = write).
 - A project the caller cannot read answers 404.
 - "Everyone" (Project template only) counts like any other grant: the highest one wins.
 - Removing a share, or lowering it from write to read, is always allowed. When it leaves someone with no project, Science first warns the person doing it and names those affected (for a group share, its members).
+
+## History
+- Science records every creation (with how: Science's page, a request, registration approval or an old-project import), share added, level changed, share removed, hand-over, rename, description change, archive, restore, deletion and "Make this my ALL place": who did it, when, and what changed (table science_project_log).
+- The project's **History** tab shows it to its owner, administrators and developers: When (dd/MM/yyyy HH:mm), Who, What; sortable, with a search; search and sort are kept per user. Changes made before Science 0.1.20 were not recorded.
+- The records are kept after the project is deleted (with its number and title).
+
+## Deleting a project
+- The owner, administrators and developers can delete a project: Overview tab -> "Delete project..." -> a summary of what goes -> type the project number (e.g. P-0012) -> "Delete for good". It cannot be undone.
+- Removed: the project (nobody can open or choose it any more, in Science or any module), its shares, its list of items, and its links to protein, complex and ligand records.
+- Kept: the protein, complex and ligand records themselves; every module's own data and files (for example CryoEM exports or Moorhen sessions), which then belong to no project; the project's folder and every file (Science never deletes files; raw data is never deleted); the project's history.
+- The Project template and an ALL place cannot be deleted.
+- Routes (owner, administrators, developers): GET /projects/:id/delete-preview -> {number, title, items_by_module: [{module_id, count}], item_count, material_count, shares: [{label, member_type, access}], folder_path}; POST /projects/:id/delete {confirm_number} (400 when the number does not match; 409 for the Project template or an ALL place).
+
+## ALL place
+- An administrator or developer can make a project they own, shared with nobody and not archived, their ALL place: Overview tab -> "Make this my ALL place". It is renamed "ALL". One per person. While it is an ALL place it cannot be shared, handed over, archived or deleted (409); removing a share is always allowed. Stored in science_personal_projects. The view of everything the person can read (ALL's union view) is not built yet.
 
 ## Project template
 - Science creates one project, "Project template", by itself, once, on a new and on an existing installation: at backend startup, and on the next project list or template call if it was still missing. It needs an administrator or developer to exist. It is found by its row in science_template, never by its title (the owner may rename or archive it; it is not created again). An existing installation needs core's Update (apply schema): new table science_template and new column science_projects.everyone_access.
@@ -94,6 +111,11 @@ coreApi.usePageState (the picker does this through rememberAs).
 - GET /requests/mine; POST /requests {title, description, group_id?, pi_user_id?} (409 if one is waiting or the person can create); POST /requests/:id/cancel; POST /requests/seen {ids}.
 - GET /approvals?status=pending|approved|declined|cancelled|all (default pending) -> {requests, pending}; POST /approvals/:id/approve and /approvals/:id/decline {note?}. Page project_approvals; refused to calls made by a module.
 - GET /projects/:id/members/:memberRowId/impact?access=none|read: owner/administrator/developer. {without_project: ["First Last (username)"]}.
+- POST /projects now also takes shares: [{member_type: 'user'|'group', member_id, access: 'read'|'write'}] (optional, at most 200; one bad entry refuses the whole creation with 400; the same user or group twice keeps the higher level).
+- GET /projects/:id now also returns is_personal, can_delete and can_mark_personal.
+- GET /projects/:id/log (owner, administrators, developers): [{id, action, text, actor_user_id, actor_label, target_type, target_label, old_value, new_value, created_at}], newest first.
+- POST /projects/:id/personal: make it the caller's ALL place (see above).
+- POST /projects/:id/members, PUT and DELETE /projects/:id/members/:memberRowId are recorded in the history; POST answers 409 on an ALL place.
 
 ## Optional config
 MODULE_SCIENCE_DATA_BASE_DIR in core's .env: an absolute path; enables folder_path.
