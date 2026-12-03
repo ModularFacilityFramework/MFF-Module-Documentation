@@ -26,7 +26,12 @@ The AI works at one of two levels, shown beside the model name: Standard (everyo
 - Not supported: old .doc/.xls files, dates in Excel (they show as day numbers). If the tools are installed, the AI can change an attached Word or Excel file, or make a new file, and gives it to you as a download. The original is never changed: each edit is a new file (version 2, 3, ...). Check the result: a tool that did not work is marked in red above the answer. Formulas are recalculated when the file is opened in Excel; formulas that reach outside the file are refused.
 
 ## Skills
-Your facility can write skills: short instructions for particular tasks, for example how a buffer recipe should be written here. When your question matches a skill, the AI loads it and follows its steps; the chat shows this as "Used a tool: Load skill". Only the Qwen model uses skills; with another model loaded, the AI answers without them. Skills are written and managed by administrators and developers on Setup -> Skills.
+Your facility writes skills: short instructions for particular tasks. Under the question box:
+- "Use cryoEM skills" (and similar buttons) makes the AI use that group's skills first, for example for cryoSPARC questions. The answer says which skill it used, or that none matched.
+- A small "General ✓" chip means the general skills (scientific writing, and for developers the database) are always available.
+- Type "/" to see skill shortcuts, for example "/cryosparc Example_ABC_010126".
+
+Skills are written by administrators and developers on Setup -> Skills.
 
 ## Training data
 Module `ai` 0.1.44.
