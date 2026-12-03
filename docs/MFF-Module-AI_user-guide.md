@@ -31,7 +31,7 @@ Your facility writes skills: short instructions for particular tasks. Under the 
 - A small "General ✓" chip means the general skills (scientific writing, and for developers the database) are always available.
 - Type "/" to see skill shortcuts, for example "/cryosparc Example_ABC_010126".
 
-Skills are written by administrators and developers on Setup -> Skills.
+Skills are written by administrators and developers on Setup -> Skills. Only a model that can use tools (Qwen) uses skills; with another model loaded, the AI answers without them.
 
 ## Training data
 Module `ai` 0.1.44.
