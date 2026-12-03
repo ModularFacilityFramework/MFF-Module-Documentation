@@ -35,3 +35,12 @@ Status: tested on 27/11/2026 in an isolated dev core (core v0.1.227) with real S
 - Jobs created before projects are moved by a timer into Science's "Project template" (`GET /external/template`, `POST /external/template/items`), with the neutral title `"ABCFold job <id>"`. Running one of them again requires choosing a real project.
 
 **Database:** `abcfold_jobs` adds `project_id`, `in_template`, `project_item_state` and `project_item_retry_at`, and there is a new table, `abcfold_item_removals`. The module adds the missing columns itself at startup. The new table comes from Update / Apply Schema.
+
+## Homo-oligomer (copies of the first protein)
+Module abcfold 0.1.106.
+- The Run tab has a "Homo-oligomer" button before "+ Protein", with a number box: copies of the first protein, 1 to 50, default 1. The button switches between 1 copy and the last count above 1 (2 at first).
+- The count is kept in the Run tab's saved draft (page state), in the job's run_params and job.json as "copies", and in the new column abcfold_jobs.homo_copies (SMALLINT NOT NULL DEFAULT 1). The job list and job detail show "Homo-oligomer: N copies of the first protein" when N > 1. Resubmit, Clone and Rerun carry it.
+- The AlphaFold 3 format input JSON gets ONE protein entry whose "id" is a list of N chain ids: the protein's own id first, then A, B, ... Z, AA, AB, ... skipping any id used by another entry (any case). abcfold turns that list into N chains for every engine (read in abcfold's source, not run: Boltz one entity with several ids, Chai-1 one record per id, Protenix count = N, OpenFold3 passes the list). N separate identical entries are NOT used (abcfold's README says Boltz fails on them).
+- The server refuses (400) a count outside 1-50, a non-whole number, or copies with no protein entry; the form refuses it too.
+- Not verified: how each engine's output names chains past 26 (ids AA, AB, ...), and AlphaFold 3's own limits on id length.
+- Database: abcfold_jobs adds homo_copies; the module adds the missing column itself at startup (Update / Apply Schema also does).
