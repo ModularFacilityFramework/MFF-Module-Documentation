@@ -35,41 +35,41 @@ A module remembers where the user was with `coreApi.usePageState` (`docs/MFF-Cor
 
 ## Theme and layout (core v0.1.275)
 
-This section **wins** over "Color palette" and "Spacing and shape" below where they differ: those were written before v0.1.275 and still show the old hex values and 20 px padding. Modules take colours and sizes from `coreApi.theme` (`docs/MFF-Core_module-core-api.md`, "Theme and layout") and never write hex colours.
+Where this section differs from what follows, this section wins. Modules take colours and sizes from `coreApi.theme` (`docs/MFF-Core_module-core-api.md`, "Theme and layout") and never write hex colours.
 
 - **Header:** 32 px, navy, with the banner as a gold pill (one line, ellipsis, full text on hover; announcements change every 10 seconds).
 - **One 30 px row:** the Dashboard's tabs on the left and the project picker on the right. Above a module there are 62 px in total (it was about 145).
 - **Page padding:** 8 px, and none around a `viewer: true` page.
-- **Left menu:** 172 px, navy, one line per entry, foldable to 48 px. The fold is kept per user (page state `core.menu.folded`). A `registerDashboardTab` / `registerMenuPage` entry can set `icon` (one short text; default the first letter of the label).
-- **Focus mode:** a button in the header, or the F key when no field has focus; Esc leaves it. It hides the header, the tab row and the menu, and shows a 3 px brand line and a floating pill. It is kept per user and per module (page state `core.focus`). A page can go into Focus mode only if it registered with `focus: true`; `viewer: true` also turns Focus on.
+- **Left menu:** 172 px, navy, one line per entry, foldable to 48 px. The menu has a Fold button; the fold is kept per user (page state `core.menu.folded`). A `registerDashboardTab` / `registerMenuPage` entry can set `icon` (one short text; default the first letter of the label).
+- **Focus mode:** a button in the header, or the F key when no field has focus; Esc leaves it. It hides the header, the tab row and the menu, and leaves a 3 px brand-coloured line across the very top and a small dark-navy pill centred at the top (8 px from the edge). The pill shows the module name in bold, the project name after it (dimmed, only if a project is selected) and a gold "Exit" button. Clicking Exit, or pressing Esc, brings the bars back. F turns Focus on and is ignored while typing in a field. The header's Focus button appears only on pages whose module set `focus: true` or `viewer: true`. It is kept per user and per module (page state `core.focus`). A page can go into Focus mode only if it registered with `focus: true`; `viewer: true` also turns Focus on.
 - **ProjectTabs** is a picker in that row (on a `registerMenuPage` page it has a 30 px row of its own, and in Focus mode it is hidden).
 - Feature tests: `coreApi.focusMode === true` and `coreApi.theme` exists. An older core ignores `icon`, `focus` and `viewer`.
 
-## Color palette
+## Colours (core v0.1.275)
 
-Every color below is one already in real, repeated use across core — not invented for this guide.
+Core ships **no** shared button, chip or table classes, only CSS variables (`App_frontend/src/core/styles/theme.css`). **No hex colours in modules.** The same variable names are redefined for dark mode (`:root[data-theme="dark"]`), so a module that uses the variables gets dark mode for free; hex colours do not. In JavaScript (canvas, inline styles), `coreApi.theme.color` gives the same values (`MFF-Core_module-core-api.md`, "Theme and layout").
 
-| Purpose | Color | Used for |
+| Purpose | Variable | Used for |
 |---|---|---|
-| Primary / active state | `#007bff` | Active tab underline, primary buttons (Update), header accents |
-| Success / positive | `#28a745` | Install button, satisfied-requirement chips, success messages |
-| Danger / destructive | `#dc3545` | Remove/Reset/Log Out buttons, missing-requirement chips, error text |
-| Info / secondary action | `#17a2b8` | Download-backup button |
-| Neutral / secondary | `#6c757d` | Sync button, neutral secondary actions |
-| Warning | `#ffc107` border / `#fff3cd` background / `#856404` text | Config-error banner, "Requirements unknown" chips |
-| Panel/table header background | `#f8f9fa` | Table `<thead>`, inactive tab background, sub-tab bar background |
-| Card/panel background | `#ffffff` | Content panels sitting on the `#f8f9fa` page |
-| Borders | `#ddd`, `#dee2e6`, `#eee` | Table borders, tab bar borders, panel borders (roughly darkest to lightest, in that order) |
-| Body text | `#333` | Primary text on light backgrounds |
-| Secondary/meta text | `#666` | IDs, secondary column text |
-| Muted/disabled text | `#999` | Version numbers, placeholder-ish text |
+| Primary button | background `var(--brand)`, text `var(--on-chrome)` (white); hover `var(--brand-light)`, pressed `var(--brand-dark)` | The main action |
+| Danger / delete | `var(--danger)` | Delete buttons and error text **only**, never warnings |
+| Secondary button | transparent, 1 px `var(--line)` border, text `var(--ink)`; hover `var(--surface-hover)` | Other actions |
+| Link | `var(--brand)` | Links |
+| Focus ring | 2 px `var(--brand-light)`, offset 1 px | Core sets it globally for `:focus-visible` |
+| Info chip | `var(--info)` | Information badges |
+| Status chips | `var(--status-ok)` (green), `var(--status-warn)` (amber), `var(--status-danger)` (red) | Separate from the brand colours |
+| Highlight | `var(--accent)`, text on it `var(--on-accent)` | Highlights, the active icon, the banner |
+| Page and card background | `var(--surface)`; alternative panels `var(--surface-alt)` | |
+| Text | `var(--ink)`; secondary text `var(--ink-muted)` | |
+| Lines | `var(--line)` | Borders and separators |
+| Chrome (header, left menu) | background `var(--chrome)`, text `var(--on-chrome)`, muted text `var(--on-chrome-muted)`, hover `var(--chrome-hover)`, lines `var(--chrome-line)` | Core's own bars |
 
 ## Typography
 
 No custom font stack — the browser default. Sizes used consistently:
 
 - **16px, bold-ish via `<h1>`** — the one page-level title (header banner). A module should not need another one of these.
-- **14px** — body copy, descriptive paragraph text above a table/section (e.g. `color: '#666', fontSize: '14px'`).
+- **14px** — body copy, descriptive paragraph text above a table/section (e.g. `color: 'var(--ink-muted)', fontSize: '14px'`).
 - **12–13px** — the default for almost everything interactive: table cell text, button labels, tab labels.
 - **11px** — small/meta text: sidebar nav buttons, status chips, version strings, per-item counters.
 - **Bold** (`fontWeight: 'bold'` or `600`) marks the active/selected state (active tab, active sidebar button) — not used for general emphasis.
@@ -79,75 +79,26 @@ No custom font stack — the browser default. Sizes used consistently:
 - **Border radius: `4px`** almost everywhere (buttons, panels, table containers). Small chips/badges use a slightly tighter `3px`. Sidebar nav buttons use `5px`.
 - **Table cells: `padding: 12px`.**
 - **Buttons: `padding: '4px 10px'`** for compact action buttons (table row actions), `'5px 10px'` to `'6px 14px'` for standalone buttons (Sync, Log Out).
-- **Panels/cards: `padding: 20px'`**, `border: '1px solid #dee2e6'`, sitting on a `#f8f9fa` background.
+- **Panels/cards:** `padding: 20px`, `border: '1px solid var(--line)'`, on `var(--surface)` (alternative panels `var(--surface-alt)`).
 - Buttons in a row get `marginLeft: '6px'` between them, not a flex `gap` — matches the existing pattern, though either reads fine.
 
 ## Recurring layout patterns
 
-**Tab bar** (top-level, e.g. Dashboard's Setup/Support/Users tabs):
-```js
-{ display: 'flex', borderBottom: '1px solid #ddd' }
-// each tab:
-{
-  padding: '15px 25px', cursor: 'pointer',
-  backgroundColor: isActive ? '#f8f9fa' : 'transparent',
-  borderBottom: isActive ? '2px solid #007bff' : 'none',
-  fontWeight: isActive ? 'bold' : 'normal'
-}
-```
+The page has **no title**: the tab already names it, so no big `h1` or `h2` page headings. Content starts right under the 62 px of bars (header 32 px plus tab row 30 px). The page padding is `var(--page-padding)`, 8 px (0 around a viewer).
 
-**Sub-tab bar** (e.g. Setup's Preferences/File Upload):
-```js
-{ display: 'flex', borderBottom: '1px solid #dee2e6', marginBottom: '20px', backgroundColor: '#f8f9fa' }
-// each sub-tab:
-{
-  padding: '10px 20px', cursor: 'pointer',
-  backgroundColor: isActive ? '#ffffff' : 'transparent',
-  borderBottom: isActive ? '2px solid #007bff' : 'none',
-  fontWeight: isActive ? 'bold' : 'normal',
-  border: isActive ? '1px solid #dee2e6' : 'none'
-}
-// content panel below it:
-{ backgroundColor: '#ffffff', padding: '20px', border: '1px solid #dee2e6', borderRadius: '0 0 4px 4px' }
-```
+**Tab** (in the 30 px row, 13 px text): text `var(--ink)`, hover background `var(--surface-hover)`. The **active** tab has a 2 px bottom border `var(--brand)`, background `var(--surface)`, text `var(--brand)` and weight 600. The row has background `var(--surface-alt)` and a 1 px `var(--line)` bottom border.
 
-**Table** (the dominant pattern for any list of things — see `PreferencesTab.js`'s Modules tab):
+**Sub-tabs** inside a module: core has not set separate values for them; use the same rules as the tab above.
 
-Tables: every column header with data must offer ascending and descending sort buttons, with natural sorting and the choice saved per user. Use core's coreApi.useSortedRows and coreApi.ui.SortHeader rather than writing your own; see 'Sortable tables' in MFF-Core_module-core-api.md.
+**Table** (core has no table class): header background `var(--surface-alt)`, row separators 1 px `var(--line)`, row hover `var(--surface-hover)`, text `var(--ink)`, secondary text `var(--ink-muted)`. Every column header with data must offer ascending and descending sort buttons, with natural sorting and the choice saved per user: use `coreApi.useSortedRows` and `coreApi.ui.SortHeader` (see "Sortable tables" in `docs/MFF-Core_module-core-api.md`).
 
-```js
-// wrapper: { border: '1px solid #ddd', borderRadius: '4px', overflow: 'auto' }
-// table: { width: '100%', borderCollapse: 'collapse' }
-// thead: { backgroundColor: '#f8f9fa' }
-// th/td: { padding: '12px', textAlign: 'left', borderBottom: '1px solid #ddd' }  // #eee for td
-```
+**Status chips**: a small coloured pill (`border-radius: 3px`, 11 px) with the background `var(--status-ok)`, `var(--status-warn)` or `var(--status-danger)`; an info chip uses `var(--info)`.
 
-**Status/requirement chips** (small colored pill, e.g. green="satisfied", red="missing", amber="unknown"):
-```js
-{
-  display: 'inline-block', padding: '2px 6px', margin: '1px 3px 1px 0',
-  borderRadius: '3px', fontSize: '11px', color: 'white',
-  backgroundColor: '#28a745' /* or #dc3545, or #fff3cd with color: '#856404' for warning */
-}
-```
+**Buttons**, by what the action does: primary and danger as in the table under "Colours". Compact row buttons use `padding: 4px 10px`, 12 px text, `border-radius: 4px`.
 
-**Buttons**, colored by intent, not by position — pick the color for what the action *does*:
-```js
-{ padding: '4px 10px', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', backgroundColor: /* see palette */ }
-```
-Green = create/install/positive. Blue = primary/update. Red = destructive (remove/reset/logout). Teal = download/info. Gray = neutral/secondary (sync, refresh).
+**Loading and empty states**: a centred "Loading..." with `padding: 20px`; an empty state with `padding: 20px`, text `var(--ink-muted)`, italic, border 1 px `var(--line)`, `border-radius: 4px`.
 
-**Loading/empty states:**
-```js
-{ textAlign: 'center', padding: '20px' }  // "Loading..." text
-// empty state:
-{ padding: '20px', color: '#999', fontStyle: 'italic', border: '1px solid #ddd', borderRadius: '4px' }
-```
-
-**Error banners:**
-```js
-{ textAlign: 'center', padding: '20px', color: 'red', backgroundColor: '#ffeeee', borderRadius: '4px', margin: '10px 0' }
-```
+**Error text** uses `var(--danger)` (and only errors do).
 
 ## What not to bring in
 
