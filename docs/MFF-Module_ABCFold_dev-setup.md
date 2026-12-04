@@ -47,3 +47,6 @@ Module abcfold 0.1.106.
 
 ## Job script and site settings
 Module abcfold 0.1.110. The server builds submit.sh from checked form fields; a script or input file name sent by the browser is ignored, and both script boxes are read-only. Every value that reaches the script must match a narrow shape (backend/services/jobFields.js); paths and SMILES are shell-quoted. A custom template must be a file inside the user's workspace. Optional core .env values: MODULE_ABCFOLD_DATABASE_DIR (absolute path of the local sequence database, needed only for jobs without MMseqs2) and MODULE_ABCFOLD_MODEL_PARAMS. The per-user database setting and the Run tab's model-parameters field are gone. New column abcfold_jobs.script_built (added at startup); jobs queued before the update are not sent and show 'Resubmit or Rerun'.
+
+## Job folders
+Module abcfold 0.1.111. The backend creates, lists, zips and removes job folders through opened folder handles (services/jobFiles.js). Symbolic links and files with more than one hard link are not listed, served or quoted; a listing stops at 100000 files or 64 folder levels. Single downloads are streamed. job.json downloads come from the saved run parameters when the job has them. Delete and Resubmit remove the job folder. Folder permissions: see the internal notes.
