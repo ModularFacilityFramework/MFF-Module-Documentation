@@ -31,6 +31,10 @@ The admin page shows progress (with the build log) and reloads itself when the b
 - **Git cleanliness check:** after Install/Update, `git status --porcelain` is checked for the module folder and for core. It warns only about modified tracked files, or untracked files that the incoming commits add (checked after a best-effort `git fetch`); other untracked paths are not warned about. The result is in the response (`gitCheck`), in the job log, and in `GET /modules-management/job` as `job.gitCheck`: `{ clean, module: { entries }, core: { entries }, message }`.
 - **At every backend start**, every installed module folder, plus `CLAUDE.md.bak-*` and `.claude/*.bak-*`, are added to core's `.git/info/exclude`.
 
+## A module's history replaced on origin
+
+Core v0.1.311. If a module's history was replaced on origin (the branch and the folder have diverged), Update and Update all reset the module folder to origin's branch, provided nothing there would be overwritten; the job log says so and the old position is kept in the module folder as `refs/mff-backup/<time>-<commit>`. If the folder has edited tracked files, or files in the way of new ones, the update fails, names them and changes nothing.
+
 ## The one requirement: `Restart=always`
 
 The backend restarts itself by exiting, so the process must be restarted by something. It only does this when it can verify, at that moment, that it is a **systemd system service whose unit has `Restart=always`** (checked from `/proc/self/cgroup` and `systemctl show <unit> -p Restart`; the unit name is detected, not configured — `SYSTEMD_SERVICE_NAME` is not needed). `services/mff-backend-prod.service.example` already has `Restart=always`, so a unit created from it works.
@@ -66,7 +70,7 @@ Clicking "Update all" starts the job at once: there is no confirmation dialog, a
 
 The job does these steps:
 1. **Database backup** of every module being updated, to `backups/modules/<id>/`. A module whose database cannot be backed up is not touched.
-2. **`git pull`** of each module, the modules in its manifest `requires` first. Its `npm ci` runs only if `package.json` or `package-lock.json` changed (or `node_modules` is missing), or the module is being retried (dependencies are then installed again). A pull blocked by local changes, or a required module that is now missing, fails that module.
+2. **`git pull`** of each module, the modules in its manifest `requires` first. Its `npm ci` runs only if `package.json` or `package-lock.json` changed (or `node_modules` is missing), or the module is being retried (dependencies are then installed again). A pull blocked by local changes, or a required module that is now missing, fails that module. A diverged branch: see "A module's history replaced on origin".
 3. **Schema sync and config check** of each module, in dependency order: what Update and Apply Schema do (new tables, new columns). There is no second backup.
 4. **ONE frontend build and ONE backend restart**, only if at least one module's code, schema or config changed, or a module is being retried.
 

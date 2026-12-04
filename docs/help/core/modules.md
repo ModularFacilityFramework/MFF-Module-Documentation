@@ -9,6 +9,7 @@ Under **Setup**, **Preferences**. These actions are for developers and administr
 ## Modules {#modules}
 - **Sync** reads the list again.
 - **Update all** updates every module that has a new version or an unfinished update, with a database backup first, then one rebuild and one restart. People may see the page reload.
+- If an update reports local changes, ask whoever looks after the server.
 - **Edit access** says who may use a module: see [Access](core/access).
 - **Available to install** lists modules that can be added.
 - Removing a module deletes its data. Take a backup and be sure before you do it.
