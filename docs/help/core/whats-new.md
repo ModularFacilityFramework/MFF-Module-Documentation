@@ -9,6 +9,7 @@ updated: 04/12/2026
 - **Setup** has a new **Tags** page, one list of labels for the whole facility.
 <!-- staff -->
 - **Setup** has a new **Suppliers** page for suppliers, contacts and what they sell.
+- Approving a registration shows whether the person's user name has a Linux account on the server, and whose it is.
 <!-- /staff -->
 - Files can be attached to announcements.
 - Help inside the system: a **Help** tab, **?** icons and short tips.

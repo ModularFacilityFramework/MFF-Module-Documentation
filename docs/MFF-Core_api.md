@@ -139,6 +139,12 @@ GET /users/job-positions
 - Access: Protected (any logged-in user)
 - Response: `{ success, jobPositions: [{ id, name }] }`
 
+GET /users/linux-accounts?ids=3,4 (core v0.1.314)
+- Access: Protected, `developer` or `administrator`
+- Response: `{ accounts: { <MFF user id>: { username, status: 'found'|'none'|'unknown', account?, full_name? } } }`
+- Takes MFF user ids only, at most 500. A registration matched to a record is looked up under the user name it asked for.
+- Read only (`getent passwd`, so local, LDAP and SSSD accounts). `full_name` is the first part of GECOS and may be empty. No `coreApi` change.
+
 POST /users/:id/approve
 - Access: Protected, `developer` or `administrator`
 - Only for a pending registration (`registration_pending = 1`). Clears the flag.

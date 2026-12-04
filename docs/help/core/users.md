@@ -9,6 +9,8 @@ Open **Users & Groups**, then **Users**.
 ## New accounts {#approve}
 People who registered are listed under **Pending Approval**. Check who they are, then **Approve** or **Reject** them. **Approve & merge** joins the new account to a person already recorded without sign-in.
 
+Before you approve, look at **Linux account**: it says whether the server has an account with the same user name as the person's. You see that account's full name, so you can check it is the same person, or **no Linux account**. **could not check** means the server could not answer: reload the page to try again. It is for your information only and does not stop you approving. It is shown in the Pending Approval table, on the approval screen and on Approve & merge.
+
 ## Existing accounts {#edit}
 - **Edit** changes a person's details and role.
 - **Make inactive** stops them signing in. Their work is kept.

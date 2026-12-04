@@ -14,6 +14,7 @@ updated: 04/12/2026
 
 ## users
 - server-storage (staff): Gives this person their own folder on the server, used by modules that work with files.
+- linux-account (staff): The full name of the server (Linux) account with the same user name, or "no Linux account".
 
 ## tags
 - name: A short word or two. Everyone who can sign in sees it.
