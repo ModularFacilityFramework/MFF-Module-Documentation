@@ -53,7 +53,7 @@ From v0.1.75.
 
 ## Sharing
 - Sharing is set up only for a new project. A new workspace in an existing project has no sharing step (the project is already set up and shared): the form hides it, MFF changes no sharing, and the server refuses sharing sent with an existing project.
-- Read-only or full. Sharing starts with nobody chosen: the person picks each user.
+- Read-only or full. Sharing starts with nobody chosen: the person picks each user. Read-only sharing needs `CRYOSPARC_READONLY_NAME` (module 0.1.98; see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`).
 - Chosen users who are not in the group are named. A choice made for one group does not carry to another.
 - The project is **not** shared when it is made. MFF stores the pending share in its database, so it survives a restart, and asks cryoSPARC about the jobs every minute. From v0.1.77 sharing and the "finished" e-mail wait for the last job of the chain: the Micrograph Junk Detector, or the last job that was ticked. It shares by itself once the export itself is finished and the last job is, with all earlier jobs completed.
 - `SHARE_CURATION_AT` only decides when Curate Exposures is the last job, that is when the Denoiser and Junk Detector are both unticked. Then one setting in the module code (`SHARE_CURATION_AT`) decides the moment: "completed" (the present value: when the job has completed, which it does by itself with a cut-off, and without one after a person presses Done in cryoSPARC) or "waiting" (as soon as the job waits for a person). The choice is still with the user.
@@ -77,6 +77,8 @@ Only exactly v5.1.2. The export refuses any other version.
 MFF's backend signs in to cryoSPARC's API with the account in the module settings, which must be a cryoSPARC administrator. That account owns what is made. MFF never changes owners. It only adds access: it never removes access and never turns read-only access into full access.
 
 The settings are the cryoSPARC page's `URL`, `EMAIL` and `PASSWORD_SHA256`, and the optional `EXPORT_ACCOUNT` (module key `CRYOSPARC_EXPORT_ACCOUNT`; see "Configuration" in `MFF-Module-CryoEM_cryosparc.md`). Set: an export stops if MFF's sign-in is any other account. Empty: no account is insisted on.
+
+Optional too (module 0.1.98): `EXPORT_MAIL_COPY` (module key `EXPORT_MAIL_COPY`), the MFF user name put in Cc on every export e-mail. Empty: nobody.
 
 ## Permissions
 - Using the export needs `rawdata` ("Raw data: see") and `cryosparc_export` ("Export to cryoSPARC"). Developers and administrators have `cryosparc_export` until it is granted. It gives none of the cryoSPARC page's powers.
@@ -102,7 +104,7 @@ A dataset can have one unfinished export. The dataset's export history lists the
 From v0.1.72. These e-mails are the export's notices (core's `notify` sends them); there is no separate notification. All export e-mails are recorded (table `cryoem_cs_export_mails`) and logged.
 - **Finished:** the person who clicked is e-mailed when the last job has finished and, for a new project, the project is shared.
 - The finished-and-shared message also goes to everyone given access. It lists every access (name, full or read-only), never the owner account.
-- **Cc and To** (from v0.1.77; before, one e-mail each): every export e-mail has the facility's own MFF account in Cc. The "finished" e-mail is one message to the person who clicked and everyone given access (To); every other e-mail (waiting for a person, failed, stopped, project not shared) goes to the person who clicked alone (To). Everybody sees every address. This needs core v0.1.267 or later (`coreApi.notifyCc`); an older core sends one list with everybody in To.
+- **Cc and To** (from v0.1.77; before, one e-mail each): every export e-mail has the account named in `EXPORT_MAIL_COPY` (if set) in Cc. The "finished" e-mail is one message to the person who clicked and everyone given access (To); every other e-mail (waiting for a person, failed, stopped, project not shared) goes to the person who clicked alone (To). Everybody sees every address. This needs core v0.1.267 or later (`coreApi.notifyCc`); an older core sends one list with everybody in To.
 - **"Open in cryoSPARC" line** (from v0.1.77): a link to cryoSPARC's own page address, ending in "*": the project's workspaces page for a new project, the workspace's jobs page for a new workspace. cryoSPARC has no form of the address without the "*", and some mail programs may not make the link clickable. Since v0.1.78 MFF works out the address from cryoSPARC's connection setting, and `CRYOSPARC_WEB_URL` is only an optional override; if the address cannot be worked out, the e-mails carry no link (see `MFF-Module-CryoEM_cryosparc.md`, "Configuration").
 - **A new workspace:** only the person who clicked is e-mailed.
 - **A failed job or export, a job waiting for a person, or a project not shared:** only the person who clicked is e-mailed.
