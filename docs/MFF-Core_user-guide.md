@@ -65,10 +65,9 @@ Every page remembers where you were (tabs, open forms, drafts, filters) when you
 
 ## MFA (Multi-Factor Authentication)
 
-- Open Setup > Preferences > Security to enable Time-based One-Time Password (TOTP) yourself — no admin action is required to turn it on.
+- Two-factor sign-in is required for every account. At first sign-in you set it up before anything else. Setup > Preferences > Security shows its state, gives new recovery codes, and has Disable MFA; after disabling, you are asked to set it up again. (Not used in predetermined mode.)
 - Scan the QR code in an authenticator app and enter a code to confirm setup. You'll be given 10 one-time recovery codes — save them somewhere safe; they let you log in if you lose access to your authenticator app.
 - Once enabled, logging in asks for a code from your authenticator app (or a recovery code, or an emailed one-time code) after your password.
-- You can regenerate recovery codes or disable MFA from the same Security section at any time.
 
 ## Troubleshooting
 

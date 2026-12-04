@@ -19,7 +19,7 @@ POST /auth/register-smtp
 - Access: Public
 - Body: `{ username, password, first_name, last_name, email, university?, company?, faculty?, institute?, building?, room?, phone_number?, profile_link?, photo_link?, linkedin_link?, group_website? }`
 - Creates a standard account with `status: 'inactive'` and `registration_pending = 1` (pending admin approval) and sends a confirmation email via SMTP. "Inactive" no longer means "pending approval": only `registration_pending` does.
-- Response: `{ success: true, message, mfaSetupToken }` — `mfaSetupToken` can be used with the registration-time MFA endpoints below for optional post-registration enrollment.
+- Response: `{ success: true, message, mfaSetupToken }` — `mfaSetupToken` can be used with the registration-time MFA endpoints below. Enrolment is mandatory for every account (not in predetermined mode).
 
 POST /auth/register-mail
 - Access: Public

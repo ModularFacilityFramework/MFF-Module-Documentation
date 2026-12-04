@@ -432,6 +432,7 @@ Modules need no code for the Help tab: write `docs/help/<module id>/` (send the 
 - Staff are `developer`, `administrator`, `facility_manager` and `facility_staff` (not `facility_superuser`). Staff pages, staff blocks and `(staff)` tips never leave the server for others. An unclosed staff block hides the rest of the page.
 - A page or tips group named after a manifest `pages` key is shown only to people who have that page.
 - A module's help needs access to the module. `core` help is for every signed-in user. There is no help on the sign-in pages.
+- From core v0.1.304 the module `help` gets no Help tab or Help row from core (`HelpIcon` and `HelpTip` still work).
 - Only the allowed Markdown is drawn; anything else (raw HTML) is shown as plain text. Tables get the sort buttons.
 - Routes (for the browser only): `GET /api/user-help`, `/api/user-help/<module>`, `/api/user-help/<module>/page/<page>`, `/api/user-help/<module>/search?q=`. (Not `/api/help`: a module may be mounted there.)
 

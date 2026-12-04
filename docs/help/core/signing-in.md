@@ -1,0 +1,22 @@
+---
+title: Signing in
+audience: all
+updated: 04/12/2026
+---
+
+## Sign in {#sign-in}
+1. Type your user name and password.
+2. Give a second code: from your authenticator app, a code sent to your e-mail, or one of your recovery codes.
+
+## The first time {#first}
+You are asked to set up two-factor sign-in before you can do anything else. Have your phone with an authenticator app ready, and keep the recovery codes you are given somewhere safe.
+
+Training sites with ready-made accounts do not use two-factor sign-in.
+
+## Forgotten password {#password}
+Use the password reset link on the sign-in page. You receive an e-mail.
+
+## New accounts {#new}
+A new account may have to be approved by the facility before it works.
+
+There is no help button on the sign-in pages themselves.

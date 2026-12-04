@@ -82,7 +82,7 @@ A person needs a project before starting project work: one they can write in tha
 
 ## Password Reset and MFA
 - Password reset tokens are short-lived and one-time use
-- MFA can be enabled per user via the `/auth/mfa/*` endpoints when the UI exposes the feature
+- MFA (two-factor sign-in) is required for every account in standard deployments; there is nothing to enable per user. It is not used in predetermined mode.
 
 ## Files and Preferences
 - Uploaded files are stored under the uploads directory defined by `UPLOAD_DIR_NAME`

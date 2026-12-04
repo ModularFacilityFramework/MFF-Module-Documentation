@@ -50,10 +50,11 @@ The module and the tab come from the path, so they are not repeated here. The vi
 - A section that can be linked to has an explicit, stable anchor: `## Choosing a bait {#choosing-a-bait}`. Use lower-case letters, digits and hyphens; each anchor is unique in its file.
 - A heading without `{#...}` cannot be linked to.
 - A "?" icon and a link name a section as `<module>/<page>#<anchor>`, where the page is the file name without `.md`.
+- A link to a whole page needs no anchor: `<module>/<page>` (core v0.1.303 or later).
 - Do not change an anchor once it is published. An unknown anchor is ignored.
 
 ## Allowed Markdown
-Headings, paragraphs, lists, bold and italic, code, tables, and links (`http`/`https`, or `<module>/<page>#<anchor>`). No raw HTML except the two staff comments below. No images in this first version. There is no language field.
+Headings, paragraphs, lists, bold and italic, code, tables, and links (`http`/`https`, `<module>/<page>#<anchor>`, or `<module>/<page>` for a whole page). No raw HTML except the two staff comments below. No images in this first version. There is no language field.
 
 ## Staff only
 **Staff** means the roles `developer`, `administrator`, `facility_manager` and `facility_staff`.

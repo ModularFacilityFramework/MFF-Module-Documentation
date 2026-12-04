@@ -24,6 +24,9 @@ The page you were on, the tab, your filters, sort order and most half-typed form
 Dates are always day, month, year (dd/MM/yyyy). Each table column has ▲ and ▼ buttons to sort it. Press the same button again for the usual order.
 
 ## Next steps {#next}
+- [The menu and the top bar](core/menu) and [the Dashboard](core/dashboard)
+- [Signing in](core/signing-in)
+- [Projects](core/projects)
 - [Your preferences and two-factor sign-in](core/preferences)
 - [Uploading and sharing files](core/file-upload)
 - [Asking for help from the facility](core/tickets)
