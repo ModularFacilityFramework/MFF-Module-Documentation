@@ -4,14 +4,14 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Choose which roles can see each sub-tab of CREMP. Only facility staff see this sub-tab and can change it.
+Choose which roles can see each sub-tab of CREMP. Only facility staff see this sub-tab. MFF developers and administrators can change it; other staff see it read-only, with the note "Read-only - you cannot change page access."
 
 ## Before you start {#before-you-start}
 - Staff always see every sub-tab. These settings are for everyone else.
 - A role sees a sub-tab only once you tick it here. Nothing is ticked at the start, so other users see no sub-tab until you give access.
 
 ## What to do {#what-to-do}
-1. Open **CREMP**, then **Page Access**.
+1. Open **CREMP**, then **Page Access**. If you see the read-only note, ask an MFF administrator to make the change.
 2. In the row of a sub-tab, tick each role that should see it. Untick a role to take access away.
 3. Press **Save**. A green **Saved** label shows that it has worked.
 
