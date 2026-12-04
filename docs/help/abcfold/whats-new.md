@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.115)
+- Jobs look in the shared MSA library before searching, and add new MSAs to it (where the facility has set one up).
+- New **MSAs & methods** tab on each job, with a paragraph for your methods section.
+
 ## 04/12/2026 (version 0.1.112)
 - A job that Slurm did not answer for is no longer sent again by itself.
 - ABCFold now says when job files cannot be read or removed.

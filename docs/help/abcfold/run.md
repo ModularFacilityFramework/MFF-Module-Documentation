@@ -16,6 +16,8 @@ Enter your sequences and start a job in the chosen project.
 
 **Download files** saves the job script and the input file to your computer without running anything.
 
+If the facility has a shared MSA library, the job looks there before searching. See the results page, MSAs and the shared library.
+
 ## Homo-oligomers {#homo-oligomer}
 To predict several identical chains together, set the number next to the **Homo-oligomer** button to the number of copies of your first protein, from 1 to 50. Every program you ticked gets that many copies. Other proteins and ligands stay as you entered them. The button switches between one copy and your last number.
 

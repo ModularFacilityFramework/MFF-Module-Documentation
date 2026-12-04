@@ -33,8 +33,13 @@ Jobs made before projects existed are under "Project template" in the Project pi
 ## Can other people see my jobs? {#who-sees}
 In ABCFold only you see your jobs. Their number, name and status appear as items in the Science project.
 
+If the facility has a shared MSA library, your protein sequences and their MSAs are added to it and other users of the library can read and reuse them. Your name and job name are not stored there.
+
 ## It says the job may or may not be in the queue {#maybe-queued}
 Slurm did not answer when the job was sent, so ABCFold does not know whether it was accepted and does not send it again. Check your jobs in the Slurm queue first. If it is not there, press **Resubmit**. Do not Resubmit or Delete while the job is still in the queue or running.
 
 ## Some files cannot be read or removed {#unreadable}
 Now and then a program makes a file or folder that only you can open. It is then left out of **Files** and **Download all**, and **Delete** or **Resubmit** may say the job folder could not be removed. Remove or change it yourself in your workspace, in module-ABCFold, then try again.
+
+## Why did my job search for an MSA again? {#msa-again}
+Open **MSAs & methods**. The library is used only for an exact sequence or an exact piece of at least 30 residues, made with matching databases. A single changed residue counts as a new protein. Custom templates, templates with programs besides AlphaFold 3, or a facility without a library also mean a normal search.

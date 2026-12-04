@@ -23,3 +23,5 @@ See [Setup](abcfold/setup#setup), [Run](abcfold/run#run) and [Results](abcfold/r
 Your ABCFold jobs are shown only to you in ABCFold. Each job also appears as an item of its Science project, with its number, name and status.
 
 **Use MMseqs2** is ticked unless you or your Setup defaults change it. While it is ticked, your protein sequences are sent over the internet to the public ColabFold service to search for related sequences. Untick it if your sequences must not leave the facility.
+
+If the facility has a shared MSA library, your protein sequences and their MSAs are added to it and other users of the library can read and reuse them. Your name and job name are not stored there.

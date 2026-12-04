@@ -27,7 +27,20 @@ Only one of your jobs is with the cluster at a time. Others wait in your queue a
 - **stdout** and **stderr**: the messages from the job. They update by themselves while it runs.
 - **Report**: ABCFold's comparison of the predictions, when the job has finished. You can open it in a new tab.
 - **Job definition**: the input file and the command.
+- **MSAs & methods**: where each protein's MSA came from. See "MSAs and the shared library" below.
 - **Files**: download one file, or **Download all** for the whole job as one zip file.
+
+## MSAs and the shared library {#msa}
+An MSA (multiple sequence alignment) is the set of related sequences the programs learn from. Finding one takes time, so the facility can keep a shared library of them. When it does, a job looks there first, for each protein:
+- **the same sequence**: the stored MSA is used;
+- **a piece of a longer stored protein** (at least 30 residues, exactly matching): the matching part of its MSA is used;
+- **not found**: the job searches as usual, and adds the new MSA to the library when it can, for the next job.
+
+The **MSAs & methods** tab says for each chain whether its MSA was reused or computed, from which set, how it was made and with which databases and software, where that was recorded. Under **For a methods section** is a paragraph you can copy. Anything not recorded is left out, so check it before you publish.
+
+The library is not used for a job with your own custom template, or with templates and any program besides AlphaFold 3 alone. A job that searches the facility's own databases (not MMseqs2) reuses library MSAs only when every protein is found.
+
+**This job did not use the shared MSA library** means it searched as set on the Run tab. **Not recorded yet** means the job has not started writing its record.
 
 ## Running a job again {#again}
 - **Resubmit**: opens the job on the Run tab so you can change it. Running it again first clears the job's old files.
