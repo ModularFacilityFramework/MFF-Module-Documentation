@@ -11,7 +11,7 @@ updated: 04/12/2026
 ## library
 - search: An organism name, a taxon id, or a proteome id starting with UP.
 - reviewed_unreviewed: Curator-checked entries, then automatically annotated ones.
-- size: The size of the download, an estimate. UniProt does not give it.
+- size: On disk for a downloaded proteome; otherwise an estimate of the download.
 - status: What the library has of this proteome.
 - isoforms: Adds the alternative versions of genes. This tick also applies to the table.
 - remove_release (staff): Removes the release and its feature sets for everyone. Not possible while a project uses its proteins.

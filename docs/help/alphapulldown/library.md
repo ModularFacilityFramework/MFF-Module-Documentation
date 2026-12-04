@@ -18,7 +18,7 @@ One table lists, each once: the proteomes suggested here, the organisms EMBL cov
 | Organism | The name. The **EMBL** mark means EMBL has precomputed AlphaPulldown features for it (AlphaFold 2 ones: they do not replace the AlphaFold 3 ones this module will use) |
 | Proteome | Its UniProt id, starting with UP |
 | Reviewed, unreviewed | How many proteins of each kind, with a suggested set where there is one |
-| Size | The size of the download. It is an **estimate**, because UniProt does not give it |
+| Size | For a downloaded proteome, the space its sequence files take (**on disk**). Otherwise an **estimate**, because UniProt does not give the size of a download |
 | Status | What the library has of it |
 
 | Status says | It means |
@@ -32,6 +32,8 @@ One table lists, each once: the proteomes suggested here, the organisms EMBL cov
 | Reviewed entries only (release) | An older copy holding only the reviewed proteins |
 
 The table starts sorted by organism. Use the sort buttons for another order; your choice is remembered.
+
+**Size** sorts by the number of bytes. **Reviewed, unreviewed** sorts by the reviewed count, then the unreviewed one.
 
 ## Finding a proteome {#find}
 - Type in the search box to narrow the table by organism name, strain, taxon id or proteome id.
@@ -51,6 +53,8 @@ Warnings are written under a proteome's row and on its ID card. They tell you wh
 
 ## Downloading {#download}
 Press the button once. The download starts at once, whatever the size, and goes on if you leave the page.
+
+In the table, the button is left out when it would only repeat the Status column (for example **Up to date**).
 
 | The button says | It means |
 |---|---|

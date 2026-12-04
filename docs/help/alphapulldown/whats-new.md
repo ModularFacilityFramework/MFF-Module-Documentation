@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.64)
+- Proteomes table: a downloaded proteome shows its real size on disk; sorting by Size and by Reviewed, unreviewed follows the numbers; "Up to date" is shown once. Fixed: Precompute features was refused by the cluster for every job; press Resume on a run that was refused.
+
 ## 04/12/2026 (version 0.1.62)
 - Sequence searches now run on the cpu partition unless you choose another in Setup.
 
