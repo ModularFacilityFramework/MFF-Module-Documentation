@@ -104,6 +104,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-FLEET_overview.md`](docs/MFF-Module-FLEET_overview.md) | Fleet module: overview, access, configuration and machine setup |
 | [`MFF-Module-Finance_overview.md`](docs/MFF-Module-Finance_overview.md) | Finance module (`finance`) |
 | [`MFF-Module-Finance_api-and-config.md`](docs/MFF-Module-Finance_api-and-config.md) | Finance module — API, files and configuration |
+| [`MFF-Module-Lab_configuration.md`](docs/MFF-Module-Lab_configuration.md) | Lab module: configuration |
 | [`MFF-Module-MX_rawdata.md`](docs/MFF-Module-MX_rawdata.md) | MX module: the Raw data tab |
 | [`MFF-Module-MX_registerplate.md`](docs/MFF-Module-MX_registerplate.md) | MX module: the Register plate for imaging tab |
 | [`MFF-Module-Moorhen_overview.md`](docs/MFF-Module-Moorhen_overview.md) | Moorhen module (`moorhen`) |

@@ -5,6 +5,7 @@ Module `crystaleye`. Needs core v0.1.227 or later and `"requires": ["science"]`.
 ## Page
 - `coreApi.ui.ProjectTabs` (`rememberAs="crystaleye.dashboard"`, `moduleId="crystaleye"`) is at the top, with the module's sub-tabs (Plates, called Overview before v0.1.26; staff also see Setup, then Page Access) below it. The chosen project and sub-tab are kept per user.
 - The Plates tab shows the plates of the chosen project (see `MFF-Module-Crystaleye_views.md`). Nothing project-specific shows until the tabs are ready. Page Access is not per project.
+- Page Access is applied by the server as well as by the screen (module 0.1.40): the plate routes (`/plates`, `/view/*`) need the Plates tab (page key `overview`). Facility staff (`developer`, `administrator`, `facility_manager`, `facility_staff`) always pass; anyone else needs a role ticked for it. `PUT /setup/scoring` needs one of the staff roles, and the tools still decide who may save (`backend/services/pageAccess.js`).
 - With an older core the page says "Project tabs need core v0.1.227 or later."
 - There are no create forms yet. When there are, they go inside `coreApi.ui.ProjectTask` and follow `selection.canCreate`.
 
