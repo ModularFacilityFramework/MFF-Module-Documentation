@@ -426,6 +426,7 @@ You get core's raw connection pool because some things (like the two functions a
     useAuth,                                   // hook - call it yourself, inside your own component
     useRoles,                                  // (userData) => { roles: string[], hasRole, hasAnyRole, hasAllRoles, canManageUsers } - see "The current user's roles"
     registerDashboardTab, registerMenuPage,    // the two extension points (see main README/CLAUDE.md)
+    screens,                                   // generated screens: widgets, actions, formats (core v0.1.280) - see MFF-Core_screens.md; the component is ui.ScreenHost, and theme.chart(i) gives chart colour i
     menuPageOnSelect,                          // true: registerMenuPage calls onSelect on a menu click (core v0.1.237) - see the UI guide
     menuUnderModule,                           // true: registerMenuPage understands underModule (core v0.1.239) - see the UI guide
     focusMode,                                 // true: registerDashboardTab and registerMenuPage understand focus and viewer (core v0.1.275) - see "Theme and layout"
@@ -434,7 +435,7 @@ You get core's raw connection pool because some things (like the two functions a
     useHoldReload, holdReload, onBeforeReload, // hold off, or act before, the automatic page reload after an update - see "Automatic reload after an update" (core v0.1.266)
     registerProjectsProvider,                  // (provider) => void - owner module only (Science); fallback when the server has no provider, see "Projects"
     useProjectStatus, notifyProjectsChanged,   // does this person have a project; tell core's project components something changed - see "Projects"
-    ui: { ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput, dateInputReportsText },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
+    ui: { ScreenHost, ProjectTabs, ProjectTask, ProjectLockedBanner, ProjectPicker, ShareDialog, UserPicker, GroupPicker, JobPositionPicker, SortHeader, ServerFolderPicker, DateInput, DateTimeInput, dateInputReportsText },  // shared components - see "Projects", "People, group and job position pickers" and "Sortable tables"
     dates,                                     // day-month-year date formatting - see "Dates" (core v0.1.247)
     useSortedRows, sortRows, naturalCompare,   // natural table sorting - see "Sortable tables"
     getAllRoles,                               // () => Promise<string[]>
@@ -697,6 +698,7 @@ Modules take colours and sizes from core and **never write hex colours** of thei
 - The palette is in core's `styles/theme.css`: `--brand` #2b71a9, `--brand-light` #3884c2, `--chrome` #05365f (dark mode #0a2238), `--accent` #e9ab40, `--info` #00769b, `--ink` #231f20. `--danger` #c4261b is for errors and delete **only**. The status colours are separate from these.
 
 **New optional fields** of `registerDashboardTab` and `registerMenuPage`:
+- `hostsParts` (default `false`, core v0.1.283): of a parent module's pages, the one that shows its parts. See `MFF-Core_module-parts.md`.
 - `icon`: one short text for the menu entry. Default: the first letter of the label.
 - `focus: true`: the page can go into Focus mode.
 - `viewer: true`: no padding around the page, and Focus mode is on for it.
