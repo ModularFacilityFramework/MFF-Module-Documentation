@@ -37,7 +37,7 @@ registerDashboardTab('crystaleye', { key: 'screens', label: 'CrystalEye', pageKe
 
 It fills the area it is given, so use it in a `viewer` tab or page. Screens opened from it appear as sub-tabs or
 dialogs. What the user chose in it is kept per user (page state `screens.<app>.<screen>`). Dates are shown as day month
-year. Tables use core's shared sorting. Test for the feature with `!!coreApi.screens` (an older core has none).
+year. A tool tip may come from data (`tooltip` in the bindings). Tables use core's shared sorting. Test for the feature with `!!coreApi.screens` (an older core has none).
 
 ### `coreApi.screens`
 
@@ -66,8 +66,7 @@ for that event), `image(image, options)` (address of a picture or PDF), `theme`,
 
 ### Not in this release
 
-Video views, steps that submit a job or send an instrument command (the page says so and stops), the instrument lease
-strip, absolute (non-layout) positioning, tables sorted or paged by the program, editable table cells, and a table's own `filter` and `sort_var`.
+Video views; steps that submit a job, send an instrument command or toggle a value (a job or command step says so and stops); the actions `download`, `pickServerFolder`, `play` and `stop`; the instrument lease strip; absolute (non-layout) positioning; task parameter forms; editable table cells; tables sorted or paged by the program; a table's own `filter` and `sort_var`; tree tables and multiple selection; right-click menus; colours or pictures set by the program on buttons and labels; formatted (`html`) text; the `page`, `none`, `var_key` and `default_item` binding keys; and `program.` values in expressions.
 
 ### Core's routes
 
