@@ -33,6 +33,7 @@ None of the variables below are declared `"required": true` in the manifest - th
 | `SLURM_CONF_READ_CMD` | `cat {path}` | Remote command (over SSH) that prints one file; `{path}` = SLURM_CONF_DIR + an allowlisted file name |
 | `SLURM_CONF_WRITE_CMD` | `sudo -n /usr/bin/install -m 0644 /dev/stdin {path}` | Remote command (over SSH) that writes stdin to one file |
 | `SLURM_HEALTH_TIMEOUT_MS` | `180000` | How long to wait for slurmctld and every previously-healthy node to look healthy after a config change before rolling it back |
+| `SLURM_ALPHAPULLDOWN_LIBRARY_DIR` | none | AlphaPulldown's shared library folder, the same value as its `MODULE_ALPHAPULLDOWN_LIBRARY_DIR`. Needed only for service jobs. In core's `.env`: `MODULE_SLURM_SLURM_ALPHAPULLDOWN_LIBRARY_DIR` |
 
 ## Dependencies
 
@@ -374,7 +375,7 @@ size on the Job Profiles tab (table
 
 ### Running as the user (0.1.62 on)
 
-A job sent through `POST /jobs` is submitted, and cancelled, as the sender's own server account (how it is chosen: see the internal notes), never as MFF's backend. Slurm therefore charges it to that user's own association and applies their own limits, and the script sees that account's home, login profile and file permissions, not MFF's environment.
+A job sent through `POST /jobs` is submitted, and cancelled, as the sender's own server account (how it is chosen: see the internal notes), never as MFF's backend (the exception is a service job, under `POST /jobs`). Slurm therefore charges it to that user's own association and applies their own limits, and the script sees that account's home, login profile and file permissions, not MFF's environment.
 
 An account is used only if it exists and is allowed by the server's set-up (which accounts qualify: see the internal notes). There is nothing for the user to set up.
 
@@ -393,7 +394,7 @@ Submits a job on the calling user's behalf. Body:
 
 **This module creates no file in `workDir` and reads no file's content there.** The caller prepares it, with a `submit.sh` and the job's input files, and every compute node must see it. The module checks it (below), gives the user's account access to it ("Running as the user"), and submits from it. The caller keeps ownership of what it created and must not change permissions in the folder after submitting. Because the job can write there, a caller must treat everything in the folder as the user's own input: never follow a link out of it, never execute or deserialise a file from it.
 
-**Who may submit, and from where (as of 0.1.61).** This route accepts only calls that core marks as delegated (`callModule` or `callModuleAsUser`, with `slurm` in the caller's `requires`) by these modules, each only from its own folder inside the submitting user's core workspace: `abcfold` from `module-ABCFold/...`, `alphapulldown` from `module-AlphaPulldown/...`. The list is fixed in `backend/services/slurmWorkDir.js`. Paths are compared after resolving symlinks; the module's own base folder must not be a link; `submit.sh` must be an ordinary file; `slurm.out` and `slurm.err`, if present, must be ordinary files. A direct call, also by staff, or any other module gets `403` with `reason: "caller_not_allowed"`; other refusals are `workdir_not_allowed` (403, the same for a missing folder and one elsewhere), `no_workspace` (403, or 503 on a core without workspaces), `bad_script` and `bad_output_file` (400). Nothing is submitted. Status and cancel are unchanged.
+**Who may submit, and from where (as of 0.1.61).** This route accepts only calls that core marks as delegated (`callModule` or `callModuleAsUser`, with `slurm` in the caller's `requires`) by these modules, each only from its own folder inside the submitting user's core workspace: `abcfold` from `module-ABCFold/...`, `alphapulldown` from `module-AlphaPulldown/...`. The list is fixed in `backend/services/slurmWorkDir.js`. Paths are compared after resolving symlinks; the module's own base folder must not be a link; `submit.sh` must be an ordinary file; `slurm.out` and `slurm.err`, if present, must be ordinary files. A direct call, also by staff, or any other module gets `403` with `reason: "caller_not_allowed"`; other refusals are `workdir_not_allowed` (403, the same for a missing folder and one elsewhere), `no_workspace` (403, or 503 on a core without workspaces), `bad_script` and `bad_output_file` (400). Nothing is submitted. Status and cancel are unchanged. Service jobs have their own rules (below).
 
 The job's stdout/stderr are always written as fixed filenames - `slurm.out`
 / `slurm.err` - inside `workDir` (via `sbatch --output=... --error=...`),
@@ -401,7 +402,7 @@ regardless of what the submitted script itself does or doesn't set, so
 whoever owns `workDir` always knows exactly where to find them. Response:
 `{ "jobId": 12345 }`. Every submission is recorded in `slurm_submitted_job`
 (who submitted it, the `workDir` string it was given) - audit/ownership
-metadata only, never read back off disk by this module. 0.1.62 adds the column `run_as` to `slurm_submitted_job`, made by Update's schema step.
+metadata only, never read back off disk by this module. 0.1.62 adds the column `run_as` to `slurm_submitted_job`, made by Update's schema step. 0.1.67 adds the column `kind` (set for a service job, else NULL), also added by Update's schema step.
 
 **This module provides no file-listing/download routes** - it never reads a file's content in
 `workDir`, so it can't serve any back either. Whoever
@@ -414,6 +415,17 @@ that's needed.
 
 **A queued job is never reported as failed (as of 0.1.53).** Once `sbatch` has queued the job the answer is `200 { jobId }`. If the module cannot save its record within 5 seconds, the answer is `200 { jobId, recorded: false, warning }`: the job is queued, so do not submit it again. The module logs every value of the row, holds the record in memory and keeps trying to save it; meanwhile status, cancel and the ownership rule of the read-only views use the held record. If the backend restarts before it is saved, `GET /jobs/:jobId` and cancel answer `404 Unknown job` for that job.
 
+#### Service jobs (`kind`, 0.1.67 on)
+
+A service job is work the facility runs for everyone. The one kind is `"precompute"` (AlphaPulldown's whole-proteome features): `{ "workDir", "jobName"?, "kind": "precompute" }`.
+
+- Accepted only from module `alphapulldown`, through core. Which users may start one is decided by that module. The sender need not be a Slurm user.
+- `workDir` is `<library>/features/<set>/runs/run-<n>-batch-<n>`, given by its real path, holding `submit.sh`.
+- The job does not run as the sender. Which account runs it, its environment, and what the folders must satisfy: see the internal notes.
+- No partition or CPU limit is added to the script's own.
+
+Answers are as for other jobs. Reasons for a refusal: `403` `caller_not_allowed`, `workdir_not_allowed`, `service_folder_unsafe`; `400` `bad_kind`, `bad_script`, `bad_output_file`; `503` `service_not_configured`; `409` `slurm_timeout` (the job may be queued: do not resend by itself).
+
 ### `GET /jobs/:jobId`
 
 Current status: `{ jobId, state, reason, exitCode, submittedAt, startedAt,
@@ -422,6 +434,8 @@ completed/failed jobs, unlike `squeue`). Scoped to that job's original
 submitter or an mff-core admin - `403 { error: 'Not your job', ... }`
 otherwise, `404 { error: 'Unknown job', ... }` if `jobId` was never
 submitted through this API at all.
+
+A service job belongs to its module: it can be read and cancelled through that module for any of its users (the module decides which), and by an administrator or developer. It is not readable by its sender through another module or directly.
 
 ### `POST /jobs/:jobId/cancel`
 
@@ -446,3 +460,5 @@ submitted through this API.
 - The sender's account can no longer be used (not allowed): `403` or `503` with `reason` and `message` as for `POST /jobs`.
 
 No filesystem access is involved.
+
+A service job belongs to its module: it can be read and cancelled through that module for any of its users (the module decides which), and by an administrator or developer. It is not readable by its sender through another module or directly.
