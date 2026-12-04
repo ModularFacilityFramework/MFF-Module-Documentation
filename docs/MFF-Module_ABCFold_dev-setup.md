@@ -57,3 +57,5 @@ Module abcfold 0.1.115. On when core .env has MODULE_ABCFOLD_LIBRARY_DIR (set it
 Module abcfold 0.1.117: library files are only added, complete, and never replaced; results made with and without a template search go to separate abcfold_* sets; a set whose set.json has no environment yet is judged by `<set>/environment.json`.
 
 Module abcfold 0.1.119: there is one shared MSA store. Both modules (ABCFold and AlphaPulldown) read and write `features/`; finished files are never replaced or removed; ABCFold writes no index entries into AlphaPulldown's sets.
+
+Module abcfold 0.1.120: ABCFold's sets record `environment.msaFingerprint`, the version fingerprint shared with AlphaPulldown (SHA-256 of the search kind, AlphaFold 3 version and database file names and sizes), and both modules list the same database files. AlphaPulldown does not read the abcfold_* sets yet.
