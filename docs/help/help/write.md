@@ -1,0 +1,21 @@
+---
+title: Writing articles
+audience: all
+updated: 04/12/2026
+---
+
+## Write or change an article {#write}
+1. Press **New article**, or press the title of an article to change it.
+2. Give it a title, a kind, who may read it, the modules it is about and the text.
+3. Press **Save article**. People can read it at once.
+
+Your text is kept until you save or discard it. If someone else changes the same article while you are writing, saving is refused: copy your text, press **Discard**, open the article again and put your changes in.
+
+## Formatting {#formatting}
+- A heading: start the line with `##`.
+- A list: start lines with `-` or `1.`.
+- Bold: `**words**`. Italic: `*words*`.
+- A link: `[words](https://example.org)`.
+
+## Delete an article {#delete}
+Press **Delete** in its row and confirm. This cannot be undone.

@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.9)
+- New: articles written by facility staff, with a list by module and a search.
+- New: "Was this useful?" and "Report a problem" under each article.
+- New: Write articles and Feedback tabs for people given those pages.
+- The old example Overview and Page Access tabs are gone. Access is now set by an administrator in MFF's own access settings.
+
 ## 04/12/2026 (version 0.1.7)
 - A "?" next to the tabs opens the help for the tab you are on, and Page Access has short tips on its headings and Save button.
 
