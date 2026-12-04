@@ -53,6 +53,8 @@ Widget component props: `node`, `objectName`, `props` (from the binding, already
 `disabled`, `send(name, args)` (a request the screen's bindings name), `emit(event, extra)` (runs the binding's steps
 for that event), `image(image, options)` (address of a picture or PDF), `theme`, `session`, `screenId`.
 
+In a binding's steps, `$item` is the chosen combo box, list or table item, and `$event` is the data a custom widget sends with `emit` (for `ImageView` clicks, `$event.x` and `$event.y`). A read may use another read's answer. An argument that does not resolve is sent as null.
+
 `coreApi.theme.chart(i)` gives colour `i` of the theme's ten chart colours.
 
 ### Built-in widgets
