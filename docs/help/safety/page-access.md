@@ -7,7 +7,7 @@ updated: 04/12/2026
 Page Access sets which roles can see the tabs of Safety & compliance. Staff always see every tab, so you only need to tick roles for other people.
 
 ## Before you start {#before-you-start}
-- Only developers and administrators can save changes. Other staff can open the tab, but saving gives an error.
+- Only developers and administrators can change page access. Other staff see the tab read-only: the boxes cannot be ticked, there is no **Save** button, and a note says **Read-only - you cannot change page access.**
 - Ticking a role here does not give anyone the module itself. It only chooses the tabs seen by people who already have it.
 
 ## What to do {#what-to-do}

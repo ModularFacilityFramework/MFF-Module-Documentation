@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.8)
+- Page Access is now read-only for staff who cannot save it, instead of failing when they press Save (staff).
+
 ## 03/12/2026 (version 0.1.7)
 - The page follows MFF's compact layout and light and dark themes.
 
