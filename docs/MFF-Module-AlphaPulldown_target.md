@@ -15,11 +15,15 @@ Words: bait = the protein or complex of interest (one or more chains). Candidate
 
 ## Chains
 - One chain or many (max 20), each with a copy number (1-24) and a name (letters, digits, . _ -; made unique).
+- The chain search (v0.1.39) includes unreviewed UniProt entries; reviewed ones are listed first, each entry is labelled, and there is a "Reviewed only" toggle.
 - A chain starts from a UniProt ID (the sequence is fetched into the edit box) or from the user's own sequence (pasted FASTA or plain text, or a file). The text in the box is what is used. UniProt's original sequence is kept beside it, so the edit is described in words ("26 residues removed from the start (1-26)"). If UniProt lists a signal peptide the box offers one-click removal. Isoform accessions (P04637-2) are supported. Retired (inactive) UniProt entries are refused.
 - UniProt lookups record: entry name, protein, gene, organism and taxon, reviewed or not, entry and sequence version, proteomes the entry belongs to, and the UniProt release and release date from the X-UniProt-Release headers.
 
 ## Genome and the check of each chain
-- The user picks a UniProt proteome by typing an organism name, taxon id or proteome id (UP...), or takes the app's suggestion from the organisms of the UniProt chains. What was typed and how it was chosen (search, suggestion, typed id) are recorded, plus the proteome record as UniProt had it (organism, taxon, type, strain, genome assembly, BUSCO, modified date).
+- Since v0.1.40 there is no separate genome step. The genome is taken automatically from the proteome cross-reference of the **first UniProt chain** (a reference proteome first, then the strain's, then the taxon's). If the entry has no proteome, the tab says so.
+- Chains are checked before saving. A proteome missing from the library downloads automatically, with progress; one of 20,000 proteins or more asks first.
+- The user can still change the genome by hand, by typing an organism name, taxon id or proteome id (UP...). The change is recorded in the history and in the methods text.
+- What was typed and how the genome was chosen are recorded, plus the proteome record as UniProt had it (organism, taxon, type, strain, genome assembly, BUSCO, modified date).
 - Each chain is checked against the genome on every save (and on "Check again"):
   - UniProt chain: confirmed when the entry's proteome list contains the genome; otherwise confirmed when the entry's taxon equals the genome's taxon; otherwise not confirmed (the entry's organism is named).
   - Own sequence: checked against the shared library's copy of that proteome (newest release, "all" preferred over "reviewed"). Confirmed when a protein is identical, contains the sequence, is contained in it, or is >= 90% identical over >= 80% of the query (point mutants, strain variants). The accession, identity and the library release used are recorded. If the proteome is not in the library the chain is "not checked" and the tab offers to add it.
@@ -56,6 +60,8 @@ In `/projects/:id/...`, `:id` is the Science project id. The routes keep the nam
 - `DELETE /targets/:tid/model`
 - `GET /uniprot/entry/:accession`
 - `GET /target/genomes?q=`
+- `GET /target/chain-genome` (v0.1.40)
+- `POST /target/check` (v0.1.40)
 
 Access follows the bait's Science project: see "Who sees it".
 
