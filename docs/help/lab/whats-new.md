@@ -4,6 +4,14 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.9)
+- Lab now has tabs for Equipment, Tools, Chemicals, Consumables, IT and Resources. They have no content yet.
+- Lab remembers which tab you had open.
+- The empty Overview tab was removed.
+<!-- staff -->
+- New tabs are hidden from other roles until ticked in Page Access.
+<!-- /staff -->
+
 ## 04/12/2026 (version 0.1.8)
 - A **?** button beside Lab's tabs opens the help for the tab you are on.
 <!-- staff -->

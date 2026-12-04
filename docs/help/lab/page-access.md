@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-The **Page Access** tab chooses which roles can see the other tabs of Lab (for now only Overview). Developers, administrators, facility managers and facility staff always see every tab.
+The **Page Access** tab chooses which roles can see each of Lab's tabs. Developers, administrators, facility managers and facility staff always see every tab. A tab with no role ticked is seen only by them.
 
 ## Choose who sees a tab {#choose}
 1. Open **Lab**, then **Page Access**. (Steps 3 and 4 are for developers and administrators.)
@@ -18,9 +18,6 @@ The **Page Access** tab chooses which roles can see the other tabs of Lab (for n
 
 ## Sorting the table {#sorting}
 Every column heading has two buttons: ascending and descending. Press the active button again to return to the usual order. Sorting a role column groups the ticked and unticked rows. Your choice is kept for next time.
-
-## Which tab opens {#which-tab}
-Lab does not yet remember which tab you had open. After you leave or reload, it opens on Overview, so choose Page Access again.
 
 ## If something goes wrong {#problems}
 - A red message replaces the table: reload the page. Ticks you had not saved are lost.

@@ -5,13 +5,16 @@ updated: 04/12/2026
 ---
 
 ## Where are equipment, PUCKs and chemicals? {#where-are-things}
-They are not in Lab yet. The module is still being built.
+Their tabs are in Lab, but nothing can be recorded in them yet.
 
-## The Overview tab says "No things yet." Is something wrong? {#empty}
+## A tab says "Not available yet." Is something wrong? {#empty}
 No. That is expected for now.
 
 ## I cannot see Lab at all. What do I do? {#no-lab}
 Ask facility staff. Your account has to be given the module.
+
+## Lab says I don't have access to any tab. {#no-tab}
+Your role has not been given a Lab tab. Ask facility staff. Reload first, in case the list of allowed tabs could not be read.
 
 <!-- staff -->
 ## I ticked a role, but that person still cannot see Lab. Why? {#role-ticked}
