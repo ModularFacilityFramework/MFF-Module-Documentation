@@ -14,7 +14,7 @@ Overview has no real content yet, so this is what you should expect to see. You 
 None of your roles has been given a Bookings tab. If you think you should have access, ask facility staff.
 
 ## Where do I find Bookings? {#where-is-it}
-In the menu on the left, and as a tab on the Dashboard. If you see neither, ask facility staff.
+In the MFF menu. If you do not see it, ask facility staff.
 
 ## Does MFF remember where I was? {#remember}
 Yes. It remembers the Bookings tab you last used and how you sorted tables.

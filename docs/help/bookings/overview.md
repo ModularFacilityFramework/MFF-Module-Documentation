@@ -7,10 +7,7 @@ updated: 04/12/2026
 Bookings is the MFF module for booking facility instruments. **Booking is not available yet:** you cannot see instruments, make a booking or change one here. This help describes what is on screen today.
 
 ## Where to find it {#where}
-- **Bookings** in the menu on the left (icon "Bk").
-- The **Bookings** tab on the Dashboard.
-
-Both show the same screens. MFF remembers which Bookings tab you last used.
+Choose **Bookings** in the MFF menu (icon "Bk"). MFF remembers which Bookings tab you last used.
 
 ## Getting help {#help}
 Open the **Help** tab, or press a **?** on a Bookings screen to read about it beside your work.
