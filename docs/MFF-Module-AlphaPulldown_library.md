@@ -1,6 +1,6 @@
 # MFF-Module-AlphaPulldown: shared proteome and feature library
 
-One copy of every UniProt proteome and of the features built from it, shared by all MFF-core users, documented so a job's methods can be written from it. Folder: Setup field "Library folder" (staff only; suggested /absolute/path/to/alphapulldown_library/) plus a "feature set tag".
+One copy of every UniProt proteome and of the features built from it, shared by all MFF-core users, documented so a job's methods can be written from it. Folder: one folder shared by all users, set by staff in Setup (`library_dir`, "Library folder"), for example `/absolute/path/to/alphapulldown_library/` plus a "feature set tag".
 
 ## Layout
 <library>/README.txt
