@@ -19,8 +19,7 @@ None of the variables below are declared `"required": true` in the manifest - th
 | `SLURM_ADMIN_USER` | `root` | OS user the node-recovery resume command runs as, via local `sudo -u` - see "Node recovery" below. Set to a dedicated non-root Slurm operator account instead if preferred, or `""` (empty) to run as the backend's own OS user with no sudo hop at all |
 | `SLURM_BIN_SACCTMGR` | `sacctmgr` | Override if not on PATH - used by the external API's Slurm-access gate (see below) |
 | `SLURM_BIN_SACCT` | `sacct` | Override if not on PATH - used by the external API's job-status route |
-| `SLURM_BIN_SBATCH` | `sbatch` | Override if not on PATH - used by the external API's job-submission route |
-| `SLURM_BIN_SCANCEL` | `scancel` | Override if not on PATH - used by the external API's job-cancel route |
+| `SLURM_BIN_SCANCEL` | `scancel` | Override if not on PATH - used only to cancel jobs queued by a version before 0.1.62 |
 | `SLURM_RESTART_MUNGE_CMD` | `sudo -n systemctl restart munge` | Command run over SSH on a node by Recover to restart munge |
 | `SLURM_ENABLE_NODE_CMD` | `sudo -n systemctl enable slurmd` | Command run over SSH on a node by Recover to enable slurmd at boot |
 | `SLURM_SLURMD_LOG_PATH` | `/var/log/slurm/slurmd.log` | Path on a node whose tail Recover reads when the node is still unhealthy |
@@ -61,8 +60,9 @@ Module version 0.1.37 (Allocations changes in 0.1.38 and 0.1.39; `gpu-capacity` 
   a local `sudo -u` - which needs a sudo rule
   (see the internal notes). Detection/stats need none of this (those are
   reads).
+- **Install what lets it run jobs as the user.** `POST /external/jobs` needs a one-time set-up on the server; the steps are in `launcher/README.md` in the module's repository. Until they are done no job can be submitted.
 
-Both of the above are the cluster administrator's responsibility, set up
+All of the above are the cluster administrator's responsibility, set up
 directly on the Slurm hosts - not something this repo can orchestrate (same
 reasoning as `docs/MFF-Module-template_install.md`'s "no install script" section: infrastructure
 provisioning belongs to whoever owns that infrastructure, not to code that
@@ -286,7 +286,7 @@ rather than assume a thrown exception ever happens on their end.
 ### Access gate
 
 Every route below requires (in order):
-Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections. `POST /jobs` has a further rule on which modules may call it and from which folders, given in its section; a direct call is refused.
+Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections. `POST /jobs` has a further rule on which modules may call it and from which folders, given in its section; a direct call is refused. `GET /account` needs only a valid session.
 
 1. A valid mff-core session (`coreApi.authenticateToken` - the usual
    bearer-token check).
@@ -344,7 +344,7 @@ Added in module version 0.1.46, for the local AI's tools; any module that lists 
 
 **What a normal user never gets:** another person's job, any host name except the node(s) of their own RUNNING job, a node's state reason, or the AI card (`gpus` counts only `gres/gpu`, never `gres/aicard`). A pending reason is cut to its leading code word (for example `ReqNodeNotAvail`), because the full text can name nodes. From these three views, **nobody** gets working directories, scripts, command lines, environment, addresses, configuration, logs or limits (this is about these views only, not the whole external API: see `GET /my-gpu-limit`). Partition names are shown to everyone, as configured in Slurm.
 
-**`GET /queue[?scope=own|all]`** (default `own`: the caller's own jobs; `all` is staff only). A job is the caller's own when its Slurm user name equals their MFF user name (any case), and this module has not recorded it as submitted by another MFF user. Jobs sent through `POST /external/jobs` normally do **not** appear in the sender's own `/queue` or `/job-state`; the sender reads them with `GET /jobs/:jobId`. The same definition of "own" applies to `/job-state`. (`scope=all`, and staff using `/job-state` without a scope, still see every job.)
+**`GET /queue[?scope=own|all]`** (default `own`: the caller's own jobs; `all` is staff only). A job is the caller's own when its Slurm user name equals their MFF user name (any case), and this module has not recorded it as submitted by another MFF user. The same definition of "own" applies to `/job-state`. Jobs sent through `POST /external/jobs` (0.1.62 on) run under the sender's own name, so they appear here. (`scope=all`, and staff using `/job-state` without a scope, still see every job.)
 Response: `{ scope, totals: { running, pending }, jobs: [...], generatedAt }`. `totals` count the whole cluster and name nobody. Each job: `jobId`, `arrayJobId`, `arrayTaskId` (both null unless an array job), `arrayTasks` (the waiting task range of a pending array, such as "1-5", else null), `name`, `state`, `reason`, `partition`, `gpus`, `cpus`, `memMb`, `submittedAt`, `startedAt` (epoch seconds; null while pending), `timeLimitMin` (null = no limit), `nodes` (Slurm node list string or null; a normal user sees it only for their own running job). With `scope=all`, staff also get `user` and `account` on each job, `nodes` for every job, and the full pending reason text. The queue is what `squeue` shows: jobs that finished some minutes ago are gone (use `/job-state`).
 
 **`GET /job-state/:jobId[?scope=own]`** (`123`, or `123_4` for one array task). From `sacct`, so command-line and finished jobs are included. Response: `{ jobId, state, reason, exitCode, submittedAt, startedAt, endedAt }`; `exitCode` is null until the job has finished; times are epoch seconds or null. Staff may ask for any job. A normal user may ask only for their own: another user's job and a job that does not exist give the same `404 { "error": "Unknown job", "message": "There is no job <id> that you can see." }`. A bare array id returns the task whose own job id is that number; use `123_4` for a given task. With `scope=own` every caller, staff included, is answered like an ordinary user: only their own job, with the reason cut to its code word; anything else gets the same neutral `404`. Without it, behaviour is as described above (staff may ask for any job). (This is separate from `GET /jobs/:jobId`, which covers only jobs submitted through this API.)
@@ -372,6 +372,18 @@ side. `gpuMemoryGB` is `null` until an admin enters that model's memory
 size on the Job Profiles tab (table
 `slurm_gpu_model`) - Slurm itself never reports GPU memory size anywhere.
 
+### Running as the user (0.1.62 on)
+
+A job sent through `POST /jobs` is submitted, and cancelled, as the server account whose name is **exactly** the sender's MFF user name, never as MFF's backend. Slurm therefore charges it to that user's own association and applies their own limits, and the script sees that account's home, login profile and file permissions, not MFF's environment.
+
+An account is used only if it exists, is not root, a system account or an administrator account, is allowed by the server's set-up, and its owner has opted in once with the command MFF shows (SLURM Monitor, **My account** tab, and in the refusal message). Renaming an MFF user needs a new opt-in.
+
+The module gives the account the access it needs to the job folder (for an AlphaPulldown run, also to that project's `features` folder). Folder permissions: see the internal notes.
+
+### `GET /account`
+
+Whether the calling user's jobs can run: `{ username, state, message, command }`. `state` is `linked`, `not_linked` (`command` is what the user runs once; null while someone views as them), `not_allowed`, `no_unix_account` or `unavailable`. The module's own page uses the same answer at `GET /my-account`.
+
 ### `POST /jobs`
 
 Submits a job on the calling user's behalf. Body:
@@ -383,7 +395,7 @@ Submits a job on the calling user's behalf. Body:
 }
 ```
 
-**This module never creates or writes anything in `workDir`, and never reads a file's content there.** The caller prepares it, with a `submit.sh` and the job's input files, and every compute node must be able to read it. The module does check it (below), then passes it to `sbatch --chdir`.
+**This module creates no file in `workDir` and reads no file's content there.** The caller prepares it, with a `submit.sh` and the job's input files, and every compute node must see it. The module checks it (below), gives the user's account access to it ("Running as the user"), and submits from it. The caller keeps ownership of what it created and must not change permissions in the folder after submitting. Because the job can write there, a caller must treat everything in the folder as the user's own input: never follow a link out of it, never execute or deserialise a file from it.
 
 **Who may submit, and from where (as of 0.1.61).** This route accepts only calls that core marks as delegated (`callModule` or `callModuleAsUser`, with `slurm` in the caller's `requires`) by these modules, each only from its own folder inside the submitting user's core workspace: `abcfold` from `module-ABCFold/...`, `alphapulldown` from `module-AlphaPulldown/...`. The list is fixed in `backend/services/slurmWorkDir.js`. Paths are compared after resolving symlinks; the module's own base folder must not be a link; `submit.sh` must be an ordinary file; `slurm.out` and `slurm.err`, if present, must be ordinary files. A direct call, also by staff, or any other module gets `403` with `reason: "caller_not_allowed"`; other refusals are `workdir_not_allowed` (403, the same for a missing folder and one elsewhere), `no_workspace` (403, or 503 on a core without workspaces), `bad_script` and `bad_output_file` (400). Nothing is submitted. Status and cancel are unchanged.
 
@@ -393,7 +405,7 @@ regardless of what the submitted script itself does or doesn't set, so
 whoever owns `workDir` always knows exactly where to find them. Response:
 `{ "jobId": 12345 }`. Every submission is recorded in `slurm_submitted_job`
 (who submitted it, the `workDir` string it was given) - audit/ownership
-metadata only, never read back off disk by this module.
+metadata only, never read back off disk by this module. 0.1.62 adds the column `run_as` to `slurm_submitted_job` and the table `slurm_account_link` (one code per MFF user). Both are made by Update's schema step.
 
 **This module provides no file-listing/download routes** - it never reads a file's content in
 `workDir`, so it can't serve any back either. Whoever
@@ -401,6 +413,8 @@ provisions `workDir` (core) owns serving its contents to a caller, if
 that's needed.
 
 **Bad requests (as of 0.1.52).** The route parses the JSON body itself if nothing else has. A request with no usable body gets `400 { error: "Failed to submit job", reason, message }` and nothing is submitted: `no_body` (none, not sent as `Content-Type: application/json`, empty, or not an object), `bad_body` (not readable as JSON; the status can also be another 4xx from the parser, such as 413), `bad_work_dir` (`workDir` missing, blank or not text), `bad_job_name` (`jobName` given but not text). `message` says what Content-Type and Content-Length arrived. With core's `callModule` the body goes in `opts.body`. A failure of `sbatch` is `400 { error, message }` with no `reason`.
+
+**Refusals about the account (0.1.62 on)**, all `{ error: "Failed to submit job", reason, message }`, nothing submitted: `403` `no_unix_account`, `account_not_allowed`, `account_not_linked` (the `message` holds the command; show it unchanged, with its line breaks, selectable); `503` `launcher_unavailable`, `launcher_outdated`, `launcher_config`, `launcher_error`, `no_folder_access`, `workdir_permissions`. **`409` `slurm_timeout`**: Slurm gave no answer in time and the job **may be queued**: never resend it by itself.
 
 **A queued job is never reported as failed (as of 0.1.53).** Once `sbatch` has queued the job the answer is `200 { jobId }`. If the module cannot save its record within 5 seconds, the answer is `200 { jobId, recorded: false, warning }`: the job is queued, so do not submit it again. The module logs every value of the row, holds the record in memory and keeps trying to save it; meanwhile status, cancel and the ownership rule of the read-only views use the held record. If the backend restarts before it is saved, `GET /jobs/:jobId` and cancel answer `404 Unknown job` for that job.
 
@@ -415,8 +429,9 @@ submitted through this API at all.
 
 ### `POST /jobs/:jobId/cancel`
 
-Cancels a previously-submitted job by running `scancel <jobId>` (binary
-overridable via `SLURM_BIN_SCANCEL`). No request body. Same access checks,
+Cancels a previously-submitted job, as the account it runs as (also when
+an administrator cancels it). A job queued by a version before 0.1.62 is
+cancelled directly. No request body. Same access checks,
 in the same order, as `GET /jobs/:jobId`: valid session, then the Slurm
 access gate (`403 { error: 'No Slurm access', ... }`), then ownership -
 the job's original submitter or an mff-core admin (`403 { error: 'Not your
@@ -432,6 +447,6 @@ submitted through this API.
   "<state>" }`, and `scancel` is not run.
 - `scancel` (or the preceding `sacct` state lookup) fails:
   `502 { "error": "Failed to cancel job", "message": "..." }`.
+- The sender's account can no longer be used (not opted in, renamed, not allowed): `403` or `503` with `reason` and `message` as for `POST /jobs`.
 
-No filesystem access is involved, consistent with this module never
-writing in `workDir` or reading a file's content there.
+No filesystem access is involved.

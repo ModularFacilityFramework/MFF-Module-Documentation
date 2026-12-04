@@ -17,7 +17,7 @@ You can log in to MFF but you have no account on the cluster yet. Ask facility s
 You are known to the cluster but cannot send jobs. Ask facility staff.
 
 ## Why do I not see a tab? {#faq-tabs}
-Tabs are shown by role. "You don't have access to any tab in this module" means none has been given to your role.
+Tabs are shown by role. **My account** is always there; the others are given to roles by a facility administrator.
 
 ## It says server information needs access {#faq-access}
 You need access to the SLURM Monitor module, or a facility staff role. Ask facility staff.
@@ -27,3 +27,9 @@ Press **Refresh**. The page does not update by itself.
 
 ## Can I cancel a job here? {#faq-cancel}
 No. Use the tool that started the job, or ask facility staff.
+
+## My job is waiting and mentions my server account {#faq-account}
+Jobs run under your own account on the server, which you switch on once. Open **My account** and follow the steps there.
+
+## A job says it may or may not have been sent {#faq-maybe-sent}
+The cluster did not answer in time. Look for the job in the queue before you send it again.
