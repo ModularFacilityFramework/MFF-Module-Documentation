@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.39)
+- Setup shows the RockMaker users page only to administrators, and the Scoring page is read-only for those who may not change it.
+
 ## 04/12/2026 (version 0.1.38)
 - "?" icons and field tips on CrystalEye's screens.
 - Plate links shows every plate to facility managers and administrators.

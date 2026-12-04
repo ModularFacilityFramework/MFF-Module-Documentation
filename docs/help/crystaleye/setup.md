@@ -26,7 +26,7 @@ Links RockMaker plates to MFF projects, so that they appear in the project. A pl
 - One folder link can hold at most 5000 plates.
 
 ## Scoring {#scoring}
-One scoring setup, shared by everyone and by the CrystalEye desktop program. Facility managers and administrators may change it.
+One scoring setup, shared by everyone and by the CrystalEye desktop program. Facility managers and administrators may change it. Others see it read-only, without the Save buttons.
 
 - **Score list**: a description and colour for each score 0 to 9. These colours mark single scores; the plate map colours are fixed.
 - **Colour threshold**: drops below this value are not coloured on the plate map.
@@ -35,7 +35,7 @@ One scoring setup, shared by everyone and by the CrystalEye desktop program. Fac
 Press **Save** to apply. **Discard changes** drops your edits, and **Use the built-in values** fills in the standard setup (press Save to keep it). Unsaved edits are kept until you save or discard them. If someone else saved meanwhile, you are asked whether to show theirs or keep yours.
 
 ## RockMaker users {#rockmaker-users}
-For administrators. Use this when a person sees no plates because MFF has not matched them to their RockMaker user.
+For administrators; other staff do not see this page. Use this when a person sees no plates because MFF has not matched them to their RockMaker user.
 
 1. Find the person (use **Search users**).
 2. Type their RockMaker user name and press **Save** on that row.
