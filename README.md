@@ -84,7 +84,7 @@ Do not rename or delete a document without checking who refers to it: other repo
 | [`MFF-Module-AI_identity.md`](docs/MFF-Module-AI_identity.md) | AI module — who the AI is (Setup → Identity) |
 | [`MFF-Module-AlphaPulldown_overview.md`](docs/MFF-Module-AlphaPulldown_overview.md) | AlphaPulldown module (`alphapulldown`) — overview |
 | [`MFF-Module-AlphaPulldown_library.md`](docs/MFF-Module-AlphaPulldown_library.md) | AlphaPulldown module — shared proteome and feature library |
-| [`MFF-Module-AlphaPulldown_target.md`](docs/MFF-Module-AlphaPulldown_target.md) | AlphaPulldown module — Target tab |
+| [`MFF-Module-AlphaPulldown_target.md`](docs/MFF-Module-AlphaPulldown_target.md) | AlphaPulldown module — Bait tab (file name keeps "target") |
 | [`MFF-Module-CryoEM_ai-routes.md`](docs/MFF-Module-CryoEM_ai-routes.md) | CryoEM module: routes for the AI module |
 | [`MFF-Module-CryoEM_cryosparc.md`](docs/MFF-Module-CryoEM_cryosparc.md) | CryoEM module: the cryoSPARC page |
 | [`MFF-Module-CryoEM_cryosparc-export.md`](docs/MFF-Module-CryoEM_cryosparc-export.md) | CryoEM module: Export to cryoSPARC |

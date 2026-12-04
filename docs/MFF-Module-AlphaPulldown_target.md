@@ -1,10 +1,17 @@
-# MFF-Module-AlphaPulldown: Target tab
+# MFF-Module-AlphaPulldown: Bait tab
 
-Step 1 of the new workflow (Target -> Baits -> pairing -> prediction -> ranked summary). The Target tab defines the protein or complex a target is about. It is saved as a draft at any time (valid or not) and confirmed explicitly. The Baits tab exists but is locked until the selected target is confirmed. Baits, pairing and prediction are not built yet.
+Module `alphapulldown` 0.1.35. Step 1 of the new workflow (Bait -> Candidates -> pairing -> prediction -> ranked summary). The Bait tab defines the protein or complex the bait is. It is saved as a draft at any time (valid or not) and confirmed explicitly. The Candidates tab exists but is locked until the selected bait is confirmed. Candidates, pairing and prediction are not built yet.
 
-Targets belong to a Science project, the open tab of core's ProjectTabs; a project holds one or many targets. A target selector under the project tabs switches target; "+ New target" starts a blank draft; "Delete target" removes the target, its chains and events, its line on the project page and, if the caller loaded the model, its model file. Who may see a target is who may see its project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any target of the project (the target shows who made it). Model files are written to the workspace of whoever loads them.
+**Naming (from 03/12/2026, module 0.1.35).** In a pulldown the protein of interest is the **bait** and the list screened against it is the **candidates** (Yu et al. 2023; Molodenskiy et al. 2025). What was called "Target" is now **Bait** (the tab, the selector, the button texts, the "bait chains"). What was called "Baits" (the proteins picked from the bait's genome) is now **Candidates**. This file keeps its name, `MFF-Module-AlphaPulldown_target.md`. In code and storage the Bait is still called "target" and the Candidates tab "baits", because renaming them would need migrations and would lose saved selections. These stay as they are:
+- the tab keys `target` and `baits` (also the page-access keys);
+- the tables `alphapulldown_targets`, `alphapulldown_target_chains` and `alphapulldown_target_events`;
+- the routes `/targets/...` and `/target/genomes`;
+- the Science item type `target` (project items for baits are now titled "Bait: <name>");
+- the workspace folder `P<n>/targets/T<id>/`.
 
-Words: target = the protein or complex of interest (one or more chains). Genome = the UniProt proteome the target comes from (the baits will later be picked from it).
+Baits belong to a Science project, the open tab of core's ProjectTabs; a project holds one or many baits. A bait selector under the project tabs switches bait; "+ New bait" starts a blank draft; "Delete bait" removes the bait, its chains and events, its line on the project page and, if the caller loaded the model, its model file. Who may see a bait is who may see its project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any bait of the project (the bait shows who made it). Model files are written to the workspace of whoever loads them.
+
+Words: bait = the protein or complex of interest (one or more chains). Candidates = the proteins screened against the bait, picked later from its genome. Genome = the UniProt proteome the bait comes from (the candidates will later be picked from it).
 
 ## Chains
 - One chain or many (max 20), each with a copy number (1-24) and a name (letters, digits, . _ -; made unique).
@@ -19,27 +26,27 @@ Words: target = the protein or complex of interest (one or more chains). Genome 
 - Results: matched, not_matched, not_checked, each with a basis and a sentence.
 
 ## Chimera
-A complex with two or more different chain sequences is chimeric when any chain is not confirmed in the genome. It can still be confirmed, but only after the user acknowledges a clear warning ("a huge grain of salt"). The warning text, the named chains, the user and the time are stored with the target. A single chain or a homo-oligomer is never chimeric (it may still be unchecked).
+A complex with two or more different chain sequences is chimeric when any chain is not confirmed in the genome. It can still be confirmed, but only after the user acknowledges a clear warning ("a huge grain of salt"). The warning text, the named chains, the user and the time are stored with the bait. A single chain or a homo-oligomer is never chimeric (it may still be unchecked).
 
 ## 3D model (optional)
 - Sources: PDB entry (files.rcsb.org, mmCIF), AlphaFold DB (alphafold.ebi.ac.uk, by UniProt accession), a model predicted with ABCFold (uploaded; picking directly from ABCFold jobs waits for an ABCFold API), or any mmCIF/PDB upload.
-- The file is read (mmCIF via the ciftools library, PDB via a small reader), its protein chains' sequences are extracted and matched to the target's chains (identical / chain is part of the model chain / model chain shorter / similar / none, with identity and coverage). A fetched or uploaded model becomes the selected model; the user checks the match and accepts it, or removes it.
-- Stored in the user's workspace at module-AlphaPulldown/P<n>/targets/T<id>/model.cif|pdb, with SHA-256, size, source, id, version (AlphaFold DB: v<n>; PDB: last revision date), and fetch date. It is not used for folding (target and baits are co-folded).
+- The file is read (mmCIF via the ciftools library, PDB via a small reader), its protein chains' sequences are extracted and matched to the bait's chains (identical / chain is part of the model chain / model chain shorter / similar / none, with identity and coverage). A fetched or uploaded model becomes the selected model; the user checks the match and accepts it, or removes it.
+- Stored in the user's workspace at module-AlphaPulldown/P<n>/targets/T<id>/model.cif|pdb, with SHA-256, size, source, id, version (AlphaFold DB: v<n>; PDB: last revision date), and fetch date. It is not used for folding (bait and candidates are co-folded).
 
 ## Confirming
-Needs: at least one chain, a genome, and acceptance of the model if one is loaded. All chains are re-checked first. Changing the chains or genome of a confirmed target, or its model, reopens it as a draft and clears the chimera acknowledgement; a rename does not.
+Needs: at least one chain, a genome, and acceptance of the model if one is loaded. All chains are re-checked first. Changing the chains or genome of a confirmed bait, or its model, reopens it as a draft and clears the chimera acknowledgement; a rename does not.
 
 ## Who sees it
-Who may see a target is who may see its Science project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any target of the project (the target shows who made it).
+Who may see a bait is who may see its Science project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any bait of the project (the bait shows who made it).
 
 ## Record for the methods
 The tab shows a methods paragraph built from what was recorded (UniProt accessions with release and date, sequence edits, genome and assembly, which chains were confirmed, chimera acknowledgement, model source/id/version/date, confirmation date) and a history. Unrecorded facts are left out, never guessed. Events table: saved, checked_against_genome, reopened, chimera_acknowledged, confirmed, model_loaded, model_accepted, model_removed.
 
 ## API (under /api/alphapulldown)
-In `/projects/:id/...`, `:id` is the Science project id.
+In `/projects/:id/...`, `:id` is the Science project id. The routes keep the name "targets"; they are the Bait's routes.
 
-- `GET /projects/:id/targets` — list the project's targets, with `readOnly` and `chimeraWarning`
-- `POST /projects/:id/targets` — create a target (201)
+- `GET /projects/:id/targets` — list the project's baits, with `readOnly` and `chimeraWarning`
+- `POST /projects/:id/targets` — create a bait (201)
 - `GET`, `PUT`, `DELETE /targets/:tid`
 - `POST /targets/:tid/validate`
 - `POST /targets/:tid/confirm` (`{ acknowledgeChimera }`)
@@ -50,9 +57,10 @@ In `/projects/:id/...`, `:id` is the Science project id.
 - `GET /uniprot/entry/:accession`
 - `GET /target/genomes?q=`
 
-Access follows the target's Science project: see "Who sees it".
+Access follows the bait's Science project: see "Who sees it".
 
 ## Tables (schema.sql)
+The tables keep the name "target" (see "Naming" above); each holds the Bait's data.
 alphapulldown_targets (many rows per project: plain index `idx_target_project`, no longer UNIQUE), alphapulldown_target_chains, alphapulldown_target_events.
 
 **Deployment caveat:** core only adds tables and columns, so a deployment that already created `alphapulldown_targets` keeps the old UNIQUE key on `project_id` (one target per project) until that table is dropped and recreated.
