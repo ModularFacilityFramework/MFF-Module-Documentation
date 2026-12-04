@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.112)
+- A job that Slurm did not answer for is no longer sent again by itself.
+- ABCFold now says when job files cannot be read or removed.
+
 ## 04/12/2026 (version 0.1.110)
 - The job script is built from the form and can no longer be edited.
 - A custom template must be a file in your own workspace.

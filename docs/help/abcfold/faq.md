@@ -32,3 +32,9 @@ Jobs made before projects existed are under "Project template" in the Project pi
 
 ## Can other people see my jobs? {#who-sees}
 In ABCFold only you see your jobs. Their number, name and status appear as items in the Science project.
+
+## It says the job may or may not be in the queue {#maybe-queued}
+Slurm did not answer when the job was sent, so ABCFold does not know whether it was accepted and does not send it again. Check your jobs in the Slurm queue first. If it is not there, press **Resubmit**. Do not Resubmit or Delete while the job is still in the queue or running.
+
+## Some files cannot be read or removed {#unreadable}
+Now and then a program makes a file or folder that only you can open. It is then left out of **Files** and **Download all**, and **Delete** or **Resubmit** may say the job folder could not be removed. Remove or change it yourself in your workspace, in module-ABCFold, then try again.
