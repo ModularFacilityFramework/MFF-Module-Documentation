@@ -35,6 +35,8 @@ Only one of your jobs is with the cluster at a time. Others wait in your queue a
 - **Clone**: copies the settings into a new job. The old job is kept.
 - **Delete**: removes the job and its files. You are asked to confirm.
 
+You see **Resubmit**, **Edit** and **Clone** only if you have the **Run** tab, and **Go to Setup** only if you have the **Setup** tab.
+
 Download anything you want to keep before you use Resubmit, Rerun or Delete.
 
 ## If something goes wrong {#problems}

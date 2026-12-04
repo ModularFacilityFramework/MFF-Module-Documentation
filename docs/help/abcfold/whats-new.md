@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.109)
+- Help on the page: "?" icons and short tips on fields.
+- Buttons that lead to a tab you do not have are no longer shown.
+
 ## 03/12/2026 (version 0.1.107)
 - New look that matches the rest of MFF.
 

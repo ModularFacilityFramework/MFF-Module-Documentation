@@ -18,6 +18,9 @@ updated: 04/12/2026
 - default_time: Longest time a job may run, as hours:minutes:seconds, for example 24:00:00. The job is stopped after that.
 - default_mmseqs2: New jobs start with MMseqs2 ticked. It sends sequences to the public ColabFold service.
 - default_templates: New jobs start with Use templates ticked.
+- account: The account your jobs are charged to on the cluster. It comes from your MFF account and cannot be changed here.
+- email: Where the cluster writes to you. It comes from your MFF account and cannot be changed here.
+- workspace_dir: Your own storage folder, where job files are kept. It is set for you and cannot be changed here.
 
 ## run
 - job_name: A name to recognise the job. Spaces and special characters are cleaned up when the job runs.
