@@ -5,7 +5,7 @@ updated: 04/12/2026
 ---
 
 ## Can I run a pulldown yet? {#can-i-run}
-No. You can get proteomes and define and confirm a bait. Candidates, the screen itself and the results are still being built.
+No. You can get proteomes, define and confirm a bait and pick candidates. The screen itself and the results are still being built.
 
 ## Should I take all proteins or only reviewed ones? {#all-or-reviewed}
 You do not have to choose when downloading: both are kept. For screening, bacteria and parasites usually need all proteins, because most are unreviewed. For well studied organisms such as human, the reviewed set already has about one protein per gene. The ID card gives advice for each proteome.

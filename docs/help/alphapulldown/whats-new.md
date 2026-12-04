@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026
+- The Candidates tab: narrow the bait's genome to a list of proteins to screen, save and export it.
+
 ## 04/12/2026 (version 0.1.50)
 - New limits: downloads at once and per day, the total length of a bait's sequences, and the size of a 3D model.
 

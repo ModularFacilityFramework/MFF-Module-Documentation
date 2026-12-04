@@ -34,6 +34,14 @@ updated: 04/12/2026
 
 ## baits
 - starting_proteome: The proteins the candidates will be picked from.
+- annotation: Where the gene positions and protein annotation came from.
+- filters: A protein must pass every filter that is switched on.
+- operon_gap: The most bases allowed between two neighbouring genes of one predicted operon.
+- reviewed_only: Keep only entries checked by UniProt curators (Swiss-Prot).
+- locus_tag: The gene's systematic name in the genome annotation.
+- position: Where the gene is, its strand, and how far it is from the bait gene.
+- why: The filter or action that put this protein in the list.
+- save: Keeps the list and its filter settings for this bait.
 
 ## setup
 - env_manager: How the software environment is started.
