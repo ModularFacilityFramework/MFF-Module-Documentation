@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.11)
+- One search now covers the help of every part of MFF you use, and the facility's articles.
+- Articles also appear in the Help of the modules they are about, with a preview while writing.
+- New CryoEM reference tab: magnifications with hole sizes, and session outcomes.
+
 ## 04/12/2026 (version 0.1.9)
 - New: articles written by facility staff, with a list by module and a search.
 - New: "Was this useful?" and "Report a problem" under each article.
