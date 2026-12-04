@@ -135,6 +135,9 @@ Normalized many-to-many between users and roles — `role_id` is a foreign key, 
 - used TINYINT(1) DEFAULT 0
 - created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
+### setup_blocked_usernames
+New in core v0.1.315: the user names administrators have blocked (`docs/MFF-Core_api.md`, "Refused user names").
+
 ### setup_mfa_setup_pending
 - id BIGINT PK
 - user_id BIGINT NOT NULL UNIQUE REFERENCES setup_users(id) ON DELETE CASCADE

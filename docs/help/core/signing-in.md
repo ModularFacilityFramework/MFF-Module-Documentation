@@ -19,4 +19,6 @@ Use the password reset link on the sign-in page. You receive an e-mail.
 ## New accounts {#new}
 A new account may have to be approved by the facility before it works.
 
+Some user names cannot be used, for example the names of system accounts. If you are told so, choose another user name.
+
 There is no help button on the sign-in pages themselves.

@@ -29,6 +29,8 @@ POST /auth/register-mail
 - Same body/behavior as `register-smtp`, but notifies via the local `mail` command instead of SMTP.
 - Response: `{ success: true, message, mfaSetupToken }`
 
+From core v0.1.315 both register routes also refuse system and blocked user names: see "Refused user names" under Users.
+
 Registration checks (both register routes, core v0.1.252): username 3–50 characters; password at least 8 characters with an uppercase letter, a lowercase letter and a digit; first and last name required; a valid e-mail address. Otherwise `400 { success: false, message, fields }`.
 
 Registering with the username or email of a no-login record (both register routes, core v0.1.222):
@@ -120,6 +122,15 @@ POST /users/no-login
 - Body: `username`, `first_name`, `last_name`, `email` (required); `group_id`, `job_position_id`, `university`, `company`, `faculty`, `institute`, `building`, `room`, `phone_number`, `profile_link`, `linkedin_link`, `group_website`, `status` (optional; `status` defaults to `active`).
 - Response: `201 { success, id }`. `400` for bad or missing input, or an unknown group or job position. `409` for a duplicate username or email (compared case-insensitively). `403` for other roles.
 - The account is stored with `account_type` `no_login`, `password_hash` `!no_login`, `registration_pending` 0, no MFA, and one role row `facility_user` (the same as the migrated users).
+
+### Refused user names
+Core v0.1.315. A system account name of the server, or a name on the administrators' blocked list, cannot be used for a login account. Which names count as system accounts: see the internal notes.
+- Refused at: both register routes, `POST /users/no-login`, `create-admin-user.js`, approve, activate, status and `PUT /users/:id` (when the account becomes a usable login), and as a merge-preview blocker.
+- `400` with the reason; `503` if the name cannot be checked.
+- `GET /users/blocked-names` answers `{ names: [{ username, added_by_username, added_at }] }`; `POST /users/blocked-names` with `{ username }`; `DELETE /users/blocked-names/:name`. `developer`, `administrator`.
+- Stored in the new table `setup_blocked_usernames`.
+- `GET /users/linux-accounts` entries may also have `system` (bool) and `refused` (`'system'` or `'blocked'`).
+- No `coreApi` change.
 
 ### Developer accounts and account changes
 Core v0.1.252. This covers every route under `/users/:id` that changes an account (edit, status, approve, reject, activate, workspace storage, delete):
