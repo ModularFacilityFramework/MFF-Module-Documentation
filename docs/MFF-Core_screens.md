@@ -19,7 +19,7 @@ The browser never talks to Nucleo. Every request goes through core, in the name 
 - `page` (optional): one of the module's own `pages`. A user needs it on the Access page. Without it only access to the
   module applies, and core logs a warning.
 - An invalid entry is dropped with a warning. A second entry for the same `app` is ignored.
-- `nucleoScreens` must list every screen the program includes or opens: each is fetched and asked under its own name.
+- `nucleoScreens` must list both the window and every screen it includes or opens. Since core v0.1.292 (not deployed; Nucleo 0.24.0), every request of a window, those of included screens too, is named as the window: core's `/api/screens` routes take `top` for that.
 
 ### Showing a screen
 
