@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Choose which roles can see each Scouteum sub-tab. Staff always see every sub-tab, and only staff see this one.
+Choose which roles can see each Scouteum sub-tab. Staff always see every sub-tab, and only staff see this one. Only developers and administrators can change it; other staff see it read-only, with the note "Read-only - you cannot change page access."
 
 ## What to do {#what-to-do}
 1. Open the **Page Access** sub-tab.
