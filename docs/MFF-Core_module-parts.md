@@ -9,8 +9,8 @@ not `requires`, and gives no right to call the parent.
 
 - The parent's page gets a row of sub-tabs: the parent's own content first, then one for each page or tab of its parts,
   in alphabetical order. The chosen sub-tab is kept per user.
-- A part's tab and menu page with the **same label** are one sub-tab (the menu page's is used, with its `viewer` and
-  `focus` settings). Different labels give two sub-tabs.
+- A part's tab and menu page with the **same label** are one sub-tab (the tab's page is shown, with the `viewer` and
+  `focus` settings of either). Different labels give two sub-tabs.
 - In the left menu a part's entry is indented under the parent's entry and opens inside the parent's page. A hosted
   part has no Dashboard tab of its own. Its old addresses lead to the new place.
 - A menu page registered with `fullscreen` is not put inside the parent.
@@ -30,7 +30,7 @@ A parent has **one** hosting page:
 2. otherwise, if no menu page has it, the parent's first dashboard tab;
 3. otherwise a menu page with `hostsParts: true`, or else the first menu page.
 
-From core v0.1.312, when a parent's `hostsParts` menu page matches one of its tabs (same label), the two are one page and the parts are hosted on the tab (`MFF-Core_module-core-api.md`, "One module page").
+From core v0.1.312, when a parent's `hostsParts` menu page matches one of its tabs, the two are one page and the parts are hosted on the tab (`MFF-Core_module-core-api.md`, "One module page").
 
 So a menu page flagged `hostsParts` wins over an unflagged dashboard tab that it does not match. If both are flagged, the dashboard tab is
 used. A parent with a single page needs nothing.

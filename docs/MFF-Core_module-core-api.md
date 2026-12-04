@@ -438,7 +438,7 @@ Only regular `*.md` files up to 2 MB directly in the folder are offered: no sub-
 
 Modules need no code for the Help tab: write `docs/help/<module id>/` (send the text to `mff-docs`) and the tab appears. Format: `docs/help/README.md`.
 
-- **Help tab:** last in the Dashboard tab row for the module shown. A menu page gets a 30 px row `[page | Help]` (its `ProjectTabs` picker moves into that row). A hosting menu page gets Help at the end of its sub-tab row. The page stays mounted underneath. It opens at the page named after the registered tab key, else `overview`.
+- **Help tab:** last in the Dashboard tab row for the module shown, on a menu page too. A hosting menu page gets Help at the end of its sub-tab row. The page stays mounted underneath. It opens at the page named after the registered tab key, else `overview`.
 - **`coreApi.ui.HelpIcon`:** `<HelpIcon module="lab" page="benches" anchor="booking" label="Booking" />` is a "?" next to a title or section heading. It opens a side panel at that page and anchor. `page` defaults to `overview`; `anchor` and `label` are optional. It draws nothing while there is no such page, so it can be placed before the text is written.
 - **`coreApi.ui.HelpTip`:** `<HelpTip module="lab" tab="benches" tipKey="bench_id" anchor="booking">Bench</HelpTip>` is a hover or focus tip from `tips.md` (`## benches`, else `## common`); "More" opens page `<tab>` (at `anchor`). Without children it draws a small "i". Without a tip it draws the children unchanged. In a column header give `SortHeader` a `label`: `<coreApi.ui.SortHeader table={t} column="bench" label="Bench"><HelpTip ...>Bench</HelpTip></coreApi.ui.SortHeader>`.
 - **`coreApi.openHelp(module, page, anchor)`:** opens the panel from code.
@@ -658,7 +658,7 @@ Core v0.1.211. One module owns projects (Science); the others never import it.
 **Every project module (v0.1.227):** put `coreApi.ui.ProjectTabs` at the top of its page, show the content of `selection.projectId`, create new items in that project only when `selection.canCreate` (wrap the forms in `coreApi.ui.ProjectTask`), and keep its own server checks. The lock in the browser is a screen aid only: the module's server must check `coreApi.projects`.
 
 **`<coreApi.ui.ProjectTabs rememberAs moduleId value onChange children />`.** Since core v0.1.275 this is a **picker**, no longer one tab per project. It is a button showing the chosen project (for example "P-0107 Apoferritin ▾"). Its list holds: "Project template" first, then the person's own and shared projects (read-only ones marked), Archived, and for administrators and developers everyone's projects; a search box; and "+ New project" when they may create (the new project is selected). The props, the selection and the page state are unchanged.
-- Where it sits: in the Dashboard's tab row (the project picker is on the right of that row); on a `registerMenuPage` page it has a 30 px row of its own; in Focus mode it is hidden.
+- Where it sits: at the right end of the Dashboard tab row, on a menu page too; in Focus mode it is hidden.
 - Module tests that looked for a project's `role=tab` must use the button named "Project" instead.
 - Older text below that says "tab" for a project means a choice in this list.
 - `rememberAs` (required): page-state key `moduleId.page`. The chosen tab is saved per user, only when the person chooses one.
@@ -805,9 +805,10 @@ Modules take colours and sizes from core and **never write hex colours** of thei
 - `focus: true`: the page can go into Focus mode.
 - `viewer: true`: no padding around the page, and Focus mode is on for it.
 
-**One module page (core v0.1.312).** Modules need no change.
-- A `registerDashboardTab` and a `registerMenuPage` of the same module with the same label (case-insensitive, a leading emoji ignored) are **one** page: one left-menu entry and the same content both ways, child sub-tabs included. The tab's component is shown, or the menu page's when only the menu page has `hostsParts`. `focus` or `viewer` set on either counts for both.
-- Every menu page that is not `fullscreen` is drawn under the Dashboard tab row at its own path, with the module's tab selected; a menu page with no matching tab has a tab of its own only while it is open. It receives the `userData` prop. Its `?query` is its own (core consumes `?tab=` only on `/dashboard`). `fullscreen` pages are unchanged.
+**One module page (core v0.1.312; enforced as described here from v0.1.313).** Modules need no change.
+- A menu page is the same page as the module's Dashboard tab when they have the same label (case-insensitive, a leading emoji ignored), else the same key, else when the module registers exactly one tab and one menu page (not with `underModule`, not guarded by a different `pageKey`). They are **one** page: one menu entry and the same content both ways, child sub-tabs included. The tab's page is shown, whatever component the menu page was given (the menu page's only when it alone has `hostsParts`), under the tab's name. `focus` or `viewer` set on either counts for both.
+- Every menu page is drawn under the Dashboard tab row at its own path, with the module's tab selected; a menu page with no matching tab has a tab of its own only while it is open. It receives the `userData` prop. Its `?query` is its own (core consumes `?tab=` only on `/dashboard`).
+- `fullscreen` does not leave the shell: it means `viewer: true` (no padding, Focus mode).
 - A parent whose `hostsParts` menu page matches a tab hosts its parts on the tab.
 
 How the layout looks to a user (header, one row of tabs, menu, Focus mode) is in `MFF-Core_module-ui-guide.md`, "Theme and layout (core v0.1.275)".
