@@ -12,14 +12,14 @@ Everything is kept **per financial year**. A financial year is the academic year
 
 | Tab | What it is for |
 |---|---|
-| [Grants](finance/finance#grants) | GPU allocations to groups, and grants from costing to archive |
-| [Commercial](finance/finance#commercial) | Not built yet |
-| [Costing Model](finance/finance#costing-model) | The year's costs and the rates worked out from them |
-| [Quotes](finance/finance#quotes) | Quotes for clients, and the letterheads printed on them |
-| [Spending](finance/finance#spending) | Requisitions, SAP transactions and matching one to the other |
-| [Usage](finance/finance#usage) | MX plates used by each person and group, and their cost |
-| [Recovery](finance/finance#recovery) | What PhD projects recover of the facility's costs |
-| [Reports & Stats](finance/finance#reports) | Pie charts of the year |
+| [Grants](finance/grants#grants) | GPU allocations to groups, and grants from costing to archive |
+| [Commercial](finance/commercial#commercial) | Not built yet |
+| [Costing Model](finance/costing_model#costing-model) | The year's costs and the rates worked out from them |
+| [Quotes](finance/quotes#quotes) | Quotes for clients, and the letterheads printed on them |
+| [Spending](finance/spending#spending) | Requisitions, SAP transactions and matching one to the other |
+| [Usage](finance/usage#usage) | MX plates used by each person and group, and their cost |
+| [Recovery](finance/recovery#recovery) | What PhD projects recover of the facility's costs |
+| [Reports & Stats](finance/reports_stats#reports) | Pie charts of the year |
 
 ## How to start {#start}
 1. Open **Finance** from the left menu.
