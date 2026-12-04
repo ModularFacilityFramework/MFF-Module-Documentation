@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.75)
+- The first time, you link your account on the server to your MFF user by running a command shown on the Doppio page.
+
 ## 04/12/2026 (version 0.1.74)
 - The Doppio page and its setup tab have "?" buttons that open this help, and short tips on their fields and buttons.
 

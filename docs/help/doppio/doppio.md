@@ -10,6 +10,14 @@ Here you start and stop your own Doppio and work in it. The page has two tabs: *
 - You need the Doppio module and your own account on the facility's server. See [what you need](doppio/overview#what-you-need).
 - For help while you work, press a **?** button, or open the **Help** tab.
 
+## Linking your account, once {#linking}
+This shows that the account on the server is yours.
+1. The Doppio page shows a command. Sign in to the server as yourself and open a terminal.
+2. Run the command, then press **Check again** on the Doppio page.
+3. **Start Doppio** can then be used.
+
+Run only the command shown on your own Doppio page, never one that somebody sends you.
+
 ## Starting and stopping {#start-and-stop}
 1. Press **Start Doppio**. Starting can take a minute or two.
 2. When the page says "Doppio is running.", Doppio appears below, with the time it was started.
@@ -43,6 +51,8 @@ While Doppio is shown, MFF does not reload the page by itself. It shows a notice
 - A message that there is no account with your name, or that MFF is not allowed to run Doppio for you: ask facility staff.
 - "Doppio did not start.": press **Start Doppio** again. If it fails again, send facility staff the message shown under the buttons.
 - The Doppio screen stays blank or stops answering: press **Reload Doppio**.
+- "Before the first start, link your account": follow [linking your account](doppio/doppio#linking).
+- A message that a file or folder must be changeable by you alone: run `chmod go-w` on the file or folder it names, or ask facility staff.
 - "Missing, invalid or expired ticket", "Open Doppio from its start page" or "Doppio is not running": go back to the Doppio page in MFF.
 
 ## Doppio setup {#setup}
@@ -52,6 +62,6 @@ The **Doppio setup** tab explains how Doppio is run. Most users do not need to c
 ## Setup for staff {#setup-staff}
 - **Who can use Doppio** is set in Setup → Preferences → Modules → Access.
 - **Stop an unused Doppio** (developers only) sets how long Doppio may be unused before it is stopped. Choose the time and press **Save**. **Discard changes** drops an unsaved choice.
-- **Page access** is a table of ticks by role. Only developers and administrators can change and save it; others see it read-only. These ticks do not limit who can use or start Doppio.
+- **Page access** is a table of ticks by role. Only developers and administrators can change and save it; others see it read-only. Who can use and start Doppio is set in the module's Access screen.
 - Doppio cannot be started, stopped or opened while you view MFF as another user.
 <!-- /staff -->

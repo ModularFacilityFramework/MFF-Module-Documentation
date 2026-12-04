@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.74. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.75. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 01/12/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -35,6 +35,8 @@ The settings are kept in table `doppio_settings`. Job settings saved by earlier 
 
 `doppio-web` runs on the MFF server, under the user's own account on that server (how it is chosen: see the internal notes). Everyone who has been given the Doppio module can start their own; no developer role is needed. It is never started by a backend running as root. Linux only.
 
+Before the first start, each user links their account on the server to their MFF user, once: the Doppio tab shows a command to run in a terminal on the server, then **Check again**. Nothing starts without it. A server set up for an earlier version needs the new server set-up from the internal notes.
+
 - It is started with `--no-browser --host 127.0.0.1 --port 0` from a login shell, so Doppio and its jobs get the programs the account's login profile provides.
 - It uses the user's own Doppio settings and projects in their home folder there; on someone's first use Doppio makes its usual new project. The module's files for each run, including the log `doppio-web.log`, are under `.mff-doppio/` in that home folder. No MFF workspace is needed.
 - Updating or restarting MFF can end Doppio and the jobs it is running on the MFF server itself (under systemd's default KillMode it does). Jobs sent to a cluster queue are not affected. Keeping Doppio and such jobs running through a restart is not built.
@@ -48,13 +50,13 @@ Launching through SLURM, the job settings and the per-project session list are r
 
 ## Database
 
-Table `doppio_servers` (one row for each start); 0.1.69 adds three columns to it. Both are made by Update's schema step.
+Table `doppio_servers` (one row for each start); 0.1.69 adds three columns to it. Both are made by Update's schema step. 0.1.75 adds table `doppio_account_links` (one code for each MFF user).
 
 ## Routes
 
 | Route | What it does |
 |---|---|
-| `GET /server` | `{ server, liveView: { available, reason }, startBlockedReason }`. `server` is the caller's newest (`id`, `state` `starting`/`running`/`stopped`/`failed`, `message`, `startedAt`, `endedAt`) or `null` |
+| `GET /server` | `{ server, liveView: { available, reason }, startBlockedReason }`. `server` is the caller's newest (`id`, `state` `starting`/`running`/`stopped`/`failed`, `message`, `startedAt`, `endedAt`) or `null`. `link` is `{ username, command }` while the caller's account is not linked yet, else `null` |
 | `POST /server/start` | Starts the caller's Doppio, or returns the one already up. `201 { server }` (a launch that fails gives `server.state` `failed` with a message); `403` with the reason when it cannot be started |
 | `POST /server/stop` | Stops the caller's Doppio |
 | `POST /sessions/:id/proxy-ticket` | `:id` is the server's number. Owner only, server running. `{ ticket, expiresAt, url }`; `url` is on the separate address |

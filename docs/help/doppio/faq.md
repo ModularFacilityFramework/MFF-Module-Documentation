@@ -24,3 +24,6 @@ It is the same Doppio on both. The place where you opened it last is the one tha
 
 ## Can I use Moorhen? {#moorhen}
 Not yet from MFF.
+
+## Why do I have to run a command the first time? {#why-link}
+It shows that the account on the server belongs to you. You do it once.
