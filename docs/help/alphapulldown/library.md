@@ -96,12 +96,14 @@ Computes the input features (sequence search, MSA, and templates) for **every pr
 
 Before you start you see how many proteins there are, how many are already done, and an **estimate** of time and disk space. A "rough guess" means nothing has been measured here yet. Choose **all proteins** or **reviewed only**. **Timing test (20 proteins)** runs 20 proteins of different lengths, to get real figures first.
 
-The work runs as cluster jobs under your own account, on the cpu partition unless you changed it in Setup, using your Setup values (CPUs, memory, template date). You can leave the page.
+This is a facility service for everyone. The work runs as cluster jobs under the facility's service account, with settings chosen by the facility (cpu partition by default). The log records who started, stopped or resumed it, and anyone with this right can stop or resume any run. You can leave the page.
+
+**Templates up to** is today's date unless the proteome already has features, when it is their date. Change it before starting if you need another; another date starts a separate set of features. Resume keeps the run's date.
 
 - **Stop** cancels the jobs. Finished proteins are kept; half-done ones are thrown away.
 - **Resume** does only the missing and failed proteins. Use it after a stop, a failure or a restart.
 - A protein already done with the same databases is skipped.
-- If jobs are refused or cannot write to the library, the reason is shown. Ask staff.
+- If the cluster does not accept the job, you see why and nothing is started. Ask staff.
 
 ## Progress, statistics and log {#precompute-log}
 The row and the ID window show done, running, failed and left. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, an estimate of the time left, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.

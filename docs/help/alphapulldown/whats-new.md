@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.65)
+- Precompute features now runs as a facility service on the cpu partition. Templates go up to today's date unless you choose another. If the cluster refuses the job you see why, and no run is left behind.
+
 ## 04/12/2026 (version 0.1.64)
 - Proteomes table: a downloaded proteome shows its real size on disk; sorting by Size and by Reviewed, unreviewed follows the numbers; "Up to date" is shown once. Fixed: Precompute features was refused by the cluster for every job; press Resume on a run that was refused.
 

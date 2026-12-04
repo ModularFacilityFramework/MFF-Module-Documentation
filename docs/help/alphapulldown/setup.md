@@ -4,11 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
-Your own settings for cluster jobs. **Precompute features** in the Library uses them; the other steps do not start jobs yet. The defaults are fine unless facility staff tell you otherwise.
+Your own settings for the jobs of later steps; **nothing in the current tabs starts a job with them**. Precompute features does not use them.
 
 ## Environment {#environment}
 - **Environment manager** and **Environment name**: the software environment the jobs use. Keep the defaults unless facility staff tell you otherwise.
-- **Template cut-off date (DD/MM/YYYY)**: structure templates released after this date are not used. A different date makes a separate set of features; the old one is kept.
+- **Template cut-off date (DD/MM/YYYY)**: structure templates released after this date are not used. A different date makes a separate set of features; the old one is kept. It is today unless you set one.
 - **Mail type**: optional, which job events send you an email, for example END,FAIL.
 
 ## Resources per protein {#resources}
@@ -32,4 +32,7 @@ Press **Save settings**. These settings are yours alone.
 <!-- staff -->
 ## Shared library (staff) {#for-staff}
 Only developers and administrators see this section. **Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
+
+## Precompute service (staff) {#for-staff-service}
+Only developers and administrators see this. It sets what the cluster jobs of **Precompute features** ask for: environment manager and name, partition (cpu by default), CPUs, memory and wall time per protein. The environment must work for the facility's service account. Press **Save service settings**.
 <!-- /staff -->
