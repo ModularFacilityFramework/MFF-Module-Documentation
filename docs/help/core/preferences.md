@@ -7,7 +7,7 @@ updated: 04/12/2026
 Open **Setup**, then **Preferences**. Which sections you see depends on your role.
 
 ## Notifications {#notifications}
-Who receives e-mail about new tickets, who receives project information, and who looks after new accounts. The facility decides this.
+Who receives e-mail about new tickets and new feedback, who receives project information, and who looks after new accounts. The facility decides this.
 
 ## Appearance {#appearance}
 **Profile Image** is your own picture, chosen from the files you have uploaded. The logos and the browser tab icon are for the whole facility, and only an administrator can change them.

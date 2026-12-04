@@ -236,6 +236,59 @@ Files attached to an announcement (core v0.1.306). Created from `schema.sql`, an
 - response TEXT NOT NULL
 - created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
+### core_tags (core v0.1.307)
+- id
+- name VARCHAR(255) UNIQUE
+- created_by REFERENCES setup_users(id) ON DELETE SET NULL
+- created_at, updated_at
+
+### core_suppliers (core v0.1.307)
+- id
+- name VARCHAR(255)
+- short_name VARCHAR(100)
+- website VARCHAR(500)
+- account_number VARCHAR(100)
+- country VARCHAR(100)
+- notes TEXT
+- is_active TINYINT DEFAULT 1
+- created_at, updated_at
+
+### core_supplier_contacts (core v0.1.307)
+- id
+- supplier_id REFERENCES core_suppliers(id) ON DELETE CASCADE
+- contact_name VARCHAR(255)
+- role VARCHAR(150)
+- email VARCHAR(255)
+- phone VARCHAR(60)
+- is_primary TINYINT DEFAULT 0
+- notes TEXT
+- created_at
+
+### core_supplier_tags (core v0.1.307)
+- id
+- name VARCHAR(100) UNIQUE
+- color VARCHAR(20) DEFAULT '#6c757d'
+- created_at
+
+### core_supplier_tag_links (core v0.1.307)
+- supplier_id, tag_id — primary key (both); both foreign keys cascade on delete
+
+### core_feedback (core v0.1.307)
+- id
+- user_id REFERENCES setup_users(id) ON DELETE SET NULL
+- is_anonymous DEFAULT 0
+- type DEFAULT 'suggestion'
+- category DEFAULT 'general'
+- title VARCHAR(255)
+- description TEXT
+- rating DEFAULT 5
+- status DEFAULT 'submitted'
+- response TEXT
+- responded_by REFERENCES setup_users(id) ON DELETE SET NULL
+- responded_at, created_at, updated_at
+
+The tables from `core_tags` to `core_feedback` are in `schema.sql` and are also created at backend start on existing installs. Core v0.1.307 also adds two `setup_page_access` rows: `setup_suppliers` (parent `setup`; `developer`, `administrator`, `facility_manager`, `facility_staff`) and `setup_tags` (parent `setup`; all roles).
+
 ### core_notifications
 - id BIGINT PK
 - user_id BIGINT NOT NULL REFERENCES setup_users(id) ON DELETE CASCADE
@@ -369,6 +422,8 @@ core_file_uploads 1─* core_file_roles
 core_file_uploads 1─* core_announcements (image_file_id, optional)
 core_announcements 1─* core_announcement_files *─1 core_file_uploads
 core_tickets 1─* core_ticket_responses
+core_suppliers 1─* core_supplier_contacts
+core_suppliers 1─* core_supplier_tag_links *─1 core_supplier_tags
 ```
 
 This schema supports JWT auth with refresh-token rotation, normalized RBAC, TOTP/recovery-code/email-OTP MFA, encrypted-at-rest file uploads with per-file role-based access, announcements, tickets, notifications, comments, and sharing. A module installs its own tables (prefixed with its module ID) via its own one-time setup script — this document does not cover module schemas.

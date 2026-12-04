@@ -405,6 +405,25 @@ Lets a user pick a folder on the server instead of typing a path (with `coreApi.
 - From core v0.1.265: a disk mounted in a folder is listed without being looked at, so a disk that does not answer cannot make the folder holding it unopenable; an entry that cannot be looked at is left out and the others are listed. Opening the unanswering disk itself still times out (8 s).
 - "The server" is the machine the MFF backend runs on: it lists what the account running the backend can read. A job that scans a chosen folder elsewhere, or as another account, needs the same path to be there and readable. Linux only.
 
+### Shared tags and suppliers: `coreApi.tags`, `coreApi.suppliers` (core v0.1.307)
+
+```
+coreApi.tags            (test with !!coreApi.tags)
+  list()                      -> [{ id, name }]
+  get(ids)                    -> [{ id, name }]        unknown ids are left out
+  findOrCreate(name, userId)  -> { id, name }          names are unique, case does not matter
+
+coreApi.suppliers       (read only; test with !!coreApi.suppliers)
+  list({ includeInactive = true }) -> [supplier]
+  get(id)                          -> supplier | null
+  listTags()                       -> [{ id, name, color }]
+
+supplier = { id, name, short_name, website, account_number, country, notes, is_active (boolean), created_at, updated_at,
+             tags: [{ id, name, color }], contacts: [{ id, contact_name, role, email, phone, notes, is_primary }] }
+```
+
+Contact ids stay the same when a supplier is edited. Core does not filter by user here: the module decides who of its own users sees contacts, account numbers and notes. Keep the id only (databases are separate, no foreign key). The pickers are under "Frontend", "Tag and supplier pickers".
+
 ### Documentation: `coreApi.docs`
 
 Read-only access to these shared docs for a module that needs their text (core v0.1.219). All three are async and never throw.
@@ -737,6 +756,15 @@ For both selects, a stored id that is no longer offered shows "(not available: i
 The pickers and `ShareDialog` have no row cap (core v0.1.216): `UserPicker` and `ShareDialog` send no `limit`, so every matching user and group is offered, A to Z.
 
 The pickers read `GET /directory`, `GET /directory/groups` and `GET /directory/job-positions` (`docs/MFF-Core_api.md`, "Directory").
+
+### Tag and supplier pickers: `ui.TagPicker`, `ui.SupplierPicker` (core v0.1.307)
+
+```
+coreApi.ui.TagPicker      ({ value: [tagIds], onChange(ids, tags), label = 'Tags', canAdd = true, disabled })
+coreApi.ui.SupplierPicker ({ value: id | null, onChange(id, supplier), label = 'Supplier', allowInactive = false, disabled, required })
+```
+
+The supplier given to `onChange` is `{ id, name, short_name, is_active, tags }` (no contacts). Test with `!!coreApi.ui.SupplierPicker`. A deleted tag simply shows nothing; a deleted supplier shows "A deleted supplier". The shared tags are not the supplier tags.
 
 ### Picking a server folder: `ui.ServerFolderPicker` (core v0.1.244)
 A dialog showing the sub-folders under `/home`: breadcrumbs, up and down, the two sort buttons, "Choose this folder".

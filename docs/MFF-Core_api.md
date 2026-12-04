@@ -254,6 +254,28 @@ Ticket "staff" roles (`developer`, `administrator`, `facility_manager`, `facilit
 - `PUT /tickets/:id/assign` — Protected, staff only — Body: `{ assigned_to_id }`
 - `DELETE /tickets/:id` — Protected, staff only
 
+## Tags (`/tags`, core v0.1.307)
+
+- `GET /tags` — any signed-in user — `[{ id, name, created_by, created_at, updated_at, created_by_name, can_change }]`
+- `POST /tags` — any signed-in user — Body: `{ name }` — `201`; `400` empty; `409` name exists
+- `PUT /tags/:id` (`{ name }`), `DELETE /tags/:id` — the creator, or `developer`/`administrator`/`facility_manager`/`facility_staff`
+
+## Suppliers (`/suppliers`, core v0.1.307)
+
+- `GET /suppliers/names` — any signed-in user — `[{ id, name, short_name, is_active, tags: [{ id, name, color }] }]`
+- `GET /suppliers/tags` — any signed-in user
+- `GET /suppliers`, `POST /suppliers`, `PUT /suppliers/:id`, `POST /suppliers/tags`, `PUT /suppliers/tags/:id` (`{ name, color: "#rrggbb" }`) — `developer`, `administrator`, `facility_manager`, `facility_staff`
+- `DELETE /suppliers/:id`, `DELETE /suppliers/tags/:id` — `developer`, `administrator`, `facility_manager`
+- Supplier body: `{ name, short_name, website, account_number, country, notes, is_active, tag_ids, contacts: [{ id?, contact_name, role, email, phone, is_primary, notes }] }`, `name` required. At most 50 contacts; a row with no name, e-mail or phone is dropped; at most one primary.
+
+## Feedback (`/feedback`, core v0.1.307)
+
+- `GET /feedback` — signed in — `{ staff, items: [..., author_name, responded_by_name] }`. Support staff (`developer`, `administrator`, `facility_manager`, `facility_staff`, `facility_superuser`) get all, others their own named ones.
+- `POST /feedback` — Body: `{ type, category, title, description, rating, anonymous }`; `type`: `suggestion|complaint|compliment`; `category`: `general|equipment|booking|staff|training|facilities`; `title` and `description` required; `rating` 1 to 5 — `201 { success, id }`; `429` after 20 in 10 minutes
+- `PUT /feedback/:id` — support staff — Body: `{ status, response }`; `status`: `submitted|under_review|planned|acknowledged|resolved`
+- `DELETE /feedback/:id` — `administrator`, `developer`
+- E-mail: new feedback goes to the people chosen for ticket notifications, else to active administrators and facility managers. Anonymous feedback stores no user and sends no name. A named sender is e-mailed on a status or response change.
+
 ## Files (`/files`)
 
 Private uploads are encrypted at rest (AES-256-GCM) and require both authentication and authorization to download — see `GET /files/:filename` below. This is a deliberate hardening from an earlier design where the download route had no auth check at all.
