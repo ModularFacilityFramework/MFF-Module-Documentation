@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.48)
+- Help in the module: a **?** by headings and short tips on fields and columns.
+
+## 04/12/2026 (version 0.1.47)
+- Speed statistics, removing a library release and the library settings are shown only to developers and administrators.
+
 ## 04/12/2026 (version 0.1.46)
 - Page Access is read-only for those who cannot save it.
 

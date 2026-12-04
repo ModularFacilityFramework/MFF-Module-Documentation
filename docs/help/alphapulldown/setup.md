@@ -31,5 +31,5 @@ Press **Save settings**. These settings are yours alone.
 
 <!-- staff -->
 ## Shared library (staff) {#for-staff}
-Only developers and administrators can save this. **Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
+Only developers and administrators see this section. **Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
 <!-- /staff -->
