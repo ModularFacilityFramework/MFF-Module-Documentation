@@ -28,4 +28,4 @@ Changing the status only records it: nothing is sent to anyone.
 Click **Print / PDF** to open the printable quote, then print it or choose "save as PDF" in the print window. It shows the status, so set the status before printing the copy you send. If nothing opens, allow pop-up windows for this site.
 
 ## Facility profiles {#quotes-profiles}
-A profile is the letterhead and bank details printed on a quote. Profile name, facility name, address line 1, city and postcode are required. The profile marked **Default** is used when a quote names none. Quotes that used a deleted profile stay, without a letterhead.
+A profile is the letterhead and bank details printed on a quote. Profile name, facility name, address line 1, city and postcode are required. The profile marked **Default** is used when a quote names none. Quotes that used a deleted profile stay, without a letterhead. Profiles are not part of a financial year, so freezing a year does not affect them.

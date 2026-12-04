@@ -41,6 +41,7 @@ Developers can do everything an administrator can.
 ## The financial year row {#years}
 - Click a year to show it. Years run from oldest on the left to newest on the right.
 - A year with a padlock is **frozen**: you can read it but nothing in it can be changed. A line under the year row says who froze it and when.
+- Some things do not belong to the year you are looking at, so you can still use them: facility profiles, opening requisition files, and importing a requisition PDF (it goes into the year of its date, and is refused if that year is frozen). In Grant tracking, each grant follows the year it was costed in.
 - Facility managers and administrators have a **Freeze** / **Unfreeze** button. Each use is recorded with the person's name.
 - **+** is for adding a year. It is not built yet and only says that it is coming.
 - When there is no year at all, staff can type one (for example 2025-2026) and click **Create first year**.

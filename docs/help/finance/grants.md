@@ -38,3 +38,5 @@ A grant moves through three lists: **Costed**, **Active** and **Archived**.
 **Active period** begins with the financial year after the costing year and lasts the length of the grant. It names the first and last of those years by the calendar year in which each starts.
 
 The lists show grants costed in the selected year, or active in it. Tick **Show grants of every year** to see them all.
+
+A padlock beside a grant's costing year means that year is frozen: the grant has no buttons, even while you look at another year. A frozen year cannot be chosen as a costing year.

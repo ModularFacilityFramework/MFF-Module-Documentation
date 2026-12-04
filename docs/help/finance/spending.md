@@ -21,12 +21,14 @@ Costing items on this tab are the **Non-Salary** items of the year's Costing Mod
 
 **Email inbox** lists requisitions waiting there. Choose what to do with each and click **Process**.
 
+Both buttons stay while you look at a frozen year, because each REQ goes into the year of its own date. A REQ dated in a frozen year is refused.
+
 Click a REQ number to see its items and files, and to add notes. Items are read from the PDF automatically, so check them against it.
 
 - **Exclude** stops a REQ counting. **Include** brings it back.
 - **Split by vendor** makes one copy of the REQ for each vendor. The original is greyed and marked (split).
 - A REQ linked to a PO cannot be excluded, split or deleted. Change or remove the link on **Reconcile** first.
-- Opening a file needs a staff role.
+- Opening a file needs a staff role (facility staff, facility manager or administrator). Others see the file names only.
 
 ## Transactions {#spending-transactions}
 Click **Import SAP export (.xlsx)** and choose the file (25 MB at most). It must have a sheet whose name contains "transaction". Only rows posted in the selected year are taken, and rows already imported are skipped. The message afterwards says how many of each.

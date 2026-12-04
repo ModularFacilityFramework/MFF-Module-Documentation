@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.54)
+- Help: "?" buttons beside tabs and sections, and tips on field names and column headings.
+- Buttons now match what you are allowed to do: only administrators see Delete on facility profiles, and only staff can open requisition files.
+- A grant costed in a frozen year shows a padlock and has no buttons.
+- Facility profiles and requisition import can be used while you look at a frozen year.
+
 ## 03/12/2026 (version 0.1.52)
 - New compact layout, following the light or dark theme of MFF.
 - Focus mode (press F) and a pound sign in the left menu.
