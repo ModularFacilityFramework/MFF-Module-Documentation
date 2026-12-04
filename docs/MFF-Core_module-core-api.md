@@ -27,6 +27,7 @@ This is the exhaustive, current `coreApi` object a module receives — not a sum
     registerAccessRestriction,            // (allows, { page }?) - limit this module, or one page, to the users your rule accepts, see "Limiting a module or page to named accounts"
     onUserSignOut,                        // (handler) - be told when a user's sign-in ends, see "When a user's sign-in ends: `onUserSignOut(handler)`"
     serviceTokens, findServiceUser,       // serviceTokens (true) and findServiceUser(req, { username } | { id }): another program's calls to a module's internal routes (core v0.1.238). See MFF-Core_service-tokens.md
+                                          // findServiceUser(req, who, { moduleAccess: false }) (core v0.1.301): returns the account if it may sign in, even without a grant to the module; the module then decides what that person may see. Without the option nothing changes.
     registerProjectsProvider,             // (provider) => void - owner module only, see "Projects"
     projects: { available, access, get, list, status, hasWritableProject, mayCreate },  // every module - see "Projects"
     notify,                               // (userIdOrIds, { title, message, link, cc, extraTo }) - tell people something happened, see "Projects"

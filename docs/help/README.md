@@ -2,7 +2,7 @@
 
 Every module gets user help, written for **facility users** in plain language. It is not developer documentation.
 
-**Status (04/12/2026):** this is the agreed format. Core has no help viewer or reader yet, so nothing shows these files inside MFF. (`coreApi.docs` lists only files directly in `docs/`, not these folders.)
+**Status (04/12/2026):** this is the agreed format. Core's help viewer is being built to it, so nothing shows these files inside MFF yet. (`coreApi.docs` lists only files directly in `docs/`, not these folders.)
 
 **This repository is public.** "Staff only" will hide text inside MFF only, never on GitHub. Put no addresses, host names, account names, server paths, passwords or security details in help.
 
@@ -49,7 +49,7 @@ The module and the tab come from the path, so they are not repeated here.
 Headings, paragraphs, lists, bold and italic, code, tables, and links (`http`/`https`, or `<module>/<page>#<anchor>`). No raw HTML except the two staff comments below. No images in this first version. There is no language field.
 
 ## Staff only
-**Staff** means the roles `developer`, `administrator`, `facility_manager`, `facility_staff` and `facility_superuser` (everyone but `facility_user`).
+**Staff** means the roles `developer`, `administrator`, `facility_manager` and `facility_staff`.
 - A whole page: `audience: staff`.
 - Part of a page: between these two comments, each on its own line. They cannot be nested.
 
