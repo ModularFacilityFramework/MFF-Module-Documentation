@@ -14,9 +14,9 @@ No. That is expected for now.
 Ask facility staff. Your account has to be given the module.
 
 ## Lab says I don't have access to any tab. {#no-tab}
-Your role has not been given a Lab tab. Ask facility staff. Reload first, in case the list of allowed tabs could not be read.
+You have not been given a Lab tab. Ask facility staff. Reload first, in case the list of allowed tabs could not be read.
 
 <!-- staff -->
-## I ticked a role, but that person still cannot see Lab. Why? {#role-ticked}
-Page Access only chooses tabs inside Lab. The person also needs the Lab module itself, which an administrator gives in the app's setup. Check too that you pressed **Save**.
+## I gave someone a tab, but they still cannot see it. Why? {#role-ticked}
+They need both the Lab module and at least one Lab tab, given by an administrator in Setup, Preferences, Access. The change shows after they reload.
 <!-- /staff -->

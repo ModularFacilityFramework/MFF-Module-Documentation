@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.11)
+<!-- staff -->
+- Access to Lab's tabs is now set in Setup, Preferences, Access. Lab's own Page Access tab was removed, and earlier ticks there no longer count.
+<!-- /staff -->
+- Small internal improvements.
+
 ## 04/12/2026 (version 0.1.9)
 - Lab now has tabs for Equipment, Tools, Chemicals, Consumables, IT and Resources. They have no content yet.
 - Lab remembers which tab you had open.
