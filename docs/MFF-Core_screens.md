@@ -67,7 +67,7 @@ for that event), `image(image, options)` (address of a picture or PDF), `theme`,
 ### Not in this release
 
 Video views, steps that submit a job or send an instrument command (the page says so and stops), the instrument lease
-strip, absolute (non-layout) positioning, and tables sorted or paged by the program.
+strip, absolute (non-layout) positioning, tables sorted or paged by the program, editable table cells, and a table's own `filter` and `sort_var`.
 
 ### Core's routes
 
@@ -76,9 +76,11 @@ All are under `/api/screens/<module>/<app>/`. The browser's `ScreenHost` uses th
 | Route | Takes | Returns |
 |---|---|---|
 | `GET screen/<screen>` | nothing | `{ ok, description, bindings, hash, program, formats, notice }`. `notice` is set when the screen's format is one this core cannot draw. |
-| `POST quick` | `{ screen, name, args, project? }` | The program's answer `{ ok, message, errors, result, events }`. A plain answer is returned as `{ ok: true, result }`. A refusal by the program is `ok: false`. |
+| `POST quick` | `{ screen, name, args, project? }` | The program's answer `{ ok, message, errors, result, events }`. An answer without a true/false `ok` is returned as a failure (`reason: bad_answer`). |
 | `GET file` | `screen`, `root`, `path`, `max?` (256, 512, 1024 or 2048) | A JPEG, PNG, WebP, GIF or PDF. |
 | `GET events` | `screen` | A stream of `events`, `reset` or `unavailable` messages for this user's open screen. If it is unavailable the page asks again every 15 seconds. |
+
+**Answers.** Every screen request answers `{ ok, message, errors, result, events }`. A screen reads only inside `result`. With `ok: false` the message is shown, each entry of `errors` appears under the widget of that name, and the remaining steps stop. A read that fails shows its message.
 
 ### Access and what a screen may ask
 
