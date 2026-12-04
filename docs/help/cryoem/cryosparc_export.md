@@ -18,7 +18,7 @@ One click makes a cryoSPARC project or workspace for a dataset, imports the movi
 4. **Where**: a new project (choose its folder) or a new workspace in an existing project. Check the titles.
 5. **Import Movies**: check pixel size, total dose, voltage and Cs. Fill in any that are empty.
 6. **Processing**: leave the jobs ticked, or untick those you do not want.
-7. **Sharing** (new project only): choose who gets read-only or full access. Nobody is chosen for you.
+7. **Sharing** (new project only): choose who gets **Full** access, or **Read-only** where it can be chosen. If the form says that cryoSPARC cannot share read-only, only full access can be given. Nobody is chosen for you.
 8. Press **Export to cryoSPARC** at the bottom. If it is off, the reasons are listed under it.
 
 The window closes when the export is accepted. Open it again to follow progress under **Exports of this dataset**.
