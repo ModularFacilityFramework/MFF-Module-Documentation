@@ -21,7 +21,7 @@ Words: bait = the protein or complex of interest (one or more chains). Candidate
 
 ## Genome and the check of each chain
 - Since v0.1.40 there is no separate genome step. The genome is taken automatically from the proteome cross-reference of the **first UniProt chain** (a reference proteome first, then the strain's, then the taxon's). If the entry has no proteome, the tab says so.
-- Chains are checked before saving. A proteome missing from the library downloads automatically, with progress; one of 20,000 proteins or more asks first.
+- Chains are checked before saving. A proteome missing from the library downloads automatically, with progress, at every size (no confirmation since 0.1.44).
 - The user can still change the genome by hand, by typing an organism name, taxon id or proteome id (UP...). The change is recorded in the history and in the methods text.
 - What was typed and how the genome was chosen are recorded, plus the proteome record as UniProt had it (organism, taxon, type, strain, genome assembly, BUSCO, modified date).
 - Each chain is checked against the genome on every save (and on "Check again"):

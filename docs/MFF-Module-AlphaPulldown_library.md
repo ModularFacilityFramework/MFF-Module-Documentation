@@ -28,7 +28,9 @@ The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fast
 ## Downloading (0.1.41, 0.1.42)
 - The download button, and the same on the ID card, says what it would do: "Download"; "Up to date (2026_04)" (disabled) when the library holds UniProt's current release; "Download new release 2026_05 (have 2026_04)" when UniProt is newer.
 - There is a second suggested group, "EMBL model organisms": the 16 for which EMBL offers precomputed AlphaFold 2 features.
-- A download of 20,000 proteins or more asks first and shows its (estimated) size.
+- Since 0.1.44 there is no confirmation for large proteomes: a download starts on the click (or automatically, for the Bait tab) at every size. The table still shows the estimated size and the "very large" warning.
+- On the click the button says "Downloading…" and stays disabled until that download ends, also after leaving the page and coming back. On success it says "Up to date (release)"; on failure it says "Download" again and the error is shown.
+- API: `POST /library/downloads` answers 409 "This download is already running." while the same proteome and variant (canonical or isoforms) is downloading.
 
 ## Proteome versions (immutable)
 A UniProt reference proteome at one UniProt release, all entries or reviewed (Swiss-Prot) only. Downloaded from rest.uniprot.org (uniprotkb/stream) by anyone in the Library tab; if the library already holds that release nothing is downloaded. A newer release is added next to the old one, never over it. metadata.json and the DB row (alphapulldown_library_proteomes) record: organism, taxon id, UniProt proteome id and type, strain, genome assembly, BUSCO completeness, UniProt release and release date (from the X-UniProt-Release headers), content subset, entry count, file size, SHA-256 of proteome.fasta, source, download date, module version. Staff can remove a proteome only when no project protein points at it.
