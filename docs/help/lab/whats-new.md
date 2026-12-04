@@ -1,0 +1,24 @@
+---
+title: What's new
+audience: all
+updated: 04/12/2026
+---
+
+## 03/12/2026 (version 0.1.6)
+- Lab has the app's new compact look and theme colours, and an icon (🧪) in the left menu.
+- The large "Lab" heading was removed.
+
+## 02/12/2026 (version 0.1.5)
+- Removed a message on the Overview tab about "staff-level access".
+
+## 28/11/2026 (version 0.1.4)
+- Behind the scenes: corrected how Lab connects to its database.
+
+## 27/11/2026 (version 0.1.3)
+<!-- staff -->
+- The Page Access table can be sorted by any column, and your choice is kept.
+<!-- /staff -->
+- Small internal improvements.
+
+## 19/11/2026 (version 0.1.2)
+- Lab was added as a new module. It has no features yet.
