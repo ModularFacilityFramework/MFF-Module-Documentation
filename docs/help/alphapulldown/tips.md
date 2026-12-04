@@ -48,7 +48,7 @@ updated: 04/12/2026
 - env_name: The software environment the jobs use.
 - max_template_date: Templates released after this date are not used.
 - mail_type: Optional. Job events that send an email, for example END,FAIL.
-- partition: Cluster queue. Blank uses the default.
+- partition: Cluster queue for the searches. cpu unless you change it.
 - cpus: Processor cores for each protein.
 - memory: Memory for each protein, for example 64G.
 - wall_time: Longest time allowed for each protein, for example 10:00:00.

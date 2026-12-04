@@ -4,7 +4,7 @@ audience: all
 updated: 04/12/2026
 ---
 
-Your own settings for the jobs of the later steps. **Nothing in the current tabs starts a job**, so you can leave the defaults.
+Your own settings for cluster jobs. **Precompute features** in the Library uses them; the other steps do not start jobs yet. The defaults are fine unless facility staff tell you otherwise.
 
 ## Environment {#environment}
 - **Environment manager** and **Environment name**: the software environment the jobs use. Keep the defaults unless facility staff tell you otherwise.
@@ -12,7 +12,7 @@ Your own settings for the jobs of the later steps. **Nothing in the current tabs
 - **Mail type**: optional, which job events send you an email, for example END,FAIL.
 
 ## Resources per protein {#resources}
-What is asked of the cluster for each protein searched: **Partition** (blank means the cluster's default), **CPUs**, **Memory** and **Wall time**. **Proteins searched at once** multiplies these.
+What is asked of the cluster for each protein searched: **Partition** (**cpu** unless you change it; blank also means cpu), **CPUs**, **Memory** and **Wall time**. **Proteins searched at once** multiplies these.
 
 ## Limits {#limits}
 - **Prediction jobs in flight at once**.

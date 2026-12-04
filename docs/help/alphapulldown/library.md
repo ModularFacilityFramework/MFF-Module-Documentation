@@ -92,7 +92,7 @@ Computes the input features (sequence search, MSA, and templates) for **every pr
 
 Before you start you see how many proteins there are, how many are already done, and an **estimate** of time and disk space. A "rough guess" means nothing has been measured here yet. Choose **all proteins** or **reviewed only**. **Timing test (20 proteins)** runs 20 proteins of different lengths, to get real figures first.
 
-The work runs as cluster jobs under your own account, using your Setup values (CPUs, memory, partition, template date). You can leave the page.
+The work runs as cluster jobs under your own account, on the cpu partition unless you changed it in Setup, using your Setup values (CPUs, memory, template date). You can leave the page.
 
 - **Stop** cancels the jobs. Finished proteins are kept; half-done ones are thrown away.
 - **Resume** does only the missing and failed proteins. Use it after a stop, a failure or a restart.

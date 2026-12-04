@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.62)
+- Sequence searches now run on the cpu partition unless you choose another in Setup.
+
 ## 04/12/2026 (version 0.1.60)
 - The Candidates tab: narrow the bait's genome to a list of proteins to screen, save and export it.
 - Precompute a whole proteome's features from the Library, with stop, resume, log and statistics.
