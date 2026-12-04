@@ -26,7 +26,7 @@ You need write access to a project. Downloading needs any project you can write 
 For some strains UniProt keeps bare sequences only, with no entries to search. Paste your sequence as **My own sequence**.
 
 ## Are EMBL's precomputed features used? {#embl}
-No. The EMBL list only suggests the organisms. Downloading takes their UniProt proteome. EMBL's features were made for AlphaFold 2, and this module will use AlphaFold 3.
+No. The **EMBL** mark in the Library only says that EMBL has them. Downloading takes the UniProt proteome. EMBL's features were made for AlphaFold 2, and this module will use AlphaFold 3.
 
 ## Who can see my work? {#who-sees}
 Baits are seen by those with access to the project. The Library is shared by all users: everyone sees what has been downloaded.

@@ -10,18 +10,10 @@ updated: 04/12/2026
 
 ## library
 - search: An organism name, a taxon id, or a proteome id starting with UP.
-- status: Reference is the proteome UniProt chose to represent its species, usually the best annotated.
-- proteins: Number of protein entries UniProt has for the proteome.
 - reviewed_unreviewed: Curator-checked entries, then automatically annotated ones.
-- busco: How complete the proteome looks, judged by genes expected in such organisms.
-- assembly: The genome assembly the proteome comes from.
-- size: An estimate. UniProt does not give the size of a download.
-- in_library: UniProt releases already held. Anyone can use them.
-- download: Starts at once and goes on if you leave the page. It cannot be started twice.
-- isoforms: Adds the alternative versions of genes. This tick also applies to the download buttons in the lists.
-- release: The UniProt release the copy was taken from, as year_number.
-- feature_sets: Prepared inputs for predictions built from this release.
-- warnings: Things to know about the proteome. They never stop a download.
+- size: The size of the download, an estimate. UniProt does not give it.
+- status: What the library has of this proteome.
+- isoforms: Adds the alternative versions of genes. This tick also applies to the table.
 - remove_release (staff): Removes the release and its feature sets for everyone. Not possible while a project uses its proteins.
 
 ## target

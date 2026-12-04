@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.49)
+- The Library is one table, **Proteomes**, with a **Status** column. EMBL's organisms carry an **EMBL** mark.
+- Click a row to open the ID card in a window; close it with ✕ or Esc.
+- Typing in the search box narrows the table; **Search UniProt** adds what it finds.
+
 ## 04/12/2026 (version 0.1.48)
 - Help in the module: a **?** by headings and short tips on fields and columns.
 

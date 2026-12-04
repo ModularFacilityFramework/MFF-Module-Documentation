@@ -32,6 +32,13 @@ The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fast
 - On the click the button says "Downloading…" and stays disabled until that download ends, also after leaving the page and coming back. On success it says "Up to date (release)"; on failure it says "Download" again and the error is shown.
 - API: `POST /library/downloads` answers 409 "This download is already running." while the same proteome and variant (canonical or isoforms) is downloading.
 
+## One table and the ID card window (0.1.49)
+- The Library tab has one table, "Proteomes": the always-listed proteomes (the suggested ones and EMBL's 16, each once), every proteome the library holds and search results. The two suggested groups and the separate "In the library" table are gone.
+- Columns: organism, proteome id, reviewed/unreviewed, size estimate, status (Not downloaded; Downloading…; Up to date (release); New release available) and the Download button. Warnings stay under the row; EMBL availability is a small mark.
+- Typing narrows the table; "Search UniProt" adds what UniProt finds to it.
+- Clicking a row opens the ID card in a window, closed with X or Escape.
+- API: `GET /library/suggested` answers one list `{ results }` (no more `emblModels`); each release in `GET /library` has a `summary` (its table row).
+
 ## Proteome versions (immutable)
 A UniProt reference proteome at one UniProt release, all entries or reviewed (Swiss-Prot) only. Downloaded from rest.uniprot.org (uniprotkb/stream) by anyone in the Library tab; if the library already holds that release nothing is downloaded. A newer release is added next to the old one, never over it. metadata.json and the DB row (alphapulldown_library_proteomes) record: organism, taxon id, UniProt proteome id and type, strain, genome assembly, BUSCO completeness, UniProt release and release date (from the X-UniProt-Release headers), content subset, entry count, file size, SHA-256 of proteome.fasta, source, download date, module version. Staff can remove a proteome only when no project protein points at it.
 
