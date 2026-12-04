@@ -17,7 +17,7 @@ ABCFold predicts the 3D structure of proteins, and of proteins with ligands, usi
 3. On the **Run** tab, name the job, enter the sequences and press **Run job**.
 4. On the **Results** tab, follow the job and open its report when it has finished.
 
-See [Setup](abcfold/abcfold#setup), [Run](abcfold/abcfold#run) and [Results](abcfold/abcfold#results).
+See [Setup](abcfold/setup#setup), [Run](abcfold/run#run) and [Results](abcfold/results#results).
 
 ## Who sees your jobs {#privacy}
 Your ABCFold jobs are shown only to you in ABCFold. Each job also appears as an item of its Science project, with its number, name and status.
