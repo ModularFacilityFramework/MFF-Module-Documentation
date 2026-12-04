@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.67)
+- A precompute run shows how long it has been going and an estimated end time.
+
 ## 04/12/2026 (version 0.1.66)
 - The progress of Precompute features counts proteins and cluster jobs separately. Removing a proteome release now keeps the features computed from it.
 
