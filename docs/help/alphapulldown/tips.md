@@ -14,7 +14,7 @@ updated: 04/12/2026
 - size: On disk for a downloaded proteome; otherwise an estimate of the download.
 - status: What the library has of this proteome.
 - isoforms: Adds the alternative versions of genes. This tick also applies to the table.
-- remove_release (staff): Removes the release and its feature sets for everyone. Not possible while a project uses its proteins.
+- remove_release (staff): Removes the release for everyone; features already computed from it are kept. Not possible while a project uses its proteins.
 
 ## target
 - bait: The protein or complex you are interested in.

@@ -3,13 +3,16 @@
 One copy of every UniProt proteome and of the features built from it, shared by all MFF-core users, documented so a job's methods can be written from it. Module `alphapulldown` 0.1.37.
 
 ## Where the folders are set
-Since 0.1.37 the library folder and the genetic database folder are **not** Setup settings. They come from core's `.env`: `MODULE_ALPHAPULLDOWN_LIBRARY_DIR` and `MODULE_ALPHAPULLDOWN_GENETIC_DB_DIR` (listed in the manifest's `"config"`; both required, no default). Restart core's backend after setting them. For example `/absolute/path/to/alphapulldown_library/` and `/absolute/path/to/databases`; the production values: see the internal notes. Staff set only the feature set tag in Setup.
+Since 0.1.37 the library folder and the genetic database folder are **not** Setup settings. They come from core's `.env`: `MODULE_ALPHAPULLDOWN_LIBRARY_DIR` and `MODULE_ALPHAPULLDOWN_GENETIC_DB_DIR` (listed in the manifest's `"config"`; both required, no default). Restart core's backend after setting them. For example `/absolute/path/to/alphapulldown_library/` and `/absolute/path/to/databases`; the production values: see the internal notes. In Setup, developers and administrators set the feature set tag and the precompute service's Slurm settings; neither folder can be set there.
 
 ## Layout
+```
 <library>/README.txt
 <library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>/proteome_all.fasta, proteome_reviewed.fasta and metadata.json
 <library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>_isoforms/   (a download with isoforms is its own release folder)
 <library>/features/<UPID>_<release>_<subset>_<tag>_<config hash>/set.json, environment.json, <name>_af3_input.json.xz per protein, index/<sha256 of sequence>.json, .locks/
+<library>/precompute-runs/run-<id>-batch-<job>/: job folders of the precompute service, written by the backend only.
+```
 
 The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fasta`) is still read.
 
