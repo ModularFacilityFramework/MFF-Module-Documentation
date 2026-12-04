@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.99)
+- CryoEM is one page, whether you open it from the left menu or from the Dashboard. TemControl is on that page; it no longer has a separate entry of its own in the left menu.
+
 ## 04/12/2026 (version 0.1.97)
 - **Send the finished e-mail again** shows only to those who can use it: the person who made the export, administrators and developers.
 
