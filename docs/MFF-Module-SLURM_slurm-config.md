@@ -139,7 +139,7 @@ over SSH - same SSH configuration requirement as restarts.
 
 ## Admin tabs
 
-Added in module version 0.1.33 (Users-tab changes in 0.1.34). Users, Accounts, Runtime, Config and Audit are for administrator/developer only. They are not governed by Page Access, and the backend routes require the administrator role.
+Added in module version 0.1.33 (Users-tab changes in 0.1.34). Users, Accounts, Runtime, Config and Audit are for administrators. They are not governed by Page Access, and the backend routes require the administrator role. From module 0.1.60 the page offers these tabs only when `GET /api/slurm/admin/can` passes (role `administrator`, plus core's `SUPERUSER_ROLE`), and `GET /api/slurm/page-access/can-save` (`developer`, `administrator`) does the same for saving Page Access. Both new routes need a backend restart.
 
 - **Users:** every Slurm user with accounts, default account, GPU/CPU limits (GrpTRES, MaxTRES, MaxJobs, MaxSubmitJobs, GrpJobs), QOS, admin level and a blocked flag. It cross-checks against MFF users: MFF users with no Slurm user (with a one-click "Add to Slurm"), and Slurm users with no MFF user. Writes: add a user to an account (refused if the name has no Unix account according to `getent passwd`; see "Adding a user" below), change the default account, set limits and QOS, block/unblock. Block sets MaxSubmitJobs=0 on the user's associations and stores the previous values in `slurm_user_block`, so Unblock restores them. Nothing is ever deleted: there is no user, account or association deletion anywhere.
 - **Accounts:** list and create accounts, set account limits and QOS. QOS are listed, not created.

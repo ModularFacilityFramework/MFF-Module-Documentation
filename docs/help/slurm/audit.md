@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-A record of the changes made through the administration tabs. Only administrators and developers see this tab.
+A record of the changes made through the administration tabs. Only administrators see this tab.
 
 ## What to do {#audit-use}
 - Filter by **user**, **account**, **runtime** or **config**.

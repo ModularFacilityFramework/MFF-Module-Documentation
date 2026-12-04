@@ -24,3 +24,4 @@ You do not send jobs from here. Jobs are started from the tool you work in.
 - The cluster figures need access to the SLURM Monitor module, or a facility staff role.
 - The page remembers your tab, sorting and other choices.
 - The figures do not update by themselves. Press **Refresh** for the latest ones.
+- A **?** beside a title opens its help. Point at a field or column name with a tip to read it.

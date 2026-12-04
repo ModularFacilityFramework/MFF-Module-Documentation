@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Who can use the cluster, in which account, and with what limits. Only administrators and developers see this tab.
+Who can use the cluster, in which account, and with what limits. Only administrators see this tab.
 
 ## Add a person {#users-add}
 1. Under **MFF users with no Slurm user**, press **Add to Slurm**. Or press **Add user...**.

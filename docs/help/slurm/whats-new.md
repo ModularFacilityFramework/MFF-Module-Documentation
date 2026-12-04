@@ -4,6 +4,14 @@ audience: all
 updated: 04/12/2026
 ---
 
+<!-- staff -->
+## 04/12/2026 (version 0.1.60)
+- Administration tabs and buttons are shown only to people the server lets use them.
+<!-- /staff -->
+
+## 04/12/2026 (version 0.1.59)
+- Help on every tab: the **?** icons and tips on fields and columns.
+
 ## 03/12/2026 (version 0.1.58)
 - A more compact layout that follows the MFF theme.
 

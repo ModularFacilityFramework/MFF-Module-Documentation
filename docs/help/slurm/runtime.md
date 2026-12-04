@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Immediate changes to partitions and nodes. Only administrators and developers see this tab.
+Immediate changes to partitions and nodes. Only administrators see this tab.
 
 ## What to do {#runtime-change}
 - **Edit** a partition: its state, longest job time or nodes.

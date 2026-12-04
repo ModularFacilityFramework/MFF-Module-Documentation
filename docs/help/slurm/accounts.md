@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Cluster accounts: groups of users that share limits. Only administrators and developers see this tab.
+Cluster accounts: groups of users that share limits. Only administrators see this tab.
 
 ## Create or change an account {#accounts-change}
 1. Press **Create account...**, or **Limits / QOS** on an account.

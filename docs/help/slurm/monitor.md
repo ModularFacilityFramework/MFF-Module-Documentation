@@ -27,9 +27,12 @@ The chart shows running and waiting jobs over the last day. A new point is recor
 ## If something goes wrong {#monitor-problems}
 - "No history recorded yet": wait a few minutes and press **Refresh**.
 - A red message instead of the page: try **Refresh** or reload later. If it stays, tell facility staff and copy the message.
+- A message about access: see [server information needs access](slurm/faq#faq-access).
 
 <!-- staff -->
 ## For administrators {#monitor-admin}
+Only administrators see these buttons.
+
 - **Recover** appears on a node with a problem. It checks the node, restarts what has stopped, returns the node to service and shows every step. If it fails, it shows the reason and any changes it proposes but did not make.
 - After a Recover that did not fix the node, **Restart node** and **Restart controller** may appear. Restarting the controller affects the whole cluster.
 - **Restart controls** at the bottom restart one node, all nodes, the controller, or everything. Each one asks you to confirm.

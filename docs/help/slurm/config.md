@@ -4,7 +4,7 @@ audience: staff
 updated: 04/12/2026
 ---
 
-Edit the cluster's configuration files. Only administrators and developers see this tab. A mistake here can affect every job, so read each review carefully.
+Edit the cluster's configuration files. Only administrators see this tab. A mistake here can affect every job, so read each review carefully.
 
 ## What to do {#config-change}
 1. Choose the file and make your edit.
