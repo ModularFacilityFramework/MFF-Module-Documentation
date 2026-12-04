@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.8)
+- A **?** button beside Lab's tabs opens the help for the tab you are on.
+<!-- staff -->
+- Page Access has short tips on its column headings, read-only note and Save button.
+<!-- /staff -->
+
 ## 04/12/2026 (version 0.1.7)
 <!-- staff -->
 - Page Access now shows as read-only to facility managers and facility staff, instead of offering a Save that failed.
