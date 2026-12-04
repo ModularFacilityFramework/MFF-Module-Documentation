@@ -40,7 +40,7 @@ Needs: at least one chain, a genome, and acceptance of the model if one is loade
 Who may see a bait is who may see its Science project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any bait of the project (the bait shows who made it).
 
 ## Record for the methods
-The tab shows a methods paragraph built from what was recorded (UniProt accessions with release and date, sequence edits, genome and assembly, which chains were confirmed, chimera acknowledgement, model source/id/version/date, confirmation date) and a history. Unrecorded facts are left out, never guessed. Events table: saved, checked_against_genome, reopened, chimera_acknowledged, confirmed, model_loaded, model_accepted, model_removed.
+The tab shows a methods paragraph built from what was recorded (UniProt accessions with release and date, sequence edits, genome and assembly, the protein sets used (release, all or reviewed, canonical or isoforms; 0.1.38), which chains were confirmed, chimera acknowledgement, model source/id/version/date, confirmation date) and a history. Unrecorded facts are left out, never guessed. Events table: saved, checked_against_genome, reopened, chimera_acknowledged, confirmed, model_loaded, model_accepted, model_removed.
 
 ## API (under /api/alphapulldown)
 In `/projects/:id/...`, `:id` is the Science project id. The routes keep the name "targets"; they are the Bait's routes.

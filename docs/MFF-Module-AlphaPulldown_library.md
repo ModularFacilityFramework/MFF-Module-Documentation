@@ -19,6 +19,12 @@ The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fast
 - Each download is checked by entry count and SHA-256; warnings are shown.
 - Each proteome has an ID card.
 
+## Which protein set (0.1.38)
+- The suggestions, the search results, the download choice and the ID card explain: all versus reviewed; what "unreviewed" means (a real sequence with automatic annotation); which set suits that proteome; canonical versus isoforms; reference proteome versus not.
+- The ID card counts "Uncharacterized" proteins and splits the location, keyword and GO counts into curated and automatic.
+- Wherever a protein set is shown, the module states "xx reviewed, yy unreviewed", and each protein row says which: in the Library, in the Bait tab (genome and chains) and for the Candidates starting proteome. (The Candidates tab itself is not built yet.)
+- The bait's methods text records the sets used: release, all or reviewed, canonical or isoforms.
+
 ## Proteome versions (immutable)
 A UniProt reference proteome at one UniProt release, all entries or reviewed (Swiss-Prot) only. Downloaded from rest.uniprot.org (uniprotkb/stream) by anyone in the Library tab; if the library already holds that release nothing is downloaded. A newer release is added next to the old one, never over it. metadata.json and the DB row (alphapulldown_library_proteomes) record: organism, taxon id, UniProt proteome id and type, strain, genome assembly, BUSCO completeness, UniProt release and release date (from the X-UniProt-Release headers), content subset, entry count, file size, SHA-256 of proteome.fasta, source, download date, module version. Staff can remove a proteome only when no project protein points at it.
 
