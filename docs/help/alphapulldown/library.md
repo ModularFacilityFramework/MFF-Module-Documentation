@@ -61,6 +61,7 @@ Press the button once. The download starts at once, whatever the size, and goes 
 | Download with isoforms / without isoforms | The library has the other version only |
 | Download current release (have Y) | UniProt could not be asked which release is current |
 
+- At most 3 of your downloads run at once (8 for everyone together), and you can start 40 in 24 hours. Beyond that the button says why; try again later.
 - A new release is added next to the old one. Nothing is overwritten.
 - All entries are downloaded; reviewed ones are also kept as a separate file when there are any.
 - The **Downloads** section shows progress, for everyone's downloads.

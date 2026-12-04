@@ -25,7 +25,7 @@ Also give a **Name** and the number of **Copies** (1 to 24) in the complex.
 ## The sequence box {#sequence}
 **What is in the box is exactly what is used.** Edit it if you need to, for example to remove a signal peptide (there is a button when UniProt knows one). **Reset to UniProt** undoes your edits. Your edit is recorded.
 
-Sequences must be 10 to 20,000 residues, using the 20 amino acid letters and X.
+Sequences must be 10 to 20,000 residues, using the 20 amino acid letters and X. The different sequences of a bait add up to at most 50,000 residues (identical chains count once).
 
 ## Genome (source organism) {#genome}
 The genome is the UniProt proteome your bait comes from. The candidates will later be picked from it.
@@ -48,7 +48,7 @@ Each chain is checked against the genome.
 If a bait has two or more different chains and one is not confirmed in the genome, it is called **chimeric**: the chains may never meet in a real organism. You may go ahead, but treat the results with great caution. To confirm, tick the box saying you understand.
 
 ## 3D model (optional) {#model}
-Save the bait first. Then fetch a model from the PDB or the AlphaFold database, or upload an mmCIF or PDB file (up to 60 MB), for example one you made with ABCFold. The table shows how its chains match yours. Press **Accept this model**, or **Remove model**. The model is kept with the bait; it is **not** used for the predictions.
+Save the bait first. Then fetch a model from the PDB or the AlphaFold database, or upload an mmCIF or PDB file (up to 60 MB, 500 protein chains and 500,000 protein residues), for example one you made with ABCFold. The table shows how its chains match yours. Press **Accept this model**, or **Remove model**. The model is kept with the bait; it is **not** used for the predictions.
 
 ## Save and confirm {#confirm}
 1. Press **Save bait**. A draft can be saved even if something is not confirmed. The button is greyed while a chain has no sequence or nothing has changed.
