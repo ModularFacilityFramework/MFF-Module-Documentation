@@ -16,6 +16,7 @@ The light at the top says whether MFF can reach the microscope:
 - **Amber, "… is offline":** the instrument service answers, but the TemControl program at the microscope is not connected. The page says when it was last seen.
 - **Red:** no connection. The message under it says why (for example "The MFF server does not answer").
 - **Grey, "Not set up":** TemControl has not been set up on this MFF yet. Tell facility staff.
+- **Grey, "Set up two-factor sign-in to use TemControl":** MFF needs two-factor sign-in on your account first. Set it up, then reload the page.
 
 A **SIMULATED** badge means you are connected to a practice microscope: nothing you send reaches the real instrument. The line under the light names the instrument you are connected to.
 
@@ -61,6 +62,7 @@ The live list of what happens at the microscope, newest first: the commands sent
 - **"Nucleo started a new stream: the list was read again."** The instrument service restarted. Nothing is lost on the microscope; the list starts again from what the service has.
 - **"Some entries are missing"**: the list was away too long and the service no longer had them.
 - **"You do not have access to TemControl."** Ask facility staff for access.
+- **"Set up two-factor sign-in to use TemControl."** Set up two-factor sign-in for your MFF account, then reload the page.
 
 <!-- staff -->
 ## For staff {#for-staff}

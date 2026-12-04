@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.41)
+- Without two-factor sign-in set up, the page now says so, instead of saying you have no access.
+
 ## 04/12/2026 (version 0.1.40)
 - A "?" next to each part of the page opens this help at that part.
 - Hover over a field name, a button's "i" or a column header for a short tip.

@@ -24,3 +24,6 @@ Look for your command in the list below. If it is there, it was sent: do not sen
 
 ## Why don't I see TemControl? {#no-tab}
 You need access to TemControl, given by facility staff. It is a sub-tab of CryoEM.
+
+## The page says "Set up two-factor sign-in to use TemControl". Why? {#two-factor}
+MFF needs two-factor sign-in on your account before it lets you use any module. Set it up, then reload the page.
