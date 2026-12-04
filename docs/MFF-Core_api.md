@@ -223,11 +223,12 @@ GET /login-logo
 
 ## Announcements (`/announcements`)
 
-- `GET /announcements` — Public — active announcements only
-- `GET /announcements/all` — Protected, `administrator` only — includes suspended announcements
-- `POST /announcements` — Protected, `administrator` only — Body: `{ title, content, image_file_id?, weight?, status? }`
+- `GET /announcements` — Public — active announcements only. A signed-in caller (`Authorization` header) also gets `attachments: [{ id, file_name, original_name, file_type, file_size }]` on each (core v0.1.306)
+- `GET /announcements/all` — Protected, `administrator` only — includes suspended announcements; same `attachments`
+- `POST /announcements` — Protected, `administrator` only — Body: `{ title, content, image_file_id?, weight?, status?, attachment_ids? }`
 - `PUT /announcements/:id` — Protected, `administrator` only
 - `DELETE /announcements/:id` — Protected, `administrator` only
+- `attachment_ids?: [file ids]` on `POST` and `PUT` (core v0.1.306): ids from `POST /files/upload`, at most 10. Left out on `PUT`: unchanged; `[]`: none. `400 { error, missing: [ids] }` if a file does not exist.
 
 ## Notifications (`/notifications`)
 
@@ -279,6 +280,7 @@ GET /files/:filename
 - Answers `503` if access cannot be checked.
 - Uploaded files, here and under `/public-files`, are sent with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`.
 - Access is granted to: the file's owner, an `administrator`/`developer`, or a user sharing one of the file's assigned `core_file_roles`.
+- Also (core v0.1.306): every signed-in user may download the picture and the attachments of an **active** announcement.
 - Response: the decrypted file content with `Content-Type`/`Content-Disposition` headers (inline for images, attachment otherwise).
 
 PATCH /files/:id

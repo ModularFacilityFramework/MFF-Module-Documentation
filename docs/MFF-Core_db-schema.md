@@ -208,6 +208,15 @@ Roles allowed to access a given file, in addition to its owner and admins/develo
 - created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 - updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 
+### core_announcement_files
+- announcement_id BIGINT REFERENCES core_announcements(id) ON DELETE CASCADE
+- file_id BIGINT REFERENCES core_file_uploads(id) ON DELETE CASCADE
+- sort_order INT DEFAULT 0
+- created_at
+- PRIMARY KEY (announcement_id, file_id)
+
+Files attached to an announcement (core v0.1.306). Created from `schema.sql`, and at backend start on existing installs.
+
 ### core_tickets
 - id BIGINT PK
 - user_id BIGINT NOT NULL REFERENCES setup_users(id) ON DELETE CASCADE
@@ -358,6 +367,7 @@ setup_users 1─* core_comments
 setup_users 1─* core_shares (as owner, and separately as target)
 core_file_uploads 1─* core_file_roles
 core_file_uploads 1─* core_announcements (image_file_id, optional)
+core_announcements 1─* core_announcement_files *─1 core_file_uploads
 core_tickets 1─* core_ticket_responses
 ```
 
