@@ -1,6 +1,6 @@
 # TemControl module (`temcontrol`)
 
-Module `temcontrol` v0.1.36 and later. It is a child of the cryoEM module: until core supports parent/child modules, its page is listed under cryoEM's entry in the left menu. (Before 03/12/2026 the page was part of cryoEM, v0.1.42 to v0.1.92.) TemControl is the Windows microscope-control program. This is step 1: the
+Module `temcontrol` v0.1.36 and later (this page describes v0.1.38). It is a child of the cryoEM module: it installs into cryoEM (manifest `"parent": "cryoem"`, core v0.1.283 or later): its page is a sub-tab inside cryoEM's page, and it does not install while cryoEM is missing. Its repo, version, Update/Remove and page access stay its own. (Before 03/12/2026 the page was part of cryoEM, v0.1.42 to v0.1.92.) TemControl is the Windows microscope-control program. This is step 1: the
 connection from the TemControl page to **Nucleo** (the C++ service that relays to instruments). TemControl
 itself is not connected yet, and its own look and controls come later.
 
@@ -8,7 +8,7 @@ Path: TemControl page ⇄ temcontrol backend ⇄ Nucleo ⇄ TemControl. The brow
 Nucleo's API is described in Nucleo's own repository (`docs/instruments.md`).
 
 ## The page
-Left menu → TemControl, under CryoEM. A viewer page, like Moorhen: no padding, Focus mode on.
+CryoEM page → TemControl sub-tab. A viewer page, like Moorhen: no padding, Focus mode on.
 
 - **Connection light.** Green: Nucleo answers and the instrument is online. Amber: Nucleo answers, the instrument
   is offline. Red: no connection to Nucleo, or Nucleo refuses. Grey: still checking, or not set up. A
@@ -32,18 +32,16 @@ any time. Nucleo's lease API is in its `docs/instruments.md` §4.1.
 - Commands that change the instrument need control. Commands the instrument publishes with `"control": false`
   (reads, such as the simulator's `get_state`) do not. Send is greyed, with the reason, when control is needed.
 - Control is only taken by pressing Take control, never by opening the page.
-- A lease lasts **120 s**. The page renews it every 30 s **while it is in use**: mouse, keyboard or touch within
+- The lease length is Nucleo's default (the instrument's `lease_ttl_s`, **120 s** unless set). The page renews it every 30 s **while it is in use**: mouse, keyboard or touch within
   the last **10 minutes**. After that the page warns and stops renewing; using it again in time renews at once.
 - **Leaving** the TemControl page releases it. Signing out of MFF releases it too (core's `onUserSignOut`, core
   v0.1.235; on an older core it runs out by itself).
 - A **reload** keeps it: the page finds its own lease and carries on. A closed browser or lost connection cannot
-  release it: it runs out within 120 s.
+  release it: it runs out within the lease length.
 - When control is lost, the page says whether the local operator took it or it ended. Nucleo cancels the control
   commands still waiting in its queue when a lease ends.
-- **Users are kept apart.** A lease's holder includes `on_behalf_of` = the MFF user name followed by ` (user <id>)`. The server makes it from the sign-in, looks
-  the lease id up itself, and never sends `force`. Another user cannot renew, release or command with a lease.
+- **Nucleo owns control** (module v0.1.37 and later). The holder is the MFF server's Unix user plus `on_behalf_of` (the MFF user name followed by ` (user <id>)`, made from the sign-in). Nucleo refuses everybody else's renew, release and control commands. The module sends no lease id and no `ttl_s`. At a user's sign-out it asks Nucleo to release that user's control.
 - The same user in two tabs or browsers shares one lease: releasing or leaving in one ends it for both.
-- With a Nucleo that has no leases, the panel says so and commands are sent as before.
 
 ## Who may use it
 - Core's page access: the manifest of module `temcontrol` declares the page `temcontrol` ("TemControl"). With no grant it is for
@@ -72,20 +70,20 @@ any time. Nucleo's lease API is in its `docs/instruments.md` §4.1.
 - Authentication to Nucleo is MUNGE: the backend runs `munge -n` for every request. The Unix user the MFF backend
   runs as must be in that instrument's `controllers` list in Nucleo (or be a Nucleo administrator).
 - **Before the real microscope is connected:** see the internal notes.
-- Needs `munge` on the MFF server and Node 20.3 or later. No tables.
+- Needs `munge` on the MFF server, Node 20.3 or later, and Nucleo 0.22.0 or later (module v0.1.38). No tables.
 - The dev service runs from the `nucleo` session.
 
 ## Module API (under `/api/temcontrol`, login and page `temcontrol` needed)
 | Route | Answer |
 |---|---|
 | `GET /status` | Always 200 for an allowed user: `{ link, instrument, status, lease, leaseError?, message? }`. `link`: `ok`, `not_configured`, `munge_failed`, `unreachable`, `no_answer`, `refused`, `rejected`, `server_error`, `bad_answer`. `status` is Nucleo's instrument status (without its lease). `lease` is `{ local: { taken, by, since }, remote: null or { holder, granted, expires, mine } }`, or null |
-| `GET /stream?after=&wait=` | Nucleo's stream answer plus `instrument` and `after`. Without `after`: the latest entries, at once. `wait` is at most 20 s |
+| `GET /stream?after=&wait=` | Nucleo's stream answer plus `instrument` and `after`. Without `after`: Nucleo's latest 1000 entries (`stream?tail=1000`), at once. `wait` is at most 20 s |
 | `POST /commands` `{ command, args? }` | 202 `{ command, request_id }`. Request ids start with `temcontrol-` (were `cryoem-`). Errors `{ error, code }`: 400, 404, 409 `instrument_offline`, 422 `unknown_command`, 409 `lease_required`, 409 `local_control`, 502 (`unreachable`, `refused` or Nucleo's code, `outcome_unknown`), 503 `not_configured` |
-| `POST /lease` (no body) | Take control, or renew it if already held. `{ lease }`. 409 `local_control` or `lease_held` |
-| `POST /lease/renew` | Renew. Never takes a new lease. `{ lease }`. 409 `local_control`, `lease_held` or `lease_ended` |
-| `POST /lease/release` | Release the user's own lease. `{ released, lease }`; nothing to release is not an error |
+| `POST /lease` (no body) | Take control, or renew it if already held. Returns Nucleo's lease `{ id, by, on_behalf_of, granted, expires }`. Refusals are Nucleo's, passed on as 409 with code `lease_held`, `lease_required` or `local_control` |
+| `POST /lease/renew` | Renew. Never takes a new lease. Returns Nucleo's lease, as above. The same 409 refusals |
+| `POST /lease/release` | Release the user's own lease. `{ released, remote, local }`; `released` is false when nothing is held. Releasing another user's control is 409 `lease_held` (before it was 200 with `released: false`) |
 
-The lease routes answer 404 `no_leases` with a Nucleo that has none.
+The module's own codes `lease_ended` and `no_leases` are gone.
 
 Nucleo's 401 and 403 are never passed on to the browser (to the app, 401 means the user's sign-in expired); they
 become 502.
