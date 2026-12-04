@@ -1,0 +1,25 @@
+---
+title: What's new
+audience: all
+updated: 04/12/2026
+---
+
+## 03/12/2026 (version 0.1.107)
+- New look that matches the rest of MFF.
+
+## 03/12/2026 (version 0.1.106)
+- Homo-oligomer: choose 1 to 50 copies of the first protein on the Run tab.
+
+## 30/11/2026 (version 0.1.104)
+- Dates are shown as day month year.
+
+## 27/11/2026 (version 0.1.102)
+- Jobs now run in Science projects, chosen at the top of the page.
+
+## 21/11/2026 (version 0.1.99)
+- The page remembers your tab, your unfinished form and the job you had open.
+
+## 19/11/2026 (version 0.1.95)
+- One job at a time is sent to the cluster; the others wait in your queue.
+- Download all: the whole job as one zip file.
+- Failed jobs show why they failed.

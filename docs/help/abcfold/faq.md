@@ -1,0 +1,32 @@
+---
+title: Questions and answers
+audience: all
+updated: 04/12/2026
+---
+
+## Why can't I press Run job? {#cannot-run}
+Choose a project you can write in: not a read-only or archived project, and not "Project template". If a message says your workspace storage is not available, or that you do not have access to the cluster, ask facility staff.
+
+## Why is my job queued? {#queued}
+You already have a job with the cluster. The next one is sent when that one ends. You do not need to keep the page open.
+
+## Why is my job pending for a long time? {#pending}
+The cluster is waiting for free computers of the kind you asked for. Asking for more GPUs or memory can make the wait longer.
+
+## Can I stop a running job? {#stop}
+Not from ABCFold yet. A queued job can be cancelled. For a running job, ask facility staff.
+
+## Why is there no report? {#no-report}
+The report is written when the job finishes, and only if at least one program produced a structure. There is also no report if **Skip visualizations** was ticked. Look at the **stdout** and **stderr** tabs.
+
+## The report link no longer works {#report-expired}
+Open the **Report** tab again to get a new link. For **Download all**, press the button again.
+
+## My job failed. What should I do? {#failed}
+Open the job and read **Why it failed** and the **stderr** tab. If it ran out of time or memory, raise the wall time or memory on the Setup tab, save, then use **Resubmit**, check the script and run it. If you do not understand the message, send the job number to facility staff.
+
+## Where did my old jobs go? {#old-jobs}
+Jobs made before projects existed are under "Project template" in the Project picker. You can also check that the right project is chosen.
+
+## Can other people see my jobs? {#who-sees}
+In ABCFold only you see your jobs. Their number, name and status appear as items in the Science project.
