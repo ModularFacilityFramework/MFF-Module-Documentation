@@ -55,13 +55,5 @@ Your server stops by itself after a set time without use (the text above the tab
 - **The page asks to sign in again, or stays blank after a long break**: choose the project again, or reload the page. MFF signs CCP4i2 in again for you.
 - **Dates inside CCP4i2 look different from the rest of MFF**: CCP4i2's own screens show dates in their own way.
 
-<!-- staff -->
-## For staff {#for-staff}
-People with the module's `admin` page also see these parts in **Settings**:
-- **Facility setup**: each part CCP4i2 needs (the CCP4i2 app, its backend, the helper, the helper's settings file and the web server), each marked **OK** or **Missing** with the reason. The permission that lets MFF start servers is only proved by starting one.
-- **Stop a server after this many hours without use**: 0 means never. Type a number from 0 to 720 and click **Save**.
-- **Settings in core's .env**: each setting the module reads, shown as **set** or **not set**. The values are not shown.
-- **Running servers**: everyone's CCP4i2 server, with its state, version, start time and last use. **Stop** stops that person's server (their jobs keep running).
-
-How to install and update CCP4i2 is in the module's README and the facility's own install notes.
-<!-- /staff -->
+## Facility settings {#facility-settings}
+People who look after CCP4i2 for the facility also see the facility settings in **Settings**. See [Facility settings](ccp4i2/admin#facility-settings).

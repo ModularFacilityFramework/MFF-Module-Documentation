@@ -13,12 +13,14 @@
 - start: Starts your CCP4i2 server. Opening the CCP4i2 sub-tab starts it for you anyway.
 - stop: Stops your CCP4i2 server. Running jobs carry on; you see their progress again when it runs.
 - log: What your CCP4i2 server wrote. Send it to facility staff when CCP4i2 does not start.
-- setup_checks (staff): Each part CCP4i2 needs on the server, OK or Missing with the reason.
-- idle_hours (staff): Hours without use before a server stops by itself, 0 to 720. 0 means never. Never while a job runs.
-- env_keys (staff): The module's settings in core's .env, shown as set or not set. Values are not shown.
-- servers_person (staff): The MFF user whose CCP4i2 server this is.
-- servers_state (staff): running, starting or error.
-- servers_version (staff): The CCP4i2 server version that person's server runs.
-- servers_started (staff): When that server started.
-- servers_last_used (staff): When that person last used CCP4i2.
-- servers_stop (staff): Stops that person's server. Their jobs keep running.
+
+## admin
+- setup_checks: Each part CCP4i2 needs on the server, OK or Missing with the reason.
+- idle_hours: Hours without use before a server stops by itself, 0 to 720. 0 means never. Never while a job runs.
+- env_keys: The module's settings in core's .env, shown as set or not set. Values are not shown.
+- servers_person: The MFF user whose CCP4i2 server this is.
+- servers_state: running, starting or error.
+- servers_version: The CCP4i2 server version that person's server runs.
+- servers_started: When that server started.
+- servers_last_used: When that person last used CCP4i2.
+- servers_stop: Stops that person's server. Their jobs keep running.
