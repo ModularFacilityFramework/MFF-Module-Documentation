@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.14)
+- Write articles: the two staff-only lines must each be on their own line, so that text meant for staff is not shown to others by mistake.
+- "Was this useful?" and "Report a problem" now have firmer limits on how many can be sent in an hour.
+
 ## 04/12/2026 (version 0.1.13)
 - CryoEM reference: magnification tags are now the facility's shared tags, renamed or deleted under Setup, Tags.
 

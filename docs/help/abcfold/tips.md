@@ -11,7 +11,6 @@ updated: 04/12/2026
 - env_manager: The tool that holds the installed software. Keep the default unless facility staff tell you otherwise.
 - env_name: Name of the software environment ABCFold runs in. Keep the default unless facility staff tell you otherwise.
 - slurm_mail_type: Optional. When the cluster e-mails you, for example END,FAIL.
-- default_database_dir: Folder of the local sequence database, used when MMseqs2 is not ticked.
 - default_partition: The group of cluster computers your jobs go to.
 - default_cpus_per_task: Number of processor cores each job asks for.
 - default_mem: Memory each job asks for, for example 64G.
@@ -34,9 +33,8 @@ updated: 04/12/2026
 - models: The prediction programs to run. Tick at least one.
 - mmseqs2: Searches for related sequences with the public ColabFold service. Your sequences are sent over the internet.
 - templates: Lets the programs use known structures as a guide.
-- custom_template_path: Optional. Location on the cluster of your own template.
+- custom_template_path: Optional. Your own template: a file inside your workspace.
 - affinity: Optional Boltz-2 affinity score for one ligand: give its SMILES or CCD code and, if needed, its chain.
-- model_params_path: Optional. Leave empty unless facility staff give you a location.
 - override: Lets the job write over output that is already there.
 - no_visuals: Skips the plots and the report page, so there is no Report tab for this job.
 - no_server: Does not start a local web server. The report page is still written.

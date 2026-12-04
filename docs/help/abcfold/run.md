@@ -25,4 +25,4 @@ Large numbers of copies make a much bigger prediction, which takes longer and ma
 This part is optional and is for Boltz-2 only. It asks for an affinity score for one ligand. It is separate from the ligands you list under **Sequences**.
 
 ## Advanced options and the job script {#advanced}
-Most people can leave **Advanced** alone. The **sbatch script** box shows the script that will be run.  The input file with your sequences still comes from the form. **Reset to generated script** undoes your edits.
+Most people can leave **Advanced** alone. The **sbatch script** box shows the script that will be run. It is built from the form and cannot be edited. A custom template must be a file inside your own workspace.

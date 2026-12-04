@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.110)
+- The job script is built from the form and can no longer be edited.
+- A custom template must be a file in your own workspace.
+- The database and model locations are now set by the facility, not per person.
+
 ## 04/12/2026 (version 0.1.109)
 - Help on the page: "?" icons and short tips on fields.
 - Buttons that lead to a tab you do not have are no longer shown.

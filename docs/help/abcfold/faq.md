@@ -23,7 +23,9 @@ The report is written when the job finishes, and only if at least one program pr
 Open the **Report** tab again to get a new link. For **Download all**, press the button again.
 
 ## My job failed. What should I do? {#failed}
-Open the job and read **Why it failed** and the **stderr** tab. If it ran out of time or memory, raise the wall time or memory on the Setup tab, save, then use **Resubmit**, check the script and run it. If you do not understand the message, send the job number to facility staff.
+Open the job and read **Why it failed** and the **stderr** tab. If it ran out of time or memory, raise the wall time or memory on the Setup tab, save, then use **Resubmit**, check the form and run it. If you do not understand the message, send the job number to facility staff.
+
+A job that was waiting in your queue during an update may ask you to **Resubmit** or **Rerun** it.
 
 ## Where did my old jobs go? {#old-jobs}
 Jobs made before projects existed are under "Project template" in the Project picker. You can also check that the right project is chosen.

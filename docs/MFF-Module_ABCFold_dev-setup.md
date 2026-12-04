@@ -44,3 +44,6 @@ Module abcfold 0.1.106.
 - The server refuses (400) a count outside 1-50, a non-whole number, or copies with no protein entry; the form refuses it too.
 - Not verified: how each engine's output names chains past 26 (ids AA, AB, ...), and AlphaFold 3's own limits on id length.
 - Database: abcfold_jobs adds homo_copies; the module adds the missing column itself at startup (Update / Apply Schema also does).
+
+## Job script and site settings
+Module abcfold 0.1.110. The server builds submit.sh from checked form fields; a script or input file name sent by the browser is ignored, and both script boxes are read-only. Every value that reaches the script must match a narrow shape (backend/services/jobFields.js); paths and SMILES are shell-quoted. A custom template must be a file inside the user's workspace. Optional core .env values: MODULE_ABCFOLD_DATABASE_DIR (absolute path of the local sequence database, needed only for jobs without MMseqs2) and MODULE_ABCFOLD_MODEL_PARAMS. The per-user database setting and the Run tab's model-parameters field are gone. New column abcfold_jobs.script_built (added at startup); jobs queued before the update are not sent and show 'Resubmit or Rerun'.

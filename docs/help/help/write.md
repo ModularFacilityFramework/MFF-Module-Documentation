@@ -17,7 +17,7 @@ Your text is kept until you save or discard it. If someone else changes the same
 - Bold: `**words**`. Italic: `*words*`.
 - A link: `[words](https://example.org)`.
 
-**Who may read it:** **Everyone** means everyone who can open the help it appears in; a general article can be read by every signed-in user. To keep only part of an article for staff, put that part between two lines `<!-- staff -->` and `<!-- /staff -->`.
+**Who may read it:** **Everyone** means everyone who can open the help it appears in; a general article can be read by every signed-in user. To keep only part of an article for staff, put that part between two lines `<!-- staff -->` and `<!-- /staff -->`. Each of the two lines must be on its own; saving is refused if one shares its line with other words.
 
 ## Delete an article {#delete}
 Press **Delete** in its row and confirm. This cannot be undone.
