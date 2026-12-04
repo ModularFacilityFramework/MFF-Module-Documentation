@@ -6,7 +6,10 @@ Authentication
 - Protected endpoints require `Authorization: Bearer <accessToken>`.
 - Obtain tokens via `POST /auth/login`. If the account has MFA enabled, login returns a challenge instead of tokens — complete one of the `/auth/mfa/verify-*` endpoints to finish.
 - When an access token expires, refresh via `POST /auth/refresh` (rotates the refresh token).
-- File downloads (`GET /files/:filename`) also accept the access token as a `?token=` query parameter, since `<img>`/`<a>` tags can't send an `Authorization` header. Besides this, only module routes listed in their manifest's `queryTokenRoutes` accept it; no other core endpoint should be relied on for it. Core's request log shows such a token as `token=[redacted]`.
+- Two-factor sign-in is required, except in predetermined mode (core v0.1.308). Until it is set up, every route except `/auth/me`, `/auth/mfa/setup/*` and `/page-state` answers `403 { success: false, code: 'MFA_SETUP_REQUIRED', message, error }`; routes with optional sign-in still answer. This also applies to module routes and WebSocket upgrades through core. Core's background tokens are exempt.
+- Inactive, deleted and no-login accounts are refused on every request (core v0.1.308).
+- `mfa_session_token` and `mfa_setup_token` work only at their own sign-in step (core v0.1.308).
+- File downloads (`GET /files/:filename`) also accept the access token as a `?token=` query parameter, since `<img>`/`<a>` tags can't send an `Authorization` header. Besides this, only module routes listed in their manifest's `queryTokenRoutes` accept it; no other core endpoint should be relied on for it. Core's request log shows such a token as `token=[redacted]`. It also redacts long hex path segments (32 characters or more), for example module report and download tickets (core v0.1.308).
 
 `?token=` is for the app's own pages (core v0.1.251; applies to core's file download, `coreApi.authenticateTokenFromHeaderOrQuery` and routes in a manifest's `queryTokenRoutes`):
 - Where the browser sends `Sec-Fetch-Site` (HTTPS and localhost), a `?token=` request answers `403` unless it is same-origin or carries an `Origin` named in `FRONTEND_URL` or `CORS_ORIGINS`. Typed, e-mailed and other-site links are refused.
@@ -93,7 +96,7 @@ Registration-time enrollment (public — requires the `mfaSetupToken` returned b
 ## Email (`/email`)
 
 POST /email/send-local-mail
-- Access: Protected
+- Access: Protected, `developer` or `administrator` only (core v0.1.308)
 - Body: `{ to, subject, body }`
 - Response: `{ success: true, message }`
 
@@ -179,7 +182,7 @@ Core v0.1.227. Administrators and developers.
 
 ## Groups (`/groups`)
 
-- `GET /groups` — Protected (any authenticated user). Each group has `member_count` and `pis: [{ user_id, is_primary, username, first_name, last_name, name, email }]`, primary PI first, then by first and last name (not by user id).
+- `GET /groups` — Protected (any authenticated user). Each group has `member_count` and `pis: [{ user_id, is_primary, username, first_name, last_name, name, email }]`, primary PI first, then by first and last name (not by user id). `pi_email` and `pis[].email` are given only to `developer`, `administrator`, `facility_manager` and `facility_staff` (core v0.1.308).
 - `GET /groups/pi-candidates` — Protected, `developer`/`administrator`/`facility_manager`/`facility_staff` — per user: `id`, `username`, `email`, `account_type`, `status`, `name`, `first_name`, `last_name`, `job_position`, `is_pi`; sorted by first name, then last name
 - `POST /groups` — Protected, `developer`/`administrator`/`facility_manager` — Body: `{ group_name, pis: [{ user_id, is_primary }] }`. The name alone is valid. A `400` is returned for two primaries, a duplicate user, or an unknown user.
 - `PUT /groups/:id` — same roles as create. Same body; `pis: []` clears the PIs, and omitting `pis` leaves them unchanged. `pi_name`/`pi_email` are still accepted in the body, but only as legacy free text for a group with no linked PI (ignored once PIs are linked). `{ group_name, pis }` is the normal body.
@@ -193,10 +196,12 @@ Core v0.1.227. Administrators and developers.
 GET /user-preferences
 - Access: Protected
 - Returns the current user's own preferences, including their own `user_image_path`. The facility branding is not part of the personal preferences: see GET /app-branding and GET /login-logo below. Returns in-memory defaults if the user has no row yet.
+- `ticket_notification_user_ids`, `project_info_user_ids` and `user_management_user_ids` are `null` unless the caller is `developer`, `administrator`, `facility_manager` or `facility_staff` (core v0.1.308).
 
 PUT /user-preferences
 - Access: Protected
 - Body: `{ user_image_file_id?, theme?, language?, notifications?, auto_save?, default_view?, ticket_notification_user_ids?, project_info_user_ids?, user_management_user_ids? }`
+- The three `*_user_ids` lists are changed only by those four roles, and only the lists sent are changed (core v0.1.308).
 - Personal preferences only. The branding keys (`faculty_logo_file_id`, `favicon_file_id`, `login_logo_file_id`) are ignored if present — see PUT /app-branding. The profile image (`user_image_file_id`) stays per user.
 - Response: the updated preferences row.
 
@@ -288,6 +293,7 @@ POST /files/upload
 
 GET /files
 - Access: Protected
+- Lists only the files the caller may open: their own, those shared with one of their roles, and the picture and attachments of an active announcement; `administrator` and `developer` see all (core v0.1.308).
 - Query (optional): `page`, `limit`, `sortBy`, `sortDir`, `search`
 - Response (paginated): `{ success, items, total, page, pages, limit }`, each item including `roles: []`
 - Response (unpaginated/legacy): `Array<File>` with `url`/`roles` fields
@@ -303,6 +309,7 @@ GET /files/:filename
 - Uploaded files, here and under `/public-files`, are sent with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`.
 - Access is granted to: the file's owner, an `administrator`/`developer`, or a user sharing one of the file's assigned `core_file_roles`.
 - Also (core v0.1.306): every signed-in user may download the picture and the attachments of an **active** announcement.
+- A file on disk with no record: `administrator`/`developer` only (core v0.1.308).
 - Response: the decrypted file content with `Content-Type`/`Content-Disposition` headers (inline for images, attachment otherwise).
 
 PATCH /files/:id
@@ -388,7 +395,7 @@ A provider failure answers `500` "The projects request failed".
 
 ## Search (`/search`)
 
-- `GET /search?q=<term>` — Protected — aggregated results across users and files (top 10 each); user results are sorted by name
+- `GET /search?q=<term>` — Protected — aggregated results across users and files (top 10 each); user results are sorted by name. `developer` and `administrator` search every account, and results include e-mail; others get only active login accounts, names only. Files are limited as in `GET /files` (core v0.1.308)
 - `GET /search/health` — Public — `{ ok: true, service: 'search' }`
 
 ## Health, Config, Metrics

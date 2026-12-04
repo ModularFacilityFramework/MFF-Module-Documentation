@@ -9,7 +9,7 @@ updated: 04/12/2026
 2. Give a second code: from your authenticator app, a code sent to your e-mail, or one of your recovery codes.
 
 ## The first time {#first}
-You are asked to set up two-factor sign-in before you can do anything else. Have your phone with an authenticator app ready, and keep the recovery codes you are given somewhere safe.
+Two-factor sign-in is needed for every account; until you set it up, MFF only shows the set-up screen. Have your phone with an authenticator app ready, and keep the recovery codes you are given somewhere safe.
 
 Training sites with ready-made accounts do not use two-factor sign-in.
 

@@ -342,7 +342,7 @@ Created by `schema.sql`; on an existing deployment it is created at backend star
 ### core_refresh_tokens
 - id BIGINT PK
 - user_id BIGINT NOT NULL REFERENCES setup_users(id) ON DELETE CASCADE
-- token VARCHAR(512) NOT NULL (JWT refresh token)
+- token VARCHAR(512) NOT NULL (SHA-256 hex of the JWT refresh token; stored tokens are converted at start-up, core v0.1.308)
 - expires_at DATETIME NOT NULL
 - revoked TINYINT(1) DEFAULT 0
 - created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
