@@ -52,13 +52,15 @@ setup" tab), without `openByDefault`. With nothing granted, only
 developers and administrators (plus `SUPERUSER_ROLE`, if set) can use it,
 and they keep access whatever is granted, so a grant cannot lock any of
 them out (see `MFF-Core_module-access.md`). Its routes (`/branches`,
-`/deploy`, `/deploy/status`, `/decisions/download`) check
+`/deploy`, `/deploy/status`, `/deploy/can-use`, `/decisions/download`) check
 `coreApi.requirePage('setup')` and also require the developer or
 administrator role. Granting the page to anyone else at Setup →
 Preferences → 🔐 Access → Pandda2-inspect → Pages therefore does not let
 them use those routes: the role check still refuses them. `frontend/index.js`
 registers the tab with `pageKey: 'setup'`, so core hides it from anyone
 without access to the page (needs core v0.1.144+).
+
+From version 0.1.64 the tab asks `GET /deploy/can-use` first; anyone refused sees only "Only developers and administrators can use this tab."
 
 ## Who can load the app's files
 

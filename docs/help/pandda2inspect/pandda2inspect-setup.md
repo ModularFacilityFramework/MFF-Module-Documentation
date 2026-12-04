@@ -24,6 +24,7 @@ Click **Download all decisions**. You get one zip file with every saved decision
 ## If something goes wrong {#problems}
 | What you see | What to do |
 |---|---|
+| **Only developers and administrators can use this tab** | Your role cannot update the app or download decisions. Ask a developer or an administrator. |
 | **Could not list branches** | The server could not reach the app's source repository. Try again later; if it stays, send the message to whoever manages the server. |
 | **Failed at** a step | Click **Copy output** and send it to whoever looks after the app. The app may be left incomplete until an update succeeds. |
 | **Could not get the update's status** | The page could not reach MFF. The update may still be running. |

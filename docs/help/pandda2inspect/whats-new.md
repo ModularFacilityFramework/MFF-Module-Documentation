@@ -4,6 +4,13 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.64)
+- Help on the page: **?** icons and short tips on the columns, messages and buttons.
+
+<!-- staff -->
+- The setup tab offers its buttons only to developers and administrators, who are the only ones the server accepts.
+<!-- /staff -->
+
 ## 03/12/2026 (version 0.1.60)
 - New layout and colours. The app fills the page and can be used in Focus mode.
 
