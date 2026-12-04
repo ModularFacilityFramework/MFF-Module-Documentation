@@ -12,6 +12,9 @@ Bookings is the MFF module for booking facility instruments. **Booking is not av
 
 Both show the same screens. MFF remembers which Bookings tab you last used.
 
+## Getting help {#help}
+Open the **Help** tab, or press a **?** on a Bookings screen to read about it beside your work.
+
 ## The Overview tab {#overview-tab}
 Overview is a first, empty page for the module. You will normally see **No things yet.** There is nothing to fill in or press.
 

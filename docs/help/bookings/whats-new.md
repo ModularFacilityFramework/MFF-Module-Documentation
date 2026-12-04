@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.9)
+- Help is now on screen: a **?** on the Bookings tabs, and (staff) tips on the Page Access column headings.
+
 ## 04/12/2026 (version 0.1.8)
 - Page Access (staff): facility managers and facility staff now see the tab as read-only, instead of being offered a Save that was refused.
 
