@@ -9,7 +9,7 @@ Tab list: Bait, Candidates, AlphaPulldown, Modelling (ABCFold), Summary, Library
 - Bait: define the bait (one or more chains from UniProt IDs or own sequences), choose its genome, optionally attach a 3D model, confirm. A project can hold several baits. See the Bait doc (`MFF-Module-AlphaPulldown_target.md`).
 - Candidates: locked until the selected bait is confirmed; a shell for now (picking candidates from the genome comes next).
 - Library: the shared proteomes and feature sets (see the library doc).
-- Setup: per-user environment (default env `alphafold3_alphapulldown`, micromamba), the genetic database folder (`--data_dir`) and, optionally, the pdb_seqres file (both set by staff in Setup, for example `/absolute/path/to/databases`), template cut-off date, Slurm resources; staff also set the shared library folder and feature set tag.
+- Setup: per-user environment (default env `alphafold3_alphapulldown`, micromamba), optionally the pdb_seqres file, template cut-off date, Slurm resources; staff also set the feature set tag. Since 0.1.37 the genetic database folder (`--data_dir`) and the shared library folder come from core's `.env` (`MODULE_ALPHAPULLDOWN_GENETIC_DB_DIR`, `MODULE_ALPHAPULLDOWN_LIBRARY_DIR`; both required, no default; see the library doc).
 - Staff only: Speed statistics, Page Access (page keys: target (the Bait tab), baits (the Candidates tab), alphapulldown, modelling, summary, library, setup).
 
 ### Removed tabs

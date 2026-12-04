@@ -1,11 +1,23 @@
 # MFF-Module-AlphaPulldown: shared proteome and feature library
 
-One copy of every UniProt proteome and of the features built from it, shared by all MFF-core users, documented so a job's methods can be written from it. Folder: one folder shared by all users, set by staff in Setup (`library_dir`, "Library folder"), for example `/absolute/path/to/alphapulldown_library/` plus a "feature set tag".
+One copy of every UniProt proteome and of the features built from it, shared by all MFF-core users, documented so a job's methods can be written from it. Module `alphapulldown` 0.1.37.
+
+## Where the folders are set
+Since 0.1.37 the library folder and the genetic database folder are **not** Setup settings. They come from core's `.env`: `MODULE_ALPHAPULLDOWN_LIBRARY_DIR` and `MODULE_ALPHAPULLDOWN_GENETIC_DB_DIR` (listed in the manifest's `"config"`; both required, no default). Restart core's backend after setting them. For example `/absolute/path/to/alphapulldown_library/` and `/absolute/path/to/databases`; the production values: see the internal notes. Staff set only the feature set tag in Setup.
 
 ## Layout
 <library>/README.txt
-<library>/proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fasta and metadata.json
+<library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>/proteome_all.fasta, proteome_reviewed.fasta and metadata.json
+<library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>_isoforms/   (a download with isoforms is its own release folder)
 <library>/features/<UPID>_<release>_<subset>_<tag>_<config hash>/set.json, <name>_af3_input.json.xz per protein, .locks/
+
+The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fasta`) is still read.
+
+## Library tab (0.1.37)
+- A suggested list of proteomes and a UniProt search.
+- Downloads run in the background and show their progress. They carry on after you leave the page; a restart does not resume them.
+- Each download is checked by entry count and SHA-256; warnings are shown.
+- Each proteome has an ID card.
 
 ## Proteome versions (immutable)
 A UniProt reference proteome at one UniProt release, all entries or reviewed (Swiss-Prot) only. Downloaded from rest.uniprot.org (uniprotkb/stream) by anyone in the Library tab; if the library already holds that release nothing is downloaded. A newer release is added next to the old one, never over it. metadata.json and the DB row (alphapulldown_library_proteomes) record: organism, taxon id, UniProt proteome id and type, strain, genome assembly, BUSCO completeness, UniProt release and release date (from the X-UniProt-Release headers), content subset, entry count, file size, SHA-256 of proteome.fasta, source, download date, module version. Staff can remove a proteome only when no project protein points at it.
