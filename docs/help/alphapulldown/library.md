@@ -73,7 +73,7 @@ Click a proteome's row (or its name) to open its ID card in a window over the ta
 The card shows organism and lineage, genome assembly, numbers of proteins (reviewed, unreviewed, named "Uncharacterized"), BUSCO, how well the proteins are supported, and UniProt's annotation scores.
 
 ## What the library holds {#held}
-For a proteome that is in the library, its ID card also shows each release held, when it was downloaded, its size, its checksums, the feature sets built from it, counts of locations and keywords, and under **For your methods** a text you can copy into a paper. Where counts say *curated* and *automatic*, they mean from reviewed and from unreviewed entries. Features cannot be built from this version of the page yet.
+For a proteome that is in the library, its ID card also shows each release held, when it was downloaded, its size, its checksums, the feature sets built from it, counts of locations and keywords, and under **For your methods** a text you can copy into a paper. Where counts say *curated* and *automatic*, they mean from reviewed and from unreviewed entries.
 
 ## If something goes wrong {#problems}
 - **The download failed: …** The reason is under the button. Press **Download** again.
@@ -86,3 +86,18 @@ For a proteome that is in the library, its ID card also shows each release held,
 - **Remove this release** on the ID card deletes that release and its feature sets for everyone. It is greyed while a project uses its proteins. Only developers and administrators have the button.
 - A folder that is not set must be put into MFF's configuration by whoever runs the server, followed by a restart. The warning on the page names the setting.
 <!-- /staff -->
+
+## Precompute features {#precompute}
+Computes the input features (sequence search, MSA, and templates) for **every protein** of a downloaded proteome into the shared library, so that nobody has to compute them again. Press **Precompute features** in the proteome's row, or open its ID window. Only staff, and roles given this right on **Page Access**, see it.
+
+Before you start you see how many proteins there are, how many are already done, and an **estimate** of time and disk space. A "rough guess" means nothing has been measured here yet. Choose **all proteins** or **reviewed only**. **Timing test (20 proteins)** runs 20 proteins of different lengths, to get real figures first.
+
+The work runs as cluster jobs under your own account, using your Setup values (CPUs, memory, partition, template date). You can leave the page.
+
+- **Stop** cancels the jobs. Finished proteins are kept; half-done ones are thrown away.
+- **Resume** does only the missing and failed proteins. Use it after a stop, a failure or a restart.
+- A protein already done with the same databases is skipped.
+- If jobs are refused or cannot write to the library, the reason is shown. Ask staff.
+
+## Progress, statistics and log {#precompute-log}
+The row and the ID window show done, running, failed and left. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, an estimate of the time left, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.

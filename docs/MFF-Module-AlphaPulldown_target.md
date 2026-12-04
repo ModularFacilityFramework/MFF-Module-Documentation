@@ -1,6 +1,6 @@
 # MFF-Module-AlphaPulldown: Bait tab
 
-Module `alphapulldown` 0.1.35. Step 1 of the new workflow (Bait -> Candidates -> pairing -> prediction -> ranked summary). The Bait tab defines the protein or complex the bait is. It is saved as a draft at any time (valid or not) and confirmed explicitly. The Candidates tab exists but is locked until the selected bait is confirmed. Candidates, pairing and prediction are not built yet.
+Module `alphapulldown` 0.1.35. Step 1 of the new workflow (Bait -> Candidates -> pairing -> prediction -> ranked summary). The Bait tab defines the protein or complex the bait is. It is saved as a draft at any time (valid or not) and confirmed explicitly. The Candidates tab is locked until the selected bait is confirmed; picking candidates is built (0.1.60). Pairing and prediction are not built yet.
 
 **Naming (from 03/12/2026, module 0.1.35).** In a pulldown the protein of interest is the **bait** and the list screened against it is the **candidates** (Yu et al. 2023; Molodenskiy et al. 2025). What was called "Target" is now **Bait** (the tab, the selector, the button texts, the "bait chains"). What was called "Baits" (the proteins picked from the bait's genome) is now **Candidates**. This file keeps its name, `MFF-Module-AlphaPulldown_target.md`. In code and storage the Bait is still called "target" and the Candidates tab "baits", because renaming them would need migrations and would lose saved selections. These stay as they are:
 - the tab keys `target` and `baits` (also the page-access keys);
@@ -11,7 +11,7 @@ Module `alphapulldown` 0.1.35. Step 1 of the new workflow (Bait -> Candidates ->
 
 Baits belong to a Science project, the open tab of core's ProjectTabs; a project holds one or many baits. A bait selector under the project tabs switches bait; "+ New bait" starts a blank draft; "Delete bait" removes the bait, its chains and events, its line on the project page and, if the caller loaded the model, its model file. Who may see a bait is who may see its project (core's `coreApi.projects`, asked on every request): read access reads; write access is needed to change anything; an archived project is read-only; no access answers `404`; Science unavailable answers `503`. Anyone with write access can change any bait of the project (the bait shows who made it). Model files are written to the workspace of whoever loads them.
 
-Words: bait = the protein or complex of interest (one or more chains). Candidates = the proteins screened against the bait, picked later from its genome. Genome = the UniProt proteome the bait comes from (the candidates will later be picked from it).
+Words: bait = the protein or complex of interest (one or more chains). Candidates = the proteins screened against the bait, picked from its genome in the Candidates tab. Genome = the UniProt proteome the bait comes from (the candidates are picked from it).
 
 ## Chains
 - One chain or many (max 20), each with a copy number (1-24) and a name (letters, digits, . _ -; made unique).

@@ -28,7 +28,7 @@ Also give a **Name** and the number of **Copies** (1 to 24) in the complex.
 Sequences must be 10 to 20,000 residues, using the 20 amino acid letters and X. The different sequences of a bait add up to at most 50,000 residues (identical chains count once).
 
 ## Genome (source organism) {#genome}
-The genome is the UniProt proteome your bait comes from. The candidates will later be picked from it.
+The genome is the UniProt proteome your bait comes from. The candidates are picked from it.
 
 - It is taken automatically from the **first chain started from a UniProt ID**, and the page says why that proteome was chosen.
 - If the library does not have it, it is downloaded at once. The button shows **Downloading…**, then **Up to date**.

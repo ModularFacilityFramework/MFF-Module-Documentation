@@ -9,7 +9,7 @@ Since 0.1.37 the library folder and the genetic database folder are **not** Setu
 <library>/README.txt
 <library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>/proteome_all.fasta, proteome_reviewed.fasta and metadata.json
 <library>/proteomes/<Genus_species>_<strain>_<UPID>/<UniProt release>_isoforms/   (a download with isoforms is its own release folder)
-<library>/features/<UPID>_<release>_<subset>_<tag>_<config hash>/set.json, <name>_af3_input.json.xz per protein, .locks/
+<library>/features/<UPID>_<release>_<subset>_<tag>_<config hash>/set.json, environment.json, <name>_af3_input.json.xz per protein, index/<sha256 of sequence>.json, .locks/
 
 The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fasta`) is still read.
 
@@ -22,7 +22,7 @@ The old layout (`proteomes/<UPID>/<UniProt release>/<all|reviewed>/proteome.fast
 ## Which protein set (0.1.38)
 - The suggestions, the search results, the download choice and the ID card explain: all versus reviewed; what "unreviewed" means (a real sequence with automatic annotation); which set suits that proteome; canonical versus isoforms; reference proteome versus not.
 - The ID card counts "Uncharacterized" proteins and splits the location, keyword and GO counts into curated and automatic.
-- Wherever a protein set is shown, the module states "xx reviewed, yy unreviewed", and each protein row says which: in the Library, in the Bait tab (genome and chains) and for the Candidates starting proteome. (The Candidates tab itself is not built yet.)
+- Wherever a protein set is shown, the module states "xx reviewed, yy unreviewed", and each protein row says which: in the Library, in the Bait tab (genome and chains) and for the Candidates starting proteome.
 - The bait's methods text records the sets used: release, all or reviewed, canonical or isoforms.
 
 ## Downloading (0.1.41, 0.1.42)
@@ -45,11 +45,13 @@ A UniProt reference proteome at one UniProt release, all entries or reviewed (Sw
 ## Feature sets
 The input features of ONE proteome version built under ONE configuration: format (af3_json), template cut-off date, database folder and the staff tag; the folder name carries a hash of these. A different Setup value therefore gives a different folder, so features built two ways never mix. Features are built lazily: the first project that needs a protein builds it into the set (under a per-protein lock), later projects only link to it. In the project, `features/<name>_af3_input.json.xz` is a symlink into the set. "Search again" never rebuilds a shared feature.
 
+Shared sets publish each feature file whole and never replace it. A set has `index/<sha256 of sequence>.json` and `environment.json` (copied into `set.json`).
+
 ## What a feature set records
 set.json holds the configuration and, written by the first job that builds into it, the environment: AlphaPulldown, AlphaFold 3 and JAX versions, Python, host, and name/size/date of each database file the pipeline reads (uniref90_*.fa, mgy_clusters_*.fa, uniprot_all_*.fa, bfd-first_non_consensus_sequences.fasta, pdb_*_mmcif_files.tar, pdb_seqres, mmcif_files). Every later job (capture_env.py) compares its own environment fingerprint (AlphaPulldown + AlphaFold 3 versions, database file names and sizes) with the recorded one and stops with exit 3 if different (differences printed in slurm.err). Then staff change the feature set tag in Setup: a new feature set starts, the old one is kept.
 
 ## Permissions
-The folder must be writable by the account that runs mff-core (downloads, set folders) and by the accounts that run users' Slurm jobs (they add feature files and lock files); group-writable with the group bit inherited (the module creates folders as mode 2775 and runs jobs with umask 002).
+Folder permissions and which accounts need access to the library: see the internal notes.
 
 ## Operations
 Add a proteome: Library tab, search UniProt, "Add to library". (Adding proteins to a project was done in the old Sequences tab, which is no longer in the interface; its routes remain.) Update after a database or software change: bump the tag in Setup. Remove: Library tab, staff, only when unused.
