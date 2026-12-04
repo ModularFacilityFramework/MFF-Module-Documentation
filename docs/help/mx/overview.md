@@ -10,12 +10,14 @@ MX is the macromolecular crystallography (MX) part of MFF. Use it to:
 
 ## What is in MX {#what-is-in-mx}
 MX has these tabs. You see only the tabs you have been given access to.
-- **Raw data**: the diffraction data recorded by the facility, sorted by year, trip and visit. You can look through datasets and image series, browse their folders, and search for files. Nothing in this tab changes your data.
-- **Register plate for imaging**: ask for crystallisation plates in one of your projects and follow your requests. Staff set up the plates and give each one a barcode, which links the plate to your project for imaging in CrystalEye.
-- **Overview**: a short summary page.
+- **Raw data**: the diffraction data recorded by the facility, sorted by year, trip and visit. You can look through datasets and image series, browse their folders, and search for files. Nothing in this tab changes your data. See [Raw data](mx/rawdata#datasets).
+- **Register plate for imaging**: ask for crystallisation plates in one of your projects and follow your requests. Staff set up the plates and give each one a barcode, which links the plate to your project for imaging in CrystalEye. See [Register plate for imaging](mx/registerplate#ask-for-plates).
+- **Overview**: a short summary page for MX. Staff choose who sees it, in Page Access.
 - **Page Access** (staff only): who may see the Overview tab.
 
 Other MX tools, such as CrystalEye, may appear as extra tabs at the top of the MX page. Each of these has its own help.
+
+Each tab has a **?** that opens its help, and many fields and column headings show a short tip when you point at them.
 
 ## How to start {#how-to-start}
 1. Open **MX** from the left-hand menu.

@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.27)
+- Help: each tab has a **?** that opens its help, and fields and column headings show a short tip when you point at them.
+
+## 04/12/2026 (version 0.1.26)
+- Page Access: only developers and administrators can save. Other staff see the table read-only.
+
 ## 04/12/2026 (version 0.1.25)
 - Other MX tools, such as CrystalEye, can now appear as extra tabs on the MX page.
 

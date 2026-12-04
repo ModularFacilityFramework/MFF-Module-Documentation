@@ -1,12 +1,9 @@
 ---
-title: Using MX
+title: Raw data
 audience: all
 updated: 04/12/2026
 ---
 
-This page explains each tab of MX: Raw data, Register plate for imaging, Overview and Page Access.
-
-# Raw data {#raw-data}
 The Raw data tab shows the MX data the facility has recorded, such as the diffraction images from synchrotron trips. It only shows records. Nothing here changes, moves or deletes your data.
 
 A program called the **scanner** (part of guida-MX) reads the data folders and records what it finds. The line at the top of the tab says when the scanner last reported and what it is scanning now. If it shows **Last error**, tell the facility staff.
@@ -79,69 +76,4 @@ The scanner expects this layout: year (a folder or an archive), then trip (such 
 - A scan runs as the person who asked for it. If that person may not read a folder, the scan says so.
 - Folders must be inside the users' home area on the MFF server; MX refuses any other place.
 - Removing a folder also stops its running scan.
-<!-- /staff -->
-
-# Register plate for imaging {#register-plate}
-Ask the facility for crystallisation plates in one of your projects. Staff set the plates up and give each one a barcode. The barcode links the plate to your project in CrystalEye, so its images are filed with the project.
-
-## Before you start {#plates-before}
-- You need access to the **Register plate for imaging** page.
-- You need **write access** to the project. Plates cannot be asked for in an archived project or in the Project template.
-
-## Ask for plates {#ask-for-plates}
-1. Choose your project in the project tabs at the top.
-2. In **Ask for plates**, choose the **Plate format**.
-3. Choose the **Screen**. If yours is not in the list, choose **Other / optimisation (type it)** and describe it.
-4. Set the number of **Plates** (1 to 24).
-5. In **Notes**, add the protein, its concentration, the drop ratio and any wishes.
-6. Click **Send request**. The request opens, with the state **Requested**.
-
-What you type is kept until you send it, even if you leave the page.
-
-## Your requests {#plate-requests}
-Under the form, the table lists every plate request in the project. Click a number (#) to open a request.
-
-States:
-- **Requested**: sent, waiting for staff.
-- **Accepted**: staff will set the plates up. **Plates** shows how many have a barcode so far.
-- **Set up**: every plate has its barcode.
-- **Declined**: staff declined it. The reason is shown in the request.
-- **Cancelled**: the request was cancelled.
-
-## Inside a request {#plate-request-page}
-You see the project, who asked and when, the format, screen, number of plates and notes. Once a request is accepted, the **Plates** table lists each plate with its barcode and whether it is **Linked in CrystalEye**.
-- You can **Cancel request** while it is still Requested.
-- **History** lists every step: who did what and when.
-
-## If something goes wrong {#plates-problems}
-- **CrystalEye's lists could not be read** or **Type the plate format instead**: type the format by hand; the request still works.
-- **You need write access to this project to ask for plates**: ask the project's owner for write access.
-- **Only the person who asked, or staff, can cancel it**: ask the person who sent it, or staff.
-
-<!-- staff -->
-## For staff {#plates-staff}
-Staff see a second view, **All requests (staff)**: open requests (Requested and Accepted) or all requests, with a filter for project, person, barcode and more.
-
-Inside a request, staff can:
-- **Accept** a Requested request.
-- **Decline**, with a reason, while no plate has a barcode yet.
-- **Cancel request** while it is Requested or Accepted.
-- Give each plate its **Barcode** and click **Save**. Use **Correct** to change a barcode. When every plate has one, the request becomes Set up.
-- **Retry link** when a plate is not linked in CrystalEye.
-- Write a **Staff note**, which the person who asked can also see.
-
-Barcodes:
-- A barcode is 1 to 64 letters, digits, dots, dashes or underscores, with at least one letter or digit.
-- MX checks each barcode with RockMaker and saves it as RockMaker spells it. If RockMaker has no such plate yet, or cannot be asked, the barcode is saved as typed and a note says so.
-- A barcode can belong to only one plate.
-<!-- /staff -->
-
-# Overview {#overview}
-A short summary page for MX. Some people do not see this tab: staff decide who sees it in **Page Access**.
-
-<!-- staff -->
-# Page Access {#page-access}
-Only staff see this tab. Tick the roles that may see the **Overview** tab, then save. Staff always see every tab.
-
-Raw data and Register plate for imaging are not set here. They are given on core's **Access** page.
 <!-- /staff -->
