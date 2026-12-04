@@ -4,8 +4,8 @@ audience: all
 updated: 04/12/2026
 ---
 
-## 04/12/2026 (version 0.1.64)
-- Jobs sent from MFF now run under your own account on the server. Switch it on once, on the new **My account** tab.
+## 04/12/2026 (version 0.1.65)
+- Jobs sent from MFF run under your own account on the server. There is nothing to set up.
 
 <!-- staff -->
 ## 04/12/2026 (version 0.1.60)

@@ -286,7 +286,7 @@ rather than assume a thrown exception ever happens on their end.
 ### Access gate
 
 Every route below requires (in order):
-Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections. `POST /jobs` has a further rule on which modules may call it and from which folders, given in its section; a direct call is refused. `GET /account` needs only a valid session.
+Exceptions: `GET /gpu-capacity`, and the three read-only views `/queue`, `/job-state/:jobId` and `/cluster-state`, have their own rules, given in their sections. `POST /jobs` has a further rule on which modules may call it and from which folders, given in its section; a direct call is refused.
 
 1. A valid mff-core session (`coreApi.authenticateToken` - the usual
    bearer-token check).
@@ -374,15 +374,11 @@ size on the Job Profiles tab (table
 
 ### Running as the user (0.1.62 on)
 
-A job sent through `POST /jobs` is submitted, and cancelled, as the server account whose name is **exactly** the sender's MFF user name, never as MFF's backend. Slurm therefore charges it to that user's own association and applies their own limits, and the script sees that account's home, login profile and file permissions, not MFF's environment.
+A job sent through `POST /jobs` is submitted, and cancelled, as the sender's own server account (how it is chosen: see the internal notes), never as MFF's backend. Slurm therefore charges it to that user's own association and applies their own limits, and the script sees that account's home, login profile and file permissions, not MFF's environment.
 
-An account is used only if it exists, is not root, a system account or an administrator account, is allowed by the server's set-up, and its owner has opted in once with the command MFF shows (SLURM Monitor, **My account** tab, and in the refusal message). Renaming an MFF user needs a new opt-in.
+An account is used only if it exists and is allowed by the server's set-up (which accounts qualify: see the internal notes). There is nothing for the user to set up.
 
 The module gives the account the access it needs to the job folder (for an AlphaPulldown run, also to that project's `features` folder). Folder permissions: see the internal notes.
-
-### `GET /account`
-
-Whether the calling user's jobs can run: `{ username, state, message, command }`. `state` is `linked`, `not_linked` (`command` is what the user runs once; null while someone views as them), `not_allowed`, `no_unix_account` or `unavailable`. The module's own page uses the same answer at `GET /my-account`.
 
 ### `POST /jobs`
 
@@ -405,7 +401,7 @@ regardless of what the submitted script itself does or doesn't set, so
 whoever owns `workDir` always knows exactly where to find them. Response:
 `{ "jobId": 12345 }`. Every submission is recorded in `slurm_submitted_job`
 (who submitted it, the `workDir` string it was given) - audit/ownership
-metadata only, never read back off disk by this module. 0.1.62 adds the column `run_as` to `slurm_submitted_job` and the table `slurm_account_link` (one code per MFF user). Both are made by Update's schema step.
+metadata only, never read back off disk by this module. 0.1.62 adds the column `run_as` to `slurm_submitted_job`, made by Update's schema step.
 
 **This module provides no file-listing/download routes** - it never reads a file's content in
 `workDir`, so it can't serve any back either. Whoever
@@ -414,7 +410,7 @@ that's needed.
 
 **Bad requests (as of 0.1.52).** The route parses the JSON body itself if nothing else has. A request with no usable body gets `400 { error: "Failed to submit job", reason, message }` and nothing is submitted: `no_body` (none, not sent as `Content-Type: application/json`, empty, or not an object), `bad_body` (not readable as JSON; the status can also be another 4xx from the parser, such as 413), `bad_work_dir` (`workDir` missing, blank or not text), `bad_job_name` (`jobName` given but not text). `message` says what Content-Type and Content-Length arrived. With core's `callModule` the body goes in `opts.body`. A failure of `sbatch` is `400 { error, message }` with no `reason`.
 
-**Refusals about the account (0.1.62 on)**, all `{ error: "Failed to submit job", reason, message }`, nothing submitted: `403` `no_unix_account`, `account_not_allowed`, `account_not_linked` (the `message` holds the command; show it unchanged, with its line breaks, selectable); `503` `launcher_unavailable`, `launcher_outdated`, `launcher_config`, `launcher_error`, `no_folder_access`, `workdir_permissions`. **`409` `slurm_timeout`**: Slurm gave no answer in time and the job **may be queued**: never resend it by itself.
+**Refusals about the account (0.1.62 on)**, all `{ error: "Failed to submit job", reason, message }`, nothing submitted: `403` `no_unix_account`, `account_not_allowed`; `503` `launcher_unavailable`, `launcher_outdated`, `launcher_config`, `launcher_error`, `no_folder_access`, `workdir_permissions`. **`409` `slurm_timeout`**: Slurm gave no answer in time and the job **may be queued**: never resend it by itself.
 
 **A queued job is never reported as failed (as of 0.1.53).** Once `sbatch` has queued the job the answer is `200 { jobId }`. If the module cannot save its record within 5 seconds, the answer is `200 { jobId, recorded: false, warning }`: the job is queued, so do not submit it again. The module logs every value of the row, holds the record in memory and keeps trying to save it; meanwhile status, cancel and the ownership rule of the read-only views use the held record. If the backend restarts before it is saved, `GET /jobs/:jobId` and cancel answer `404 Unknown job` for that job.
 
@@ -447,6 +443,6 @@ submitted through this API.
   "<state>" }`, and `scancel` is not run.
 - `scancel` (or the preceding `sacct` state lookup) fails:
   `502 { "error": "Failed to cancel job", "message": "..." }`.
-- The sender's account can no longer be used (not opted in, renamed, not allowed): `403` or `503` with `reason` and `message` as for `POST /jobs`.
+- The sender's account can no longer be used (not allowed): `403` or `503` with `reason` and `message` as for `POST /jobs`.
 
 No filesystem access is involved.

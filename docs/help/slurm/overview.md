@@ -17,11 +17,10 @@ SLURM Monitor shows how busy the computing cluster is: which machines are free, 
 2. Start on the **Monitor** tab for the state of the cluster now.
 3. Use **Partitions** for the limits of each partition, and **Stats** for use over time.
 
-You do not send jobs from here. Jobs are started from the tool you work in. Before your first one, switch on your account on the **My account** tab.
+You do not send jobs from here. Jobs are started from the tool you work in. They run on the cluster under your own account on the server; there is nothing to set up.
 
 ## What you can see {#overview-access}
 - Which tabs you see depends on your role. A facility administrator chooses this.
-- Everyone with the module sees **My account**.
 - The cluster figures need access to the SLURM Monitor module, or a facility staff role.
 - The page remembers your tab, sorting and other choices.
 - The figures do not update by themselves. Press **Refresh** for the latest ones.
