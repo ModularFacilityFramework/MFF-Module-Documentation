@@ -32,4 +32,4 @@ The AI tab is a chat with an AI that runs on the facility's own computers. It he
 - The AI can make mistakes. Check important answers, numbers and references.
 - It says where each fact comes from: a tool, the docs, a skill, or its own knowledge.
 - It only helps with work at the facility and science. It politely declines other topics.
-- More about each sub-tab: Chat and Training data on the AI tab's page.
+- Each sub-tab has its own help page: Chat (the AI tab), Training data and Setup. The "?" icons on the pages open the right place.

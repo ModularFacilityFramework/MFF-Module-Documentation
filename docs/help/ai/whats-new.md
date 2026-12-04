@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.57)
+- Help: a "?" next to tabs and sections opens this help at the right place, and small tips explain the controls and table columns.
+
 ## 03/12/2026 (version 0.1.56)
 - The AI tab follows MFF's new look, including dark mode.
 - The chat uses the whole window, and the AI tab can go into Focus mode.

@@ -27,23 +27,27 @@ updated: 04/12/2026
 - chat_menu: Rename or delete this chat.
 - deleted_chats: Deleted chats can be restored here until they are removed for good (30 days unless changed).
 - to_check: Marks a fact the AI could not check in the facility's records. Fill it in yourself.
-- training_case: The kind of record, for example a crystallisation drop or a beam-centring episode.
-- training_status: Unchecked, validated, edited or rejected.
-- training_app: The program or instrument that sent the record.
-- training_marked_by: Who or what made the marks.
-- training_field: One field of what the image shows, for example sample = ABC-1.
-- training_updated: When the record last changed.
-- training_images: How many images the record has.
-- training_marks: How many marks are drawn on its images.
-- training_score: The score given to the record, if its case has one.
-- training_class: The class given to the record, if its case has one.
+
+## training
+- col_updated: When the record last changed.
+- col_case: The kind of record, for example a crystallisation drop or a beam-centring episode.
+- col_subject: What the image shows, for example the sample or session.
+- col_app: The program or instrument that sent the record.
+- col_by: Who or what made the marks.
+- col_images: How many images the record has.
+- col_marks: How many marks are drawn on its images.
+- col_score: The score given to the record, if its case has one.
+- col_class: The class given to the record, if its case has one.
+- col_status: Unchecked, validated, edited or rejected.
 - agreement: How well the outlines of all views agree, from 0 to 1. Below 0.8 a view is flagged.
 - score_strip: One bar per view. Click a bar to go to that view.
 - save_as_edited: Saves your corrections. The record becomes edited.
 - validate: The record is right as it is.
 - reject: The record must not be used. Records are never deleted.
-- setup_switch (staff): Loads another model. The AI is unavailable for everyone for a few minutes.
-- setup_identity (staff): Text put into every chat: who the AI is, its field and what to decline. Every save is a version.
-- setup_always_on (staff): Skill groups offered in every chat without a button. General by default.
-- setup_tool_risk (staff): What a tool can do: read only, make new files, or read the person's MFF data.
-- setup_limits (staff): Changes apply to everyone at once. Each limit has a default and a range.
+
+## setup
+- switch: Loads another model. The AI is unavailable for everyone for a few minutes.
+- identity: Text put into every chat: who the AI is, its field and what to decline. Every save is a version.
+- always_on: Skill groups offered in every chat without a button. General by default.
+- tool_risk: What a tool can do: read only, make new files, or read the person's MFF data.
+- limits: Changes apply to everyone at once. Each limit has a default and a range.
