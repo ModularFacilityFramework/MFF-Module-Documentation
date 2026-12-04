@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.7)
+<!-- staff -->
+- Page Access now shows as read-only to facility managers and facility staff, instead of offering a Save that failed.
+<!-- /staff -->
+- Small internal improvements.
+
 ## 03/12/2026 (version 0.1.6)
 - Lab has the app's new compact look and theme colours, and an icon (🧪) in the left menu.
 - The large "Lab" heading was removed.

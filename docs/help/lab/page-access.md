@@ -7,12 +7,12 @@ updated: 04/12/2026
 The **Page Access** tab chooses which roles can see the other tabs of Lab (for now only Overview). Developers, administrators, facility managers and facility staff always see every tab.
 
 ## Choose who sees a tab {#choose}
-1. Open **Lab**, then **Page Access**.
+1. Open **Lab**, then **Page Access**. (Steps 3 and 4 are for developers and administrators.)
 2. The table has one row for each tab and one column for each role.
 3. Tick the roles that should see the tab.
 4. Press **Save**. **Saved** appears next to the button.
 
-- Only developers and administrators can save. For other staff, Save shows an error and nothing is changed; reload the page to carry on.
+- Only developers and administrators can change and save. Facility managers and facility staff see the table read-only, with the note **Read-only - you cannot change page access.**
 - Ticks that are not saved are lost if you leave the tab or the page reloads, including an automatic reload after an update. Press Save first.
 - Ticking a role does not give anyone the Lab module itself. An administrator does that in the app's setup, under module access.
 
