@@ -21,4 +21,4 @@ Press **Save** before you move to another tab or page: ticks that are not saved 
 Each column heading has buttons to sort ascending or descending. Your choice is remembered.
 
 ## If something goes wrong {#problems}
-- If an error message replaces the table, your change was not saved. Reload the page and try again, or ask an administrator to make the change.
+- A red message instead of the table means it could not be loaded, or your change was not saved. Reload the page and try again. If the message comes back, tell a developer or administrator what it says.
