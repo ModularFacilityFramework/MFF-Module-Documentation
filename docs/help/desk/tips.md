@@ -1,11 +1,7 @@
----
-title: Tips
-audience: staff
-updated: 04/12/2026
----
-
 ## desk
 - open_desktop: Opens your remote desktop in a new browser tab. Allow pop-ups for MFF.
+
+## configuration
 - connection: The desktop to open directly. The start page lets you choose each time.
 - session_hours: How long a newly opened desktop stays signed in, from 1 to 8 hours.
 - observe_seconds: How long Health watches a new connection to time the first full picture.
@@ -16,6 +12,8 @@ updated: 04/12/2026
 - guacamole_account: Whether MFF has an account for the remote desktop service.
 - guacamole_password: Whether that account's password is set. It is never shown.
 - allowed_accounts: The MFF accounts that can use Desk. Set on the server.
+
+## health
 - chain_status: Whether each part needed for a remote desktop is working now.
 - test_signin: Checks that MFF can sign in to the remote desktop service.
 - connections_shown: How many of your recent connections to list.

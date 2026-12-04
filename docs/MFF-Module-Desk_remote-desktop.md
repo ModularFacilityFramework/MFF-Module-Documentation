@@ -94,7 +94,7 @@ Declared in the manifest, read through `coreApi.getModuleConfig()`; in `App_back
 - `GUAC_PASSWORD`
 
 Optional:
-- `ALLOWED_USERS` (`MODULE_DESK_ALLOWED_USERS`): comma-separated MFF usernames, not case-sensitive. If it is not set, the built-in default applies: the owner only (`<username>`). If it is set but empty, nobody can use Desk. A change needs a backend restart.
+- `ALLOWED_USERS` (`MODULE_DESK_ALLOWED_USERS`): comma-separated MFF usernames, not case-sensitive. If it is not set, the built-in default applies: a single owner account. If it is set but empty, nobody can use Desk. A change needs a backend restart.
 
 More optional keys, all `MODULE_DESK_*`:
 
