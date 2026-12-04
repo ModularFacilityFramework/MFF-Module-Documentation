@@ -7,7 +7,8 @@ updated: 04/12/2026
 Page Access sets which roles can see the Bookings tabs. Developers, administrators, facility managers and facility staff always see every tab, whatever is ticked here.
 
 ## Before you start {#before-you-start}
-- Only **developers and administrators** can save changes. Facility managers and facility staff can open this tab and tick boxes, but saving is refused.
+- Only **developers and administrators** can change page access.
+- Facility managers and facility staff can open this tab to read it. They see **Read-only - you cannot change page access.**, the boxes cannot be ticked and there is no Save button.
 - Until a box is ticked and saved, other users see no Bookings tab content.
 
 ## Set who can see a tab {#set-access}
@@ -25,4 +26,5 @@ Each column heading has two sort buttons, one for each direction. Sorting a role
 Ticks you have not saved are lost if you open another tab or page, or reload the browser. While you have unsaved ticks, MFF does not reload the page by itself after an update.
 
 ## If something goes wrong {#problems}
-- An error message replaces the table: your changes were not saved. Reload the page and try again. If you are not a developer or administrator, ask one of them to make the change.
+- An error message replaces the table: your changes were not saved. Reload the page and try again.
+- You are a developer or administrator but the tab says it is read-only: reload the page. If it still does, tell facility staff.

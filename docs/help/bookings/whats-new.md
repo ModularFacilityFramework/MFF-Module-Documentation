@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.8)
+- Page Access (staff): facility managers and facility staff now see the tab as read-only, instead of being offered a Save that was refused.
+
 ## 03/12/2026 (version 0.1.7)
 - Bookings follows the MFF look, including colours that work in dark mode, and has the menu icon "Bk".
 
