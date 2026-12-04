@@ -12,3 +12,4 @@ updated: 04/12/2026
 <!-- /staff -->
 - Files can be attached to announcements.
 - Help inside the system: a **Help** tab, **?** icons and short tips.
+- Opening a module from the menu on the left or from its tab at the top shows the same page. The tabs at the top stay, with that module's tab selected. Parts of a module (for example CrystalEye inside MX) are the smaller tabs under it; the page remembers which one you had open.

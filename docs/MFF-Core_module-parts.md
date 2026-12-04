@@ -30,7 +30,9 @@ A parent has **one** hosting page:
 2. otherwise, if no menu page has it, the parent's first dashboard tab;
 3. otherwise a menu page with `hostsParts: true`, or else the first menu page.
 
-So a menu page flagged `hostsParts` wins over an unflagged dashboard tab. If both are flagged, the dashboard tab is
+From core v0.1.312, when a parent's `hostsParts` menu page matches one of its tabs (same label), the two are one page and the parts are hosted on the tab (`MFF-Core_module-core-api.md`, "One module page").
+
+So a menu page flagged `hostsParts` wins over an unflagged dashboard tab that it does not match. If both are flagged, the dashboard tab is
 used. A parent with a single page needs nothing.
 
 ### Install, Update, Remove

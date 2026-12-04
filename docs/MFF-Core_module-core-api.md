@@ -805,6 +805,11 @@ Modules take colours and sizes from core and **never write hex colours** of thei
 - `focus: true`: the page can go into Focus mode.
 - `viewer: true`: no padding around the page, and Focus mode is on for it.
 
+**One module page (core v0.1.312).** Modules need no change.
+- A `registerDashboardTab` and a `registerMenuPage` of the same module with the same label (case-insensitive, a leading emoji ignored) are **one** page: one left-menu entry and the same content both ways, child sub-tabs included. The tab's component is shown, or the menu page's when only the menu page has `hostsParts`. `focus` or `viewer` set on either counts for both.
+- Every menu page that is not `fullscreen` is drawn under the Dashboard tab row at its own path, with the module's tab selected; a menu page with no matching tab has a tab of its own only while it is open. It receives the `userData` prop. Its `?query` is its own (core consumes `?tab=` only on `/dashboard`). `fullscreen` pages are unchanged.
+- A parent whose `hostsParts` menu page matches a tab hosts its parts on the tab.
+
 How the layout looks to a user (header, one row of tabs, menu, Focus mode) is in `MFF-Core_module-ui-guide.md`, "Theme and layout (core v0.1.275)".
 
 ### Automatic reload after an update: `useHoldReload`, `holdReload`, `onBeforeReload` (core v0.1.266)
