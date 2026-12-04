@@ -420,7 +420,7 @@ that's needed.
 A service job is work the facility runs for everyone. The one kind is `"precompute"` (AlphaPulldown's whole-proteome features): `{ "workDir", "jobName"?, "kind": "precompute" }`.
 
 - Accepted only from module `alphapulldown`, through core. Which users may start one is decided by that module. The sender need not be a Slurm user.
-- `workDir` is `<library>/features/<set>/runs/run-<n>-batch-<n>`, given by its real path, holding `submit.sh`.
+- `workDir` is `<library>/precompute-runs/run-<n>-batch-<n>` (0.1.68 on), given by its real path, holding `submit.sh`.
 - The job does not run as the sender. Which account runs it, its environment, and what the folders must satisfy: see the internal notes.
 - No partition or CPU limit is added to the script's own.
 
