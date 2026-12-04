@@ -117,6 +117,24 @@ coreApi.usePageState (the picker does this through rememberAs).
 - POST /projects/:id/personal: make it the caller's ALL place (see above).
 - POST /projects/:id/members, PUT and DELETE /projects/:id/members/:memberRowId are recorded in the history; POST answers 409 on an ALL place.
 
+## Nucleo's project list (service route)
+- For CrystalEye's plate links, Nucleo asks Science which projects a person may see before running links.* requests (Nucleo's `[service_source.science_projects]`).
+- `POST <API_BASE_PATH>/science/service/projects` with body `{user, app, quick, args}`, where `user` is the MFF username. `app`, `quick` and `args` do not change the answer.
+- Answer: `200 {rows: [{id, number, title, owner_label, access, can_write, archived, is_template, is_personal}]}`.
+  - `access` is `owner`, `full` (write or admin) or `read`.
+  - `id` is an integer, and the flags are true/false.
+  - `rows` holds every project that person may read, by Science's usual rules: archived projects and the Project template are included. CrystalEye filters them itself (a project takes plates when `can_write` is true and `archived` and `is_template` are false).
+  - A known person with no project gets `{rows: []}`.
+- Errors are `{error: {code, message}}`:
+  - 400 `bad_request`;
+  - 401 `unauthorized`;
+  - 404 `unknown_user`: no such account, or it cannot sign in.
+- Sign-in: only a core service token for service `nucleo` (manifest `"serviceRoutes": [{"path": "/service", "service": "nucleo"}]`, `MFF-Core_service-tokens.md`). A person's token is refused, also an administrator's.
+- Needs core 0.1.301 or later. Science looks the person up with `findServiceUser(req, {username}, {moduleAccess: false})`, so project members without a Science grant count. On an older core (0.1.238 to 0.1.300), people without a Science grant get 404.
+- Token: no `.env` key. It is issued on the server from the MFF-core repository root, with the command described in `MFF-Core_service-tokens.md` ("For whoever runs the server"):
+  `node App_backend/install/service-token.js issue --service nucleo --module science --out FILE`
+  Where the token file goes and who may read it: see the internal notes. With the default `--from local`, Nucleo calls the route on the backend port directly, not through the web server.
+
 ## Optional config
 MODULE_SCIENCE_DATA_BASE_DIR in core's .env: an absolute path; enables folder_path.
 
