@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.40)
+- A "?" next to each part of the page opens this help at that part.
+- Hover over a field name, a button's "i" or a column header for a short tip.
+
 ## 04/12/2026 (version 0.1.38)
 - Control is now kept entirely by the facility's instrument service. Nothing changes in how you take, keep or release it.
 - The list of replies and events opens with the latest entries more quickly.
