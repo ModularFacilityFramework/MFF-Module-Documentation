@@ -87,7 +87,7 @@ For a proteome that is in the library, its ID card also shows each release held,
 
 <!-- staff -->
 ## For staff {#for-staff}
-- **Remove this release** on the ID card deletes that release and its feature sets for everyone. It is greyed while a project uses its proteins. Only developers and administrators have the button.
+- **Remove this release** on the ID card deletes that release for everyone. Features already computed from it are kept. It is greyed while a project uses its proteins. Only developers and administrators have the button.
 - A folder that is not set must be put into MFF's configuration by whoever runs the server, followed by a restart. The warning on the page names the setting.
 <!-- /staff -->
 
@@ -98,6 +98,8 @@ Before you start you see how many proteins there are, how many are already done,
 
 This is a facility service for everyone. The work runs as cluster jobs under the facility's service account, with settings chosen by the facility (cpu partition by default). The log records who started, stopped or resumed it, and anyone with this right can stop or resume any run. You can leave the page.
 
+A finished feature file is never replaced or deleted, so a protein is not computed again.
+
 **Templates up to** is today's date unless the proteome already has features, when it is their date. Change it before starting if you need another; another date starts a separate set of features. Resume keeps the run's date.
 
 - **Stop** cancels the jobs. Finished proteins are kept; half-done ones are thrown away.
@@ -106,4 +108,4 @@ This is a facility service for everyone. The work runs as cluster jobs under the
 - If the cluster does not accept the job, you see why and nothing is started. Ask staff.
 
 ## Progress, statistics and log {#precompute-log}
-The row and the ID window show done, running, failed and left. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, an estimate of the time left, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.
+The row and the ID window show two counts. **Proteins**: done, in progress, waiting (or left, once the run is not going) and failed; each protein is counted once. **SLURM jobs** (while the run is going): how many are running and queued, and about how many proteins each job does. A job works through its proteins one after another, so the number of proteins in progress is about the number of running jobs, including jobs that are still starting up. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, an estimate of the time left, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.

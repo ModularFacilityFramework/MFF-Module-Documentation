@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.66)
+- The progress of Precompute features counts proteins and cluster jobs separately. Removing a proteome release now keeps the features computed from it.
+
 ## 04/12/2026 (version 0.1.65)
 - Precompute features now runs as a facility service on the cpu partition. Templates go up to today's date unless you choose another. If the cluster refuses the job you see why, and no run is left behind.
 

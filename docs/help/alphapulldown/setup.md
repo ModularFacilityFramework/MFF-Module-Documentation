@@ -14,6 +14,8 @@ Your own settings for the jobs of later steps; **nothing in the current tabs sta
 ## Resources per protein {#resources}
 What is asked of the cluster for each protein searched: **Partition** (**cpu** unless you change it; blank also means cpu), **CPUs**, **Memory** and **Wall time**. **Proteins searched at once** multiplies these.
 
+**Precompute features** does not use these: it has the facility's own settings.
+
 ## Limits {#limits}
 - **Prediction jobs in flight at once**.
 - **Warn when a complex is longer than (aa)**.
