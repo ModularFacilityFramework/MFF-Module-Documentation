@@ -18,7 +18,15 @@ The CryoEM module is where you tell the facility about your sample, write a requ
 | **Overview** | Not in use yet |
 | **Page Access** | Who sees the Sample, Proposal and Overview tabs (staff) |
 
-More about each: [the CryoEM tabs](cryoem/cryoem#tabs) and [TemControl](cryoem/temcontrol#before-you-start).
+Each tab has its own help page. Export to cryoSPARC, a button in Raw data, has one too.
+
+## Projects at the top of the page {#projects}
+Samples and proposals belong to a project. Pick the project in the tabs at the top; the Sample and Proposal tabs then show that project's records, and a new record is saved in it.
+
+- If you can only read a project, its records are greyed and the reason is shown.
+- To move a saved record, open it, press **Move to another project…**, pick the project and save.
+- Records made before projects existed are under the **Project template** tab.
+- EPU import, Raw data and cryoSPARC show the facility's discs and are not filtered by project.
 
 ## How to start {#how-to-start}
 1. Open **CryoEM** in the menu.

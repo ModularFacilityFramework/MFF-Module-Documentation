@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.95)
+<!-- staff -->
+- Page Access shows read-only to staff who may not change it, instead of offering Save.
+<!-- /staff -->
+
 ## 04/12/2026 (version 0.1.94)
 - The CryoEM page is ready to show CREMP and TemControl as sub-tabs when those modules are installed.
 

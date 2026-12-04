@@ -1,6 +1,6 @@
 ---
 title: TemControl
-audience: staff
+audience: all
 updated: 04/12/2026
 ---
 
