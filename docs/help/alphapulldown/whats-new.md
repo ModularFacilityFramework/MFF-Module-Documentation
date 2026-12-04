@@ -1,0 +1,33 @@
+---
+title: What's new
+audience: all
+updated: 04/12/2026
+---
+
+## 04/12/2026 (version 0.1.44)
+- A download starts on the click, whatever the size; nothing asks first.
+- The button says **Downloading…** until it ends and cannot be pressed twice. A failure shows its reason.
+
+## 04/12/2026 (version 0.1.43)
+- **Library** is now the first tab. The tab you used last still opens.
+
+## 04/12/2026 (version 0.1.42)
+- New list of the 16 **EMBL model organisms** in the Library.
+
+## 04/12/2026 (version 0.1.41)
+- The download button says whether the library is up to date or a newer UniProt release exists.
+
+## 04/12/2026 (version 0.1.40)
+- A bait's genome is taken from its first UniProt chain, checked and downloaded without extra steps.
+
+## 04/12/2026 (version 0.1.39)
+- The protein search for a chain also lists unreviewed entries, after the reviewed ones.
+
+## 04/12/2026 (version 0.1.38)
+- Reviewed and unreviewed numbers are shown wherever proteins are listed, with an explanation of the choice.
+
+## 04/12/2026 (version 0.1.37)
+- New Library: search UniProt, download in the background, warnings and an ID card for each proteome.
+
+## 04/12/2026 (version 0.1.35)
+- The protein of interest is now called the **bait**, and the proteins screened against it the **candidates**.
