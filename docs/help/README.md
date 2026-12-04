@@ -44,7 +44,7 @@ updated: 04/12/2026
 - `audience`: `all` (the default) or `staff`.
 - `updated`: day month year, `dd/MM/yyyy`.
 
-The module and the tab come from the path, so they are not repeated here.
+The module and the tab come from the path, so they are not repeated here. The viewer does not require front matter: a page without it is titled by its first heading, else its file name. `updated` is shown only when it is exactly `dd/MM/yyyy`.
 
 ## Anchors and links
 - A section that can be linked to has an explicit, stable anchor: `## Choosing a bait {#choosing-a-bait}`. Use lower-case letters, digits and hyphens; each anchor is unique in its file.
@@ -67,7 +67,7 @@ Text for staff.
 ```
 
 ## `tips.md`
-One `## <key>` heading per tab or inner tab, plus `## common`. Headings are matched ignoring case. `tips.md` needs no front matter. Under a heading, one line per tip:
+One `## <key>` heading per tab or inner tab, plus `## common`. Headings are matched ignoring case. `tips.md` needs no front matter; in it only `audience: staff` is read, which hides all its tips from non-staff. Under a heading, one line per tip:
 
 ```
 ## common
