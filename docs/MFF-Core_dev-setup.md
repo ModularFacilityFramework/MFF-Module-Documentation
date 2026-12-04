@@ -36,6 +36,22 @@ The manual steps below remain as the fallback.
 
 A deployment needs an MFF-docs checkout beside the core checkout (so that core's `docs` link, `../MFF-docs/docs`, resolves) for `coreApi.docs` to work (core v0.1.219). This includes production. Core neither fetches nor updates that checkout. See `docs/MFF-Core_module-core-api.md`, "Documentation".
 
+The in-app user help (core v0.1.303) is read from the same checkout (`docs/help/`). Without it there is no help and no error. Run from the MFF-core folder.
+
+One time:
+
+```bash
+git clone https://github.com/ModularFacilityFramework/MFF-Module-Documentation.git ../MFF-docs
+```
+
+At each update (text changes need no rebuild or restart):
+
+```bash
+git -C ../MFF-docs pull --ff-only
+```
+
+Several MFF-core checkouts side by side share the one `../MFF-docs`.
+
 ## First-time setup
 1. Clone the repository and enter the project root.
 2. Run the automated bootstrap:

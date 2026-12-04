@@ -414,6 +414,27 @@ Read-only access to these shared docs for a module that needs their text (core v
 
 Only regular `*.md` files up to 2 MB directly in the folder are offered: no sub-folders, no symlinks, no names starting with a dot. The folder is the core repo's `docs` link (`../MFF-docs/docs`), so it exists only where MFF-docs is checked out beside the deployment. Core neither fetches nor updates that checkout, so the text is only as new as the checkout. Core applies **no access rule**: the docs include installation and administration material, so the module decides who may read what. On an older core, check that `coreApi.docs` exists.
 
+### User help in the app (core v0.1.303, not deployed)
+
+Modules need no code for the Help tab: write `docs/help/<module id>/` (send the text to `mff-docs`) and the tab appears. Format: `docs/help/README.md`.
+
+- **Help tab:** last in the Dashboard tab row for the module shown. A menu page gets a 30 px row `[page | Help]` (its `ProjectTabs` picker moves into that row). A hosting menu page gets Help at the end of its sub-tab row. The page stays mounted underneath. It opens at the page named after the registered tab key, else `overview`.
+- **`coreApi.ui.HelpIcon`:** `<HelpIcon module="lab" page="benches" anchor="booking" label="Booking" />` is a "?" next to a title or section heading. It opens a side panel at that page and anchor. `page` defaults to `overview`; `anchor` and `label` are optional. It draws nothing while there is no such page, so it can be placed before the text is written.
+- **`coreApi.ui.HelpTip`:** `<HelpTip module="lab" tab="benches" tipKey="bench_id" anchor="booking">Bench</HelpTip>` is a hover or focus tip from `tips.md` (`## benches`, else `## common`); "More" opens page `<tab>` (at `anchor`). Without children it draws a small "i". Without a tip it draws the children unchanged. In a column header give `SortHeader` a `label`: `<coreApi.ui.SortHeader table={t} column="bench" label="Bench"><HelpTip ...>Bench</HelpTip></coreApi.ui.SortHeader>`.
+- **`coreApi.openHelp(module, page, anchor)`:** opens the panel from code.
+- Test for the feature: `!!(coreApi.ui && coreApi.ui.HelpIcon)`. An older core has none, so guard the components: `const HelpIcon = coreApi.ui.HelpIcon || (() => null); const HelpTip = coreApi.ui.HelpTip || (({ children }) => children || null);`
+- The panel stays open across pages and reloads until closed (per user).
+
+**How core reads the files**
+- Every lower-case `<name>.md` in the module's folder is a page, except `tips.md`. Name it after a registered tab key, an inner tab key or a manifest `pages` key. Under 100 KB. No sub-folders, no symlinks.
+- Contents order: `overview`, the other pages by title, `faq`, `whats-new`.
+- Front matter is optional to the reader (the title is then the first heading). `updated` shows only as `dd/MM/yyyy`. `tips.md` needs none (only `audience: staff` is read there).
+- Staff are `developer`, `administrator`, `facility_manager` and `facility_staff` (not `facility_superuser`). Staff pages, staff blocks and `(staff)` tips never leave the server for others. An unclosed staff block hides the rest of the page.
+- A page or tips group named after a manifest `pages` key is shown only to people who have that page.
+- A module's help needs access to the module. `core` help is for every signed-in user. There is no help on the sign-in pages.
+- Only the allowed Markdown is drawn; anything else (raw HTML) is shown as plain text. Tables get the sort buttons.
+- Routes (for the browser only): `GET /api/user-help`, `/api/user-help/<module>`, `/api/user-help/<module>/page/<page>`, `/api/user-help/<module>/search?q=`. (Not `/api/help`: a module may be mounted there.)
+
 ### `pool` caveat
 
 You get core's raw connection pool because some things (like the two functions above, before they existed) had no other way to be built. Prefer `listRoles()`/`listUsers()`/`checkRole()` over querying `setup_users`/`setup_roles` directly yourself — core's own schema can change; these three functions are the stable contract, raw SQL against core's tables isn't.

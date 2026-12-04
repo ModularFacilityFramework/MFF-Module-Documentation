@@ -2,7 +2,7 @@
 
 Every module gets user help, written for **facility users** in plain language. It is not developer documentation.
 
-**Status (04/12/2026):** this is the agreed format. Core's help viewer is being built to it, so nothing shows these files inside MFF yet. (`coreApi.docs` lists only files directly in `docs/`, not these folders.)
+**Status (04/12/2026):** core v0.1.303 has the help viewer (pushed, not deployed); it reads these files. For developers: `docs/MFF-Core_module-core-api.md`, "User help in the app". (`coreApi.docs` lists only files directly in `docs/`, not these folders.)
 
 **This repository is public.** "Staff only" will hide text inside MFF only, never on GitHub. Put no addresses, host names, account names, server paths, passwords or security details in help.
 
@@ -21,14 +21,14 @@ One folder per module: `docs/help/<module id>/`. Core's own help is in `docs/hel
 | `faq.md` | Questions and answers |
 | `whats-new.md` | What changed, newest first |
 
-File names are lower-case: letters, digits, `_`, `.` and `-`. A missing file means there is no such page. **Every `<name>.md` in a module's folder, except `tips.md`, is a page.** Keep a page under 100 KB.
+File names are lower-case: letters, digits, `_`, `.` and `-`. A missing file means there is no such page. **Every lower-case `<name>.md` in a module's folder, except `tips.md`, is a page.** Keep a page under 100 KB.
 
 ## Order, access and links from the screen
 - Contents order: `overview`, then all other pages by title (alphabetical), then `faq`, `whats-new`. There is no other ordering.
 - A page or a tips group whose name equals one of that module's manifest `"pages"` keys is shown (and searched) only to people who have that page. Any other name is open to anyone with the module. `audience: staff` and staff blocks apply on top.
 - The Help tab opens at the page named after the **registered** tab key, else at `overview`. For inner tabs, the module puts a help icon on each.
 - In the module's code: `<coreApi.ui.HelpIcon module="slurm" page="monitor" anchor="..." />` and `<coreApi.ui.HelpTip module="slurm" tab="monitor" tipKey="...">Label</coreApi.ui.HelpTip>`.
-- (The viewer's page-access rule is in core's work but not yet pushed.)
+- A module's help needs access to the module; core's help is for every signed-in user. There is no help on the sign-in pages.
 
 ## Front matter
 Every page (not `tips.md`) starts with:
