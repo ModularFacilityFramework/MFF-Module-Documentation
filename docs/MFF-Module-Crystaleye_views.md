@@ -6,7 +6,8 @@ Module `crystaleye`, v0.1.26 (not deployed). For project tabs, plate links and t
 
 ## Needs
 - Core 0.1.247 or later.
-- Nucleo 0.15.0 or later, with these quick requests allowed for MFF and listed in the module's manifest: `user.current`, `setup.get`, `plates.list`, `plate.inspections`, `plate.wells`, `plate.scores`, `plate.conditions`, `plate.location` and `links.plates` (besides `formats.list`, `screens.list` and `barcode.check`).
+- Nucleo 0.15.0 or later, with these quick requests allowed for MFF and listed in the module's manifest: `user.current`, `setup.saved`, `setup.save`, `usermap.list`, `usermap.set`, `plates.list`, `plate.inspections`, `plate.wells`, `plate.scores`, `plate.conditions`, `plate.location`, `links.plates`, `formats.list`, `screens.list` and `barcode.check` (`setup.get` is no longer used).
+- From v0.1.32 the module installs into the MX module (core 0.1.283 or later, `mx` installed).
 - Server access setup is for administrators.
 
 ## The Plates tab
@@ -22,7 +23,7 @@ The left panel has:
 **Read again** reads again.
 
 ## Who sees a plate's details
-A person sees the details of a plate only if it is linked to a project they can read **and** CrystalEye lists it among their own RockMaker plates (the CrystalEye developer sees all). Other linked plates are listed by barcode only. In the Project template the older rule still applies (see "Backend" in `MFF-Module-Crystaleye_projects.md`).
+A person sees a plate only if it is linked to a project they can read **and** CrystalEye lists it among their own RockMaker plates (the default, "Mine"; other plates are not shown, and none are shown when RockMaker cannot be read). Facility staff may choose "All" (v0.1.28) and then see every linked plate of the project. Who is staff is decided by CrystalEye's tools (v0.1.33; CrystalEye 1.0.54 or later): the developer account, or the MFF roles `developer`, `administrator` or `facility_manager` as passed by Nucleo (core 0.1.281 or later with role sending on, Nucleo 0.21.0 or later); where no roles are passed, the developer account only. In the Project template the older rule still applies (see "Backend" in `MFF-Module-Crystaleye_projects.md`).
 
 ## Plate map
 Every well is drawn with its reservoir:
@@ -37,9 +38,12 @@ Every well is drawn with its reservoir:
 A drop's colour is the mean of the ticked models' counted results on the 0-9 scale, from yellow to red. Ignored classes count for nothing. A scaled result counts as 9 x the model's value. For "Manual", the newest manual score counts. A drop below the colour threshold is not coloured.
 
 ## Setup tab
-The Setup tab has two pages.
+The Setup tab has three pages.
 - **Plate links:** see "Plate links setup screen (web)" in `MFF-Module-Crystaleye_projects.md`.
-- **Scoring:** the one scoring setup, shared with the desktop window: the score list (0-9, descriptions and colours), the colour threshold and the mapping of each model's classes. Facility staff can save it.
+- **Scoring:** the one scoring setup, shared with the desktop window: the score list (0-9, descriptions and colours), the colour threshold and the mapping of each model's classes. It is read and saved through `setup.saved` / `setup.save`, and CrystalEye's tools decide who may save: not all facility staff, but the same staff as for "All".
+- **RockMaker users** (v0.1.28; developers and administrators): which RockMaker user an MFF user is. Read and saved through `usermap.list` / `usermap.set`.
+
+v0.1.35 registers the widgets `PlateMapWidget` and `HeatLegend` for CrystalEye's generated screens; the module has no screen tab yet.
 
 ## API (under `/api/crystaleye`)
 
@@ -50,6 +54,7 @@ The Setup tab has two pages.
 | `GET /view/conditions?projectId&barcode` | |
 | `GET /view/location?projectId&barcode` | |
 | `GET /view/setup` | Any user of the module |
-| `PUT /setup/scoring` | Body `{ setup, basedOn }`. Facility staff. `409` if the setup was changed meanwhile |
+| `PUT /setup/scoring` | Body `{ setup, basedOn }`. Staff as decided by CrystalEye's tools (see "Setup tab"). `409` if the setup was changed meanwhile |
+| `GET /user-map`, `PUT /user-map` | The "RockMaker users" page (v0.1.28). Developers and administrators |
 
 `POST /plate-links/folder` now uses the plate list read live from RockMaker.
