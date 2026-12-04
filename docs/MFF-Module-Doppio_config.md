@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.73. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.74. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 01/12/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 

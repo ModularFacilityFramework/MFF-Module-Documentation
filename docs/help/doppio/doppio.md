@@ -8,6 +8,7 @@ Here you start and stop your own Doppio and work in it. The page has two tabs: *
 
 ## Before you start {#before-you-start}
 - You need the Doppio module and your own account on the facility's server. See [what you need](doppio/overview#what-you-need).
+- For help while you work, press a **?** button, or open the **Help** tab.
 
 ## Starting and stopping {#start-and-stop}
 1. Press **Start Doppio**. Starting can take a minute or two.

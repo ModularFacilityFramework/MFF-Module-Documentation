@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.74)
+- The Doppio page and its setup tab have "?" buttons that open this help, and short tips on their fields and buttons.
+
 ## 04/12/2026 (version 0.1.73)
 - Page access on the Doppio setup tab offers Save only to those who are allowed to save. Others see it read-only.
 
