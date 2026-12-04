@@ -19,6 +19,9 @@ Fleet shows how the facility's computers and storage are doing, and lets people 
 
 What you see depends on your access. If Fleet says you have no access to any page, ask an administrator.
 
+## The pages {#pages}
+Fleet has a row of pages at the top (Summary, Action log, Settings, Page Access) and below it one tab per machine. You only see the ones you have access to. Fleet remembers the page you were on. The **?** icons on a page open the help for it.
+
 ## The traffic light {#traffic-light}
 Each light has its own colour, shape and word. A machine takes the colour of its worst check.
 

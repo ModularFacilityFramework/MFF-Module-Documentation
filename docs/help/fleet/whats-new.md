@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.30)
+- Help: **?** icons and tips on Fleet's pages.
+
 ## 03/12/2026 (version 0.1.29)
 - New layout to match the rest of MFF, with dark mode and Focus mode.
 - Fleet recovers by itself if it was slow to start.
