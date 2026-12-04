@@ -19,6 +19,7 @@ The page you were on, the tab, your filters, sort order and most half-typed form
 - The **Help** tab at the end of the tab row shows the help of the page you are on, with a search box.
 - A **?** next to a title opens help in a panel beside the page. The panel stays open while you work. Close it with ×.
 - A dotted underline on a name means there is a short tip: point at it. **More** opens the full page.
+- Where the facility collects it, each help page ends with **Was this useful?** and **Report a problem**. What you write goes to the staff.
 
 ## Dates and tables {#tables}
 Dates are always day, month, year (dd/MM/yyyy). Each table column has ▲ and ▼ buttons to sort it. Press the same button again for the usual order.

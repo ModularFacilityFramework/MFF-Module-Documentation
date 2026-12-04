@@ -434,7 +434,55 @@ Modules need no code for the Help tab: write `docs/help/<module id>/` (send the 
 - A module's help needs access to the module. `core` help is for every signed-in user. There is no help on the sign-in pages.
 - From core v0.1.304 the module `help` gets no Help tab or Help row from core (`HelpIcon` and `HelpTip` still work).
 - Only the allowed Markdown is drawn; anything else (raw HTML) is shown as plain text. Tables get the sort buttons.
-- Routes (for the browser only): `GET /api/user-help`, `/api/user-help/<module>`, `/api/user-help/<module>/page/<page>`, `/api/user-help/<module>/search?q=`. (Not `/api/help`: a module may be mounted there.)
+
+**Backend: `coreApi.registerHelpProvider` (core v0.1.305; given to the module `help` only)**
+
+Test with `typeof coreApi.registerHelpProvider === 'function'`.
+
+    coreApi.registerHelpProvider({
+        list: async (user) => [{ id, title, text, updated, audience, modules }],
+        feedback: async (user, message) => {}        // optional
+    });
+
+- `list(user)` is called on every help request; `user` is req.user. One call returns ALL articles: core does the rest
+  (there is no per-module call and no page/search of your own). Keep it fast: after 3 s, or on an error, the help is
+  shown without articles.
+- `id`: lower-case letters, digits, hyphens, at most 64 (a number is fine). `title`: required, cut at 200.
+  `text`: Markdown as in help files (same allowed Markdown, anchors `{#...}`, `<!-- staff -->` blocks), at most 100 KB.
+  `updated`: an ISO date or date-time (or a Date) as the API input format; core shows it day month year.
+  `audience`: 'all' or 'staff'; anything else, or missing, is treated as 'staff'.
+  `modules`: module ids; empty or missing = general. At most 500 articles. An unusable article is left out and logged.
+- Where it shows: page `article-<id>` in the help of each module named (only for people who have that module and only if
+  it is installed); a general article, or one naming `core`, under module `core` (every signed-in user).
+  Contents order: overview, tab pages, articles by title, questions, what's new.
+  A help file with the same name wins.
+- `feedback(user, message)`: user = { id, username, roles }. message = { module, page, useful: true|false } or
+  { module, page, problem: "text, at most 2000" }. Called only for a page that user can read; at most 20 per user per
+  10 minutes. Throw to tell the reader it could not be sent. With it registered, every help page core draws (tab, panel,
+  menu page) ends with "Was this useful?" and "Report a problem".
+
+**Routes** (any signed-in user; a module may call them with `coreApi.api` in the browser)
+
+    GET  /user-help                          { modules: [ids], feedback: bool }
+    GET  /user-help/_search?q=               { results: [{ module, page, title, anchor, heading, snippet }] }  (max 50)
+    GET  /user-help/:module                  { module, pages: [{ page, title, updated, staff?, anchors: [{ id, title, level }] }], tips, staff }
+    GET  /user-help/:module/page/:page       { module, page, title, updated, staff?, markdown }
+    GET  /user-help/:module/search?q=        { results: [{ page, title, anchor, heading, snippet }] }
+    POST /user-help/:module/page/:page/feedback   { useful } | { problem }      (404 when no provider takes feedback)
+
+The paths are under the API base (`/api`). Not `/api/help`: a module may be mounted there. `updated` is already dd/MM/yyyy or null. `_search` lists an article that names several modules once.
+
+**Browser (core v0.1.305)**
+
+- `coreApi.openHelp(module, page, anchor)` opens any result, articles included (`openHelp('core', 'article-12')`).
+- `coreApi.ui.HelpMarkdown({ text })`: preview of an article, drawn as the viewer draws it.
+- `coreApi.refreshHelp()`: call after saving, so the change shows at once (otherwise within 5 minutes).
+- The module `help` gets no Help tab or Help row from core; HelpIcon, HelpTip and the panel work for it.
+
+**For every module (`HelpIcon` / `HelpTip`)**
+
+HelpTip's trigger is a focusable `span`, so it is safe inside a `<label>` that wraps an input. HelpIcon is a `<button>`:
+do not put it inside a wrapping label (the label would then belong to the button).
 
 ### `pool` caveat
 
