@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.17)
+- **Equipment** works: the register, with manual and SOP files and a browser for shared files.
+- **Tools** works: X-ray PUCKs, CryoEM PUCKs, PUCK shelves and dry shippers.
+- **Chemicals** works: chemicals and bottles, with lookups by name, page address, barcode, supplier catalogue number and PubChem.
+
 ## 04/12/2026 (version 0.1.11)
 <!-- staff -->
 - Access to Lab's tabs is now set in Setup, Preferences, Access. Lab's own Page Access tab was removed, and earlier ticks there no longer count.

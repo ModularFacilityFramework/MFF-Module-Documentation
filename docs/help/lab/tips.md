@@ -1,0 +1,64 @@
+## equipment
+- name: What people call the instrument. Required.
+- serial_number: The maker's serial number.
+- barcode: The label on the item. Each barcode is used once.
+- cost_gbp: Purchase cost in pounds, digits only.
+- life_years: How many years the item is expected to last.
+- manufacturer: Who made it.
+- distributor: Who sold it.
+- website: A web address starting http, shown in the list as Link.
+- purchase_date: Day, month, year.
+- status: Available, In Use, Maintenance, Retired or Broken.
+- notes: Anything else worth knowing. Shown in this form, not in the list.
+- manual_file: One manual: PDF, Word, text, JPG or PNG, up to 50 MB.
+- sop_file: One SOP: PDF, Word, text, JPG or PNG, up to 50 MB.
+- cloud_browse: Attach a copy of a file from the shared folder on the server.
+
+## tools
+- name: What people call the item. Required.
+- barcode: The label on the item. Each barcode is used once.
+- cost_gbp: Purchase cost in pounds, digits only.
+- manufacturer: Who made it.
+- distributor: Who sold it.
+- website: A web address starting http, shown in the list as Link.
+- purchase_date: Day, month, year.
+- status: Available, In Use, Maintenance, Retired or Broken.
+- capacity: How many it holds, as a whole number.
+- lifetime: Expected lifetime, as a whole number.
+- volume: The shipper's volume, as a number.
+- weight: The shipper's weight, as a number.
+- holding_time: How long it stays cold, as a whole number.
+- retirement_date: When it is due to be, or was, taken out of use.
+- notes: Anything else worth knowing. Shown in this form, not in the list.
+
+## chemicals
+- list_search: Shows lines whose name, CAS number or supplier contains what you type.
+- search_lookup: A name or CAS number, or the address of a supplier's product page.
+- barcode_scan: Scan or type the bottle's barcode, then press Scan.
+- supplier_lookup: Read the product page for a supplier's catalogue number.
+- short_name: The everyday name, shown in the list. Required.
+- cas: The CAS registry number. One chemical for each number.
+- full_name: The full product or substance name. Required.
+- molecular_formula: For example C3H4N2.
+- iupac_name: The systematic name.
+- molecular_weight: In grams per mole.
+- form: For example powder, crystals or liquid.
+- grade: The supplier's grade.
+- purity: As stated by the supplier.
+- ph: pH, if stated.
+- pka: pKa, if stated.
+- density: With its unit.
+- melting_point: With its unit.
+- boiling_point: With its unit.
+- storage_condition: How the substance should be kept.
+- supplier_url: The address of the supplier's page.
+- description: A short description.
+- supplier: Who the bottle came from.
+- catalog_number: The supplier's catalogue number for this bottle.
+- lot_number: The lot or batch number on the label.
+- expiry_date: The date on the label. A past date is allowed and flagged.
+- quantity: How much the bottle holds, as a number.
+- unit: The unit of the quantity.
+- location: Where the bottle is kept.
+- location_detail: The shelf, rack or box.
+- notes: Anything else about this bottle.
