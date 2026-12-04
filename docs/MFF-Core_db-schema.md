@@ -137,6 +137,9 @@ Normalized many-to-many between users and roles — `role_id` is a foreign key, 
 
 ### setup_blocked_usernames
 New in core v0.1.315: the user names administrators have blocked (`docs/MFF-Core_api.md`, "Refused user names").
+- username VARCHAR(50) NOT NULL, primary key (stored in lower case)
+- added_by_username VARCHAR(50) NULL (the administrator who added it; no foreign key)
+- added_at TIMESTAMP, default CURRENT_TIMESTAMP
 
 ### setup_mfa_setup_pending
 - id BIGINT PK
