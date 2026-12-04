@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.73)
+- Page access on the Doppio setup tab offers Save only to those who are allowed to save. Others see it read-only.
+
 ## 03/12/2026 (version 0.1.72)
 - The Doppio page follows MFF's new compact layout and its light and dark colours, and can be used in Focus mode.
 

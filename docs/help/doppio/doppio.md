@@ -51,6 +51,6 @@ The **Doppio setup** tab explains how Doppio is run. Most users do not need to c
 ## Setup for staff {#setup-staff}
 - **Who can use Doppio** is set in Setup → Preferences → Modules → Access.
 - **Stop an unused Doppio** (developers only) sets how long Doppio may be unused before it is stopped. Choose the time and press **Save**. **Discard changes** drops an unsaved choice.
-- **Page access** is a table of ticks by role. These ticks do not limit who can use or start Doppio.
+- **Page access** is a table of ticks by role. Only developers and administrators can change and save it; others see it read-only. These ticks do not limit who can use or start Doppio.
 - Doppio cannot be started, stopped or opened while you view MFF as another user.
 <!-- /staff -->

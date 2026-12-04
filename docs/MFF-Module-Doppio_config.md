@@ -1,6 +1,6 @@
 # doppio module configuration
 
-For module version 0.1.72. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
+For module version 0.1.73. Serves CCP-EM Doppio's own web interface inside MFF. Doppio does not run through SLURM. Moorhen (Doppio's 3D viewer) is left out of this work.
 
 **Not yet run on a real MFF core.** Tested on 01/12/2026 with Doppio 1.6.0b1, the module's real backend and database tables, and a stand-in for core with two web addresses on one machine.
 
@@ -60,7 +60,8 @@ Table `doppio_servers` (one row for each start); 0.1.69 adds three columns to it
 | `POST /sessions/:id/proxy-ticket` | `:id` is the server's number. Owner only, server running. `{ ticket, expiresAt, url }`; `url` is on the separate address |
 | `ALL /sessions/:id/proxy/*` | Doppio's interface and API, on the separate address only. Signed in by the module's ticket through core's identified route; `409` if Doppio is not running. Further rules: see the internal notes |
 | `GET`/`PUT /settings` | `GET`: `{ settings, canEdit }`; users other than developers get empty `settings`. `PUT { settings: { idleStopHours } }` (developer) returns `{ settings }`; `400` for a value that is not offered |
-| `GET`/`PUT /page-access` | Unchanged |
+| `GET`/`PUT /page-access` | Unchanged; `PUT` is for developers and administrators |
+| `GET /page-access/can-save` | `{ canSave: true }` for those who may `PUT /page-access`; `403` for others. The setup tab shows the ticks read-only to them. Needs a backend restart |
 
 `POST /server/start`, `POST /server/stop` and `POST /sessions/:id/proxy-ticket` work only for the user themselves: not while viewing as another user. Routes removed: `GET /live-view`, `POST /sessions`, `GET /sessions`, `GET /sessions/:id`.
 
