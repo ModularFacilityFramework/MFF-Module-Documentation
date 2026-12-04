@@ -33,3 +33,9 @@ It is still used in at least one project. Remove it from those projects first, o
 
 ## I left the page with a form half filled in. Is it lost? {#draft}
 No. Science keeps your unsaved new-project form, your tab, search and sort, also after a reload.
+
+## Why can't I declare a sample? {#cannot-declare}
+You need Write access to a project that is not archived and is not the Project template. Ask the project's owner for Write access, or create a project.
+
+## What happens to sample declarations when a project is deleted? {#samples-deleted-project}
+They are kept, in no project. The person who made each one, the people named on it, administrators and developers still see it. The maker can move it to another project with **Edit**.

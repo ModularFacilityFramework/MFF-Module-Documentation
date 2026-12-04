@@ -29,4 +29,5 @@ The first project in the list is the **Project template**. Everyone can read it.
 ## The tabs {#tabs}
 - **Projects**: your projects and the ones shared with you. See [Projects](science/science#projects).
 - **Materials**: your proteins, complexes and ligands. See [Materials](science/science#materials).
+- **Sample declarations**: what your samples are and who they belong to, per project. See [Sample declarations](science/science#samples).
 - **Project requests**: ask for a project, or decide on requests if you approve them. See [Project requests](science/science#requests).

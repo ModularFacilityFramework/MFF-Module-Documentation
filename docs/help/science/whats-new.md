@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.26)
+- New **Sample declarations**: say what a sample is (name, function, source and expression organism), with its PIs and users, inside a project. There is a new tab, and a **Samples** tab on each project.
+- On-screen help: a "?" on each tab row and "i" tips on fields and columns (from version 0.1.25).
+
 ## 04/12/2026 (version 0.1.24)
 - CrystalEye can now list the projects you may see, so it can link crystallisation plates to them.
 

@@ -33,3 +33,10 @@ updated: 04/12/2026
 - requests.pi: Your PI or supervisor. Optional.
 - requests.status: Waiting, Approved, Declined or Cancelled.
 - requests.note: An optional note to the person when you decide their request.
+- samples.sample_name: A short name or acronym for the sample, for example ABC1. Required, at most 100 characters.
+- samples.function: What the sample does or is for, in a few words. Optional.
+- samples.source_organism: The organism the sample or its gene comes from. Optional.
+- samples.expression_organism: The organism it is expressed or produced in, for example E. coli. Optional.
+- samples.pis: The PIs responsible for this sample. Only people whose job position is PI are offered.
+- samples.users: The people who work with this sample. Being named lets them see the declaration.
+- samples.project: The project the sample belongs to. You can choose projects you have Write access to.
