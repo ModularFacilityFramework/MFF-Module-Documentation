@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.7)
+- A "?" next to the tabs opens the help for the tab you are on, and Page Access has short tips on its headings and Save button.
+
 ## 04/12/2026 (version 0.1.6)
 - Page Access: only developers and administrators can change the boxes and see Save. Others see the table without being able to change it.
 - The page remembers the tab you were on, your table sorting and unsaved ticks.
