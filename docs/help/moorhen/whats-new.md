@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.13)
+- Help in MFF: a "?" next to section titles and short tips on the Settings tab's fields and columns. Hover over a name, or tab to it, to see the tip.
+- The table of site settings can be sorted, like other tables.
+- While an administrator views MFF as someone else, the Settings tab is read-only instead of offering a Save that does not work.
+
 ## 03/12/2026 (version 0.1.12)
 - MFF's new look: Moorhen fills the whole page under the bars, and Focus mode (F key, Esc to leave) gives it the whole window.
 - Moorhen follows MFF's light and dark colours.

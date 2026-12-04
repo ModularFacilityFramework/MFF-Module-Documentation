@@ -11,8 +11,6 @@ updated: 04/12/2026
 ## moorhen
 - build: Which Moorhen you use: the facility default, Stable (released) or Dev (newest test version). Only for you.
 - my-folders: Extra server folders for you only, one full path per line, starting with /. Up to 10.
-- default-build (staff): The Moorhen version everyone gets unless they choose their own.
-- site-settings (staff): Server settings made when the module was installed. Read-only here. "not configured" means that part is off.
 - gone.project: The project number. The project was deleted or is no longer shared with you.
 - gone.what: Saved model, sessions, or Moorhen backups kept for that project.
 - gone.details: The saved file, or how many sessions or backups there are.
@@ -22,3 +20,7 @@ updated: 04/12/2026
 - save.format: mmCIF (.cif) or PDB (.pdb). mmCIF works for every model size.
 - save.name: A new file name: letters, digits, . _ - only, ending in .cif or .pdb. Existing files are never replaced.
 - save.folder: Files are saved in the folder last opened in Open from server.
+
+## admin
+- default-build: The Moorhen version everyone gets unless they choose their own on the Settings tab.
+- site-settings: Server settings made when the module was installed. Read-only here. "not configured" means that part is off.

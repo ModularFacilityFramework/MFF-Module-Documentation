@@ -53,12 +53,8 @@ Besides your home folder and the facility's shared folders, you can add up to 10
 ### Your Moorhen work in projects that are gone {#gone-projects}
 If a project is deleted, or is no longer shared with you, your Moorhen work in it is listed here, marked "(project deleted)": the models you saved, how many sessions you had, and the backups kept for it. Your files on the server are never touched. This section shows only when there is something to list.
 
-<!-- staff -->
 ### Facility settings {#facility-settings}
-Shown to Moorhen administrators only.
-- **Default build**: the Moorhen version everyone gets unless they choose their own. Click **Save**.
-- The table below shows the server settings that the server administrator sets when installing the module: whether server files work, the shared folders, and the monomer library. They are read-only here. "not configured" means the setting has not been made, and that part of Moorhen is off.
-<!-- /staff -->
+Moorhen administrators also see **Facility settings** at the bottom of this tab. See [Facility settings](moorhen/admin#facility-settings).
 
 ## If something goes wrong {#problems}
 - **"Choose a project above to open Moorhen in it."**: pick a project with the **Project** button.
@@ -66,6 +62,7 @@ Shown to Moorhen administrators only.
 - **"This project is no longer available (deleted, or no longer shared with you)…"**: the project was deleted or unshared. Your files are untouched; your earlier work is listed on the Settings tab.
 - **"This project is read-only for you, so models cannot be saved from it."**: you can open files but not save in this project. Ask the owner for write access, or work in your own project.
 - **"Moorhen cannot be opened while viewing as someone else."**: this happens while an administrator views MFF as another user. Go back to your own view.
+- **"Read-only while viewing as someone else."** on the Settings tab: while an administrator views MFF as another user, Settings can be read but not saved. Go back to your own view to change them.
 - **"Server files are not configured on this server"** or **"The server does not let MFF open your files yet…"**: server files are not set up for you yet. Ask the facility staff. You can still use Moorhen with its own Open menu from your computer.
 - **"No server folder is available to you."**: your account may not open any of the folders. Ask the facility staff, or add a folder of your own in Settings.
 - **"This Moorhen window has ended. Open the Moorhen tab again."** or **"This link has expired."**: you signed out, or the window is more than 8 hours old. Open the Moorhen tab again. Restore your work from Moorhen's backups if needed.
