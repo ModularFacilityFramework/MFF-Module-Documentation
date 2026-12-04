@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.15)
+- Help: a "?" next to the tabs opens the help for the tab you are on, and column headings have short tips.
+
+## 04/12/2026 (version 0.1.14)
+- Page Access offers Save only to people who are allowed to save. Others see it read-only.
+
 ## 03/12/2026 (version 0.1.13)
 - XCHEM follows MFF's new layout and colours, with more room for the list.
 
