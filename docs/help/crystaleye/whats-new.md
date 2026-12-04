@@ -4,6 +4,11 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.38)
+- "?" icons and field tips on CrystalEye's screens.
+- Plate links shows every plate to facility managers and administrators.
+- Page Access: only developers and administrators can save.
+
 ## 04/12/2026 (version 0.1.35)
 - First user help.
 - The Plates tab shows plate maps, drop scores, imaging history, drop information, the plate list and the location.
