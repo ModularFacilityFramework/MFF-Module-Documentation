@@ -4,6 +4,10 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.9)
+- A **?** button on each tab opens its help.
+- Page Access has short tips on its column headings and beside **Save** (staff).
+
 ## 04/12/2026 (version 0.1.8)
 - Page Access is now read-only for staff who cannot save it, instead of failing when they press Save (staff).
 

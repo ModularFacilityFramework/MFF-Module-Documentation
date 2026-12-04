@@ -17,6 +17,9 @@ The Overview tab currently shows **No things yet.** This is a placeholder for co
 
 MFF remembers which tab you had open and returns you to it next time.
 
+## Getting help {#help}
+The **?** at the right of the tab row opens help for the tab you are on. The **Help** tab holds all the help for Safety & compliance.
+
 ## If something goes wrong {#problems}
 - **You don't have access to any tab in this module.** You have the module, but none of its tabs has been opened to your role. Ask facility staff.
 - A red error message instead of the tab means it could not be loaded. Reload the page. If it stays, tell facility staff what the message says.
