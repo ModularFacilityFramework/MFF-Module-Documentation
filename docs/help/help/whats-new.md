@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.13)
+- CryoEM reference: magnification tags are now the facility's shared tags, renamed or deleted under Setup, Tags.
+
 ## 04/12/2026 (version 0.1.12)
 - CryoEM reference: tags are picked from a list that writers manage; renaming one updates every magnification that has it.
 
