@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.46)
+- Page Access is read-only for those who cannot save it.
+
+## 04/12/2026 (version 0.1.45)
+- Screens no longer mention stages that are not there. The runs list is now **Earlier runs**.
+
 ## 04/12/2026 (version 0.1.44)
 - A download starts on the click, whatever the size; nothing asks first.
 - The button says **Downloading…** until it ends and cannot be pressed twice. A failure shows its reason.

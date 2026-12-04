@@ -67,6 +67,6 @@ The last table lists every release held, when it was added and how many feature 
 
 <!-- staff -->
 ## For staff {#for-staff}
-- **Remove this release** on the ID card deletes that release and its feature sets for everyone. It is greyed while a project uses its proteins.
+- **Remove this release** on the ID card deletes that release and its feature sets for everyone. It is greyed while a project uses its proteins. Only developers and administrators can do it; others get an error.
 - A folder that is not set must be put into MFF's configuration by whoever runs the server, followed by a restart. The warning on the page names the setting.
 <!-- /staff -->

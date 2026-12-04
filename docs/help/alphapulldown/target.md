@@ -60,8 +60,8 @@ The Candidates tab then opens. If you later change the chains or the genome and 
 ## For your methods {#methods}
 **Record for the methods** is a paragraph written from what was recorded: the chains, your edits, the genome and how it was chosen, the model. **History** lists what happened, with dates.
 
-## Runs {#runs}
-The **Runs** list shows the project's earlier jobs. New jobs cannot be started yet.
+## Earlier runs {#runs}
+**Earlier runs** lists the project's jobs from an earlier version of the module. New jobs cannot be started yet.
 
 ## If something goes wrong {#problems}
 - **… is not a UniProt accession** or **UniProt has no entry …**: check the code.

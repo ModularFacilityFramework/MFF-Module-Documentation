@@ -11,11 +11,11 @@ Your own settings for the jobs of the later steps. **Nothing in the current tabs
 - **Template cut-off date (DD/MM/YYYY)**: structure templates released after this date are not used. A different date makes a separate set of features; the old one is kept.
 - **Mail type**: optional, which job events send you an email, for example END,FAIL.
 
-## Feature resources {#resources}
+## Resources per protein {#resources}
 What is asked of the cluster for each protein searched: **Partition** (blank means the cluster's default), **CPUs**, **Memory** and **Wall time**. **Proteins searched at once** multiplies these.
 
 ## Limits {#limits}
-- **Co-folding jobs in flight at once**.
+- **Prediction jobs in flight at once**.
 - **Warn when a complex is longer than (aa)**.
 
 ## From your account {#account}
@@ -31,5 +31,5 @@ Press **Save settings**. These settings are yours alone.
 
 <!-- staff -->
 ## Shared library (staff) {#for-staff}
-**Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
+Only developers and administrators can save this. **Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
 <!-- /staff -->

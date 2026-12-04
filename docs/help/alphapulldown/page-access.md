@@ -7,6 +7,8 @@ updated: 04/12/2026
 Choose which roles see which AlphaPulldown tabs.
 
 ## What to do {#what-to-do}
+Only developers and administrators can change this. Other staff see the table **read-only**.
+
 1. Tick the box where a role should see a tab.
 2. Press **Save**. **Saved** appears.
 

@@ -38,7 +38,7 @@ updated: 04/12/2026
 - model: Optional. Kept with the bait and compared with its chains. Not used for the predictions.
 - confirm: Opens the Candidates tab. Changing chains or genome later means confirming again.
 - methods: A paragraph from what was recorded, for your paper.
-- runs: Earlier jobs of this project.
+- runs: Jobs from an earlier version of the module. New ones cannot be started yet.
 
 ## baits
 - starting_proteome: The proteins the candidates will be picked from.
@@ -53,7 +53,7 @@ updated: 04/12/2026
 - memory: Memory for each protein, for example 64G.
 - wall_time: Longest time allowed for each protein, for example 10:00:00.
 - at_once: Proteins searched at the same time. Multiplies the resources of one job.
-- cofold_parallel: Most co-folding jobs running or waiting at once.
+- cofold_parallel: Most prediction jobs running or waiting at once.
 - warn_length: Warn when a complex has more residues than this.
 - feature_set_tag (staff): Change it when databases or software change, so old and new features stay apart.
 
@@ -61,4 +61,4 @@ updated: 04/12/2026
 - confidence (staff): No estimate under 5 finished jobs, Low from 5 to 29, Good from 30.
 
 ## page-access
-- roles (staff): Tick to let a role see a tab.
+- roles (staff): Tick to let a role see a tab. Only developers and administrators can change it.
