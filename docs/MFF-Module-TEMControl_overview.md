@@ -57,7 +57,7 @@ any time. Nucleo's lease API is in its `docs/instruments.md` §4.1.
   asks the user to check the list before sending again.
 - The MFF user goes to Nucleo as `on_behalf_of`: the name made printable ASCII plus ` (user <id>)`, at most 128
   characters. The temcontrol backend logs each send, and each time control is taken or released (log lines start with `[temcontrol]`).
-- If the lease cannot be read before a send, the command is not sent.
+- Each command is one call to Nucleo, sent once. Nucleo accepts a control command only from the current holder (the MFF server's Unix user plus `on_behalf_of`). Otherwise it refuses with 409 `lease_required` or `local_control`, and the page shows that the command was not sent.
 - Checking of commands and their arguments: see the internal notes.
 
 ## Setup (core's `App_backend/.env`, then restart the backend)
