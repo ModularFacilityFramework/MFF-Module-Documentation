@@ -4,6 +4,9 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.12)
+- CryoEM reference: tags are picked from a list that writers manage; renaming one updates every magnification that has it.
+
 ## 04/12/2026 (version 0.1.11)
 - One search now covers the help of every part of MFF you use, and the facility's articles.
 - Articles also appear in the Help of the modules they are about, with a preview while writing.

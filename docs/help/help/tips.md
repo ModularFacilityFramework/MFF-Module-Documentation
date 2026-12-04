@@ -13,7 +13,8 @@
 
 ## cryoem
 - magnification: The magnification, in thousands.
-- tag: One optional label of your choice for the magnification.
+- tag: One optional label for the magnification, from the Tags list below.
+- tag_used: How many magnifications have this tag.
 - pixel_size: Pixel size in ångström.
 - field_of_view: Field of view in nm².
 - total_dose: Total electron dose in electrons per square ångström.
