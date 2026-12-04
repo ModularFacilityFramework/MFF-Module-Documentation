@@ -5,8 +5,6 @@
 - connection: The desktop to open directly. The start page lets you choose each time.
 - session_hours: How long a newly opened desktop stays signed in, from 1 to 8 hours.
 - observe_seconds: How long Health watches a new connection to time the first full picture.
-- save: Keeps your changes. They apply to desktops opened afterwards.
-- discard: Drops your unsaved changes.
 - guacamole_address: Where the remote desktop service is. Set on the server.
 - guacd_address: The part of the service that talks to the desktop. Set on the server.
 - guacamole_account: Whether MFF has an account for the remote desktop service.
@@ -14,7 +12,6 @@
 - allowed_accounts: The MFF accounts that can use Desk. Set on the server.
 
 ## health
-- chain_status: Whether each part needed for a remote desktop is working now.
 - test_signin: Checks that MFF can sign in to the remote desktop service.
 - connections_shown: How many of your recent connections to list.
 - started: When the connection started (day/month/year and time).
@@ -29,4 +26,3 @@
 - attach: Estimated time from the first picture until the desktop was drawn.
 - total: Time from start until the desktop was drawn.
 - slowest: The step that took longest.
-- details: Shows every step of this connection and the logs from that time.

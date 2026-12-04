@@ -1,6 +1,6 @@
 # Desk module: Remote Desktop
 
-Module `desk` (mount `/desk`, version 0.1.24). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
+Module `desk` (mount `/desk`, version 0.1.25). It gives a Remote Desktop session through an existing Apache Guacamole, without the user ever seeing Guacamole's login. It is private: see "Who may use it".
 
 ## What the user sees
 One left-hand menu entry, "Desktop" (`registerMenuPage`, path `/desk`). It is the only way in: there is no Dashboard tab. Core orders menu entries alphabetically by label (`docs/MFF-Core_module-core-api.md`, "Dashboard tab order").
@@ -10,6 +10,7 @@ One left-hand menu entry, "Desktop" (`registerMenuPage`, path `/desk`). It is th
 - The page keeps an "Open Remote Desktop" button (also for when the browser blocks the pop-up).
 - Opening on the click needs mff-core 0.1.237 or later (`registerMenuPage` `onSelect`). On an older core only the button works.
 - The page has two tabs, "Configuration" and "Health". The chosen tab, unsaved settings, the number of connections shown, the table sort and the open connection are remembered per user.
+- From 0.1.25 the page has core's help icons and field tips (texts in `docs/help/desk/`). They need mff-core 0.1.303 or later; on an older core nothing extra is shown.
 
 ## Configuration tab
 Editable. A change applies from the next desktop opened.
@@ -115,7 +116,7 @@ More optional keys, all `MODULE_DESK_*`:
 - If the database cannot be used, the page says so and keeps settings and history in memory until the restart.
 
 ## Verification status
-Versions 0.1.18 to 0.1.24 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
+Versions 0.1.18 to 0.1.25 have been run only against stand-ins: a mock core, a fake Guacamole, a scratch MariaDB and, for the page, a simulated browser with a mock coreApi. They have not been run on a real core, with a real Guacamole desktop session or in a real browser. The date rewriting has not been checked against real log files.
 
 ## Setup outside the module
 - A running Guacamole (guacd and the web app), reachable from the backend.

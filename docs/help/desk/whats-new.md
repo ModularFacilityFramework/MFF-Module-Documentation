@@ -4,6 +4,9 @@ audience: staff
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.25)
+- Help is built in: a Help tab, "?" buttons by headings and tips on fields and column names.
+
 ## 03/12/2026 (version 0.1.24)
 - The Desktop page follows MFF's colour theme and new layout.
 
