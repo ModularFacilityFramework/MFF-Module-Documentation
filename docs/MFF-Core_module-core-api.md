@@ -438,7 +438,7 @@ Only regular `*.md` files up to 2 MB directly in the folder are offered: no sub-
 
 Modules need no code for the Help tab: write `docs/help/<module id>/` (send the text to `mff-docs`) and the tab appears. Format: `docs/help/README.md`.
 
-- **Help tab:** last in the Dashboard tab row for the module shown, on a menu page too. A hosting menu page gets Help at the end of its sub-tab row. The page stays mounted underneath. It opens at the page named after the registered tab key, else `overview`.
+- **Help tab:** last in the Dashboard tab row for the module shown, on a menu page too. The sub-tab row of a hosting page has no Help: Help is the last tab of the Dashboard row and shows the open part's help. The page stays mounted underneath. It opens at the page named after the registered tab key, else `overview`.
 - **`coreApi.ui.HelpIcon`:** `<HelpIcon module="lab" page="benches" anchor="booking" label="Booking" />` is a "?" next to a title or section heading. It opens a side panel at that page and anchor. `page` defaults to `overview`; `anchor` and `label` are optional. It draws nothing while there is no such page, so it can be placed before the text is written.
 - **`coreApi.ui.HelpTip`:** `<HelpTip module="lab" tab="benches" tipKey="bench_id" anchor="booking">Bench</HelpTip>` is a hover or focus tip from `tips.md` (`## benches`, else `## common`); "More" opens page `<tab>` (at `anchor`). Without children it draws a small "i". Without a tip it draws the children unchanged. In a column header give `SortHeader` a `label`: `<coreApi.ui.SortHeader table={t} column="bench" label="Bench"><HelpTip ...>Bench</HelpTip></coreApi.ui.SortHeader>`.
 - **`coreApi.openHelp(module, page, anchor)`:** opens the panel from code.

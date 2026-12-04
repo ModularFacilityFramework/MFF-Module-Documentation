@@ -13,7 +13,8 @@ not `requires`, and gives no right to call the parent.
   `focus` settings of either). Different labels give two sub-tabs.
 - In the left menu a part's entry is indented under the parent's entry and opens inside the parent's page. A hosted
   part has no Dashboard tab of its own. Its old addresses lead to the new place.
-- A menu page registered with `fullscreen` is not put inside the parent.
+- A menu page registered with `fullscreen` is put inside the parent too, as a viewer sub-tab (no padding, Focus
+  mode) (core v0.1.313).
 
 ### Access
 
