@@ -4,7 +4,7 @@ A program run through Nucleo that has Qt `.ui` screens can be shown in MFF witho
 Nucleo serves each screen as a **description** (the layout and widgets, from the `.ui` file) and **bindings** (what
 each widget shows and which requests it may make). MFF draws them in its own theme. Core v0.1.280 or later; Nucleo
 0.21.0 or later. Nucleo owns the format of descriptions and bindings, including the expression language. Core draws
-format 1.
+format 1. What core v0.1.288 to v0.1.291 add or change below is in development only, not deployed.
 
 The browser never talks to Nucleo. Every request goes through core, in the name of the signed-in user.
 
@@ -19,7 +19,7 @@ The browser never talks to Nucleo. Every request goes through core, in the name 
 - `page` (optional): one of the module's own `pages`. A user needs it on the Access page. Without it only access to the
   module applies, and core logs a warning.
 - An invalid entry is dropped with a warning. A second entry for the same `app` is ignored.
-- A screen that is opened or included by another screen must be listed too.
+- `nucleoScreens` must list every screen the program includes or opens: each is fetched and asked under its own name.
 
 ### Showing a screen
 
@@ -44,16 +44,15 @@ year. A tool tip may come from data (`tooltip` in the bindings). Tables use core
 - `registerWidget(moduleId, className, Component)`: draws a custom (promoted) Qt widget with the module's own
   component. A module's widget wins over a built-in of the same name. If two modules register one name, the first stays.
   A class nobody registered is shown as a labelled box.
-- `registerAction(moduleId, name, fn)`: a browser-only action a binding may name. `fn(step, { session, screen })`;
-  returning `false` stops the remaining steps. If two modules register one name, the first stays.
 - `formats`: `{ min: 1, max: 1 }`, the formats this core draws. `contract`: `1`.
-- Actions built in: `openScreen`, `closeScreen`, `copy`.
+- A screen module is **UI only** and adds no client actions: every action comes from the served bindings (v0.1.288; `registerAction` was removed).
+- Client actions built in: `openScreen`, `closeScreen`, `copy`, `play`, `stop`.
 
 Widget component props: `node`, `objectName`, `props` (from the binding, already evaluated), `value`, `setValue`,
 `disabled`, `send(name, args)` (a request the screen's bindings name), `emit(event, extra)` (runs the binding's steps
 for that event), `image(image, options)` (address of a picture or PDF), `theme`, `session`, `screenId`.
 
-In a binding's steps, `$item` is the chosen combo box, list or table item, and `$event` is the data a custom widget sends with `emit` (for `ImageView` clicks, `$event.x` and `$event.y`). A read may use another read's answer. An argument that does not resolve is sent as null.
+In a binding's steps, `$item` is the chosen combo box, list or table item, and `$event` is the data a custom widget sends with `emit`; there are no per-event names such as `$click`. For an `ImageView` click: `$event.x` and `$event.y` (fractions), and `$event.width` and `$event.height` (pixels of the picture as loaded, so the scaled size when `max` is given). A read may use another read's answer. An argument that does not resolve is sent as null.
 
 `coreApi.theme.chart(i)` gives colour `i` of the theme's ten chart colours.
 
@@ -66,9 +65,21 @@ In a binding's steps, `$item` is the chosen combo box, list or table item, and `
 - Custom widgets core provides: `ImageView` (zoom, pan, click, numbered marks), `Plot` / `QCustomPlot`, `PieChart` /
   `PieChartWidget`, `MarkedProgressBar`, `PdfView` / `QPdfView`.
 
+### Binding features drawn (v0.1.288 to v0.1.291)
+
+- The binding keys `page`, `none`, `var_key` with `default_item`, `filter`, `sort_var` and `multi` (Ctrl and Shift as in Qt).
+- `colour` and `colour_swatch` (`#rrggbb` or a theme role; on a list or table, `colour` names the row's field).
+- `image` on a label or a button (`max` defaults to 256).
+- Column editors (text, number, colour, choice, check) and `edit_var` drafts.
+- `tree` (the open branches are kept per user).
+- `format: html`: harmless tags only; no links, pictures, styles or scripts.
+- `program.name` and `program.version` in expressions.
+- The steps `toggle`, `play` and `stop`. `play` does not set its running variable itself; it ends at the last item and clears it.
+- A default-ticked list ticks only enabled boxes. A "local" line edit gives its value as typed.
+
 ### Not in this release
 
-Video views; steps that submit a job, send an instrument command or toggle a value (a job or command step says so and stops); the actions `download`, `pickServerFolder`, `play` and `stop`; the instrument lease strip; absolute (non-layout) positioning; task parameter forms; editable table cells; tables sorted or paged by the program; a table's own `filter` and `sort_var`; tree tables and multiple selection; right-click menus; colours or pictures set by the program on buttons and labels; formatted (`html`) text; the `page`, `none`, `var_key` and `default_item` binding keys; and `program.` values in expressions.
+Context menus; `task_form`; `download`; `pickServerFolder`; mode `server`; `needs_lease`; `submit` and `command` steps (the page says so and stops); video; the instrument lease strip; absolute (non-layout) positioning.
 
 ### Core's routes
 

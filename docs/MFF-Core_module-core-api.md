@@ -426,7 +426,7 @@ You get core's raw connection pool because some things (like the two functions a
     useAuth,                                   // hook - call it yourself, inside your own component
     useRoles,                                  // (userData) => { roles: string[], hasRole, hasAnyRole, hasAllRoles, canManageUsers } - see "The current user's roles"
     registerDashboardTab, registerMenuPage,    // the two extension points (see main README/CLAUDE.md)
-    screens,                                   // generated screens: widgets, actions, formats (core v0.1.280) - see MFF-Core_screens.md; the component is ui.ScreenHost, and theme.chart(i) gives chart colour i
+    screens,                                   // generated screens: registerWidget, formats, contract (core v0.1.280; registerAction removed in v0.1.288) - see MFF-Core_screens.md; the component is ui.ScreenHost, and theme.chart(i) gives chart colour i
     menuPageOnSelect,                          // true: registerMenuPage calls onSelect on a menu click (core v0.1.237) - see the UI guide
     menuUnderModule,                           // true: registerMenuPage understands underModule (core v0.1.239) - see the UI guide
     focusMode,                                 // true: registerDashboardTab and registerMenuPage understand focus and viewer (core v0.1.275) - see "Theme and layout"
