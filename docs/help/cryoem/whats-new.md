@@ -4,6 +4,12 @@ audience: all
 updated: 04/12/2026
 ---
 
+## 04/12/2026 (version 0.1.97)
+- **Send the finished e-mail again** shows only to those who can use it: the person who made the export, administrators and developers.
+
+## 04/12/2026 (version 0.1.96)
+- A **?** next to a heading opens the help for that part, and field or column names show a short tip when you point at them.
+
 ## 04/12/2026 (version 0.1.95)
 <!-- staff -->
 - Page Access shows read-only to staff who may not change it, instead of offering Save.

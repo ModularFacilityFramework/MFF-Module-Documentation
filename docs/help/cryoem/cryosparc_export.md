@@ -47,7 +47,7 @@ Import Movies, Patch Motion Correction, Patch CTF Estimation, Curate Exposures, 
 - A new project is shared **after** the last job has finished, not when it is made.
 - When all is done, one e-mail goes to you and to everyone given access.
 - If a job fails, you are e-mailed and the project is not shared by itself. In the export's history, **Share now** shares it.
-- **Send the finished e-mail again** is in the history of a finished export, for the person who made it and administrators.
+- **Send the finished e-mail again** is in the history of a finished export, for the person who made it, administrators and developers. Others do not see the button.
 
 ## If something goes wrong {#export-problems}
 | In the history | What to do |
