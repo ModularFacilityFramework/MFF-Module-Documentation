@@ -98,7 +98,7 @@ Before you start you see how many proteins there are, how many are already done,
 
 This is a facility service for everyone. The work runs as cluster jobs under the facility's service account, with settings chosen by the facility (cpu partition by default). The log records who started, stopped or resumed it, and anyone with this right can stop or resume any run. You can leave the page.
 
-A finished feature file is never replaced or deleted, so a protein is not computed again.
+A finished feature file is never deleted, so a protein's searches are not computed again. Redo templates (Genetic databases tab) replaces a file with one that has the same searches and newer templates.
 
 **Templates up to** is today's date unless the proteome already has features, when it is their date. Change it before starting if you need another; another date starts a separate set of features. Resume keeps the run's date.
 
