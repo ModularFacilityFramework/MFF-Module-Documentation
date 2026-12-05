@@ -1,8 +1,11 @@
 ---
 title: What's new
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
+
+## 05/12/2026 (version 0.1.121)
+- Job output no longer starts with shell warnings.
 
 ## 04/12/2026 (version 0.1.115)
 - Jobs look in the shared MSA library before searching, and add new MSAs to it (where the facility has set one up).
