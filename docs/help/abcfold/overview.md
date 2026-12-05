@@ -1,7 +1,7 @@
 ---
 title: ABCFold
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 ABCFold predicts the 3D structure of proteins, and of proteins with ligands, using several prediction programs at once: AlphaFold3, Boltz, Chai-1, OpenFold3 and Protenix. You enter your sequences once, pick the programs, and compare the results in one report. Jobs run on the facility's computing cluster.
@@ -18,6 +18,8 @@ ABCFold predicts the 3D structure of proteins, and of proteins with ligands, usi
 4. On the **Results** tab, follow the job and open its report when it has finished.
 
 See [Setup](abcfold/setup#setup), [Run](abcfold/run#run) and [Results](abcfold/results#results).
+
+Those with the right also have a [Genetic databases](abcfold/databases#table) tab, for the data the searches use.
 
 ## Who sees your jobs {#privacy}
 Your ABCFold jobs are shown only to you in ABCFold. Each job also appears as an item of its Science project, with its number, name and status.

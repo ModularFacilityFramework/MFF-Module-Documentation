@@ -42,3 +42,13 @@ updated: 04/12/2026
 ## results
 - status: Where the job is: queued, waiting on the cluster, running, finished or stopped with a problem.
 - queue_position: Your place in your own queue. Your jobs are sent one at a time.
+
+## databases
+- database: The database's name, what it holds and where it is.
+- used_for: Which searches read it.
+- size: Space it takes on disk.
+- files: Number of files, once counted.
+- release: The version the provider gives it.
+- data_date: The date of the data itself.
+- last_updated: When it was last updated here.
+- status: Whether it is current, being updated or has a problem.

@@ -1,7 +1,7 @@
 ---
 title: Questions and answers
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 ## Why can't I press Run job? {#cannot-run}
@@ -43,3 +43,6 @@ Now and then a program makes a file or folder that only you can open. It is then
 
 ## Why did my job search for an MSA again? {#msa-again}
 Open **MSAs & methods**. The library is used only for an exact sequence or an exact piece of at least 30 residues, made with matching databases. A single changed residue counts as a new protein. Custom templates, templates with programs besides AlphaFold 3, or a facility without a library also mean a normal search.
+
+## Why can't I see or use the Genetic databases tab? {#databases-access}
+It is closed until granted. You need ABCFold's Genetic databases page and your own access to AlphaPulldown's databases page. Ask facility staff. If the tab says AlphaPulldown did not answer, that module is not installed or not running.

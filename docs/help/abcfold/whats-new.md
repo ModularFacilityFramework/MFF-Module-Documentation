@@ -4,6 +4,9 @@ audience: all
 updated: 05/12/2026
 ---
 
+## 05/12/2026 (version 0.1.122)
+- New **Genetic databases** tab: see, check and update the search databases (with the right).
+
 ## 05/12/2026 (version 0.1.121)
 - Job output no longer starts with shell warnings.
 
