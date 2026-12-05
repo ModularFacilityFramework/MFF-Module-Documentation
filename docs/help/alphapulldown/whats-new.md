@@ -4,6 +4,9 @@ audience: all
 updated: 05/12/2026
 ---
 
+## 05/12/2026 (version 0.1.73)
+- Someone given the Genetic databases page in ABCFold can now use it there without access in AlphaPulldown.
+
 ## 05/12/2026 (version 0.1.72)
 - Updating the PDB structures never makes stored sequence searches run again. Only the templates need redoing.
 

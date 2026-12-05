@@ -65,7 +65,7 @@ Folder permissions and which accounts need access to the library: see the intern
 - Redo templates: `GET /feature-runs/templates` and `POST /feature-runs/:id/redo-templates`.
 - New table `alphapulldown_database_jobs`.
 - The updater keeps its files in `.database-updates/` in the database folder, needs `rsync` and `zstd`, and runs as a systemd user unit (lingering), so it outlives a backend restart.
-- Since 0.1.72 a call another module makes for its user (`req.delegatedFrom` set) reaches only `/genetic-databases*` and `/genetic-database-jobs*`; every other route answers 403.
+- Since 0.1.72 a call another module makes for its user (`req.delegatedFrom` set) reaches only `/genetic-databases*` and `/genetic-database-jobs*`; every other route answers 403. Since 0.1.73 a call from abcfold needs no AlphaPulldown access: ABCFold's own "databases" page decides who may use these routes (list, update, check, stop, resume, log). Direct use here still needs staff or the "databases" role on Page Access.
 
 ## Operations
 Add a proteome: Library tab, search UniProt, "Add to library". (Adding proteins to a project was done in the old Sequences tab, which is no longer in the interface; its routes remain.) Update after a database or software change: bump the tag in Setup. Remove: Library tab, staff, only when unused.

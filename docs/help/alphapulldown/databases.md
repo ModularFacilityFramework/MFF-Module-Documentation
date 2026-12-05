@@ -4,7 +4,7 @@ audience: all
 updated: 05/12/2026
 ---
 
-This tab lists the sequence and structure databases that predictions search, shows how old they are, and lets staff update and check them. Staff see it; other people only when granted on Page Access.
+This tab lists the sequence and structure databases that predictions search, shows how old they are, and lets staff update and check them. Staff see it; other people only when granted on Page Access. ABCFold shows the same databases; who may use them there is set by ABCFold's own access to its Genetic databases page.
 
 ## The table
 One row per database: what it is used for, its size and number of files, its release, the date of its data and when it was last updated, and its status: up to date, update available, updating, failed, stopped, missing or unknown. A warning appears when the PDB structures and the PDB sequences are of different dates: templates can then be missed, and some proteins fail.
