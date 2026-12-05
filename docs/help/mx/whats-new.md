@@ -1,8 +1,11 @@
 ---
 title: What's new in MX
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
+
+## 05/12/2026 (version 0.1.29)
+- Register plate: MX works without CrystalEye. Barcodes are then saved but not linked, and the reason is shown.
 
 ## 04/12/2026 (version 0.1.27)
 - Help: each tab has a **?** that opens its help, and fields and column headings show a short tip when you point at them.

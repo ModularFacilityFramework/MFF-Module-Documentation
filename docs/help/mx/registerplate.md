@@ -1,7 +1,7 @@
 ---
 title: Register plate for imaging
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 Ask the facility for crystallisation plates in one of your projects. Staff set the plates up and give each one a barcode. The barcode links the plate to your project in CrystalEye, so its images are filed with the project.
@@ -56,4 +56,5 @@ Barcodes:
 - A barcode is 1 to 64 letters, digits, dots, dashes or underscores, with at least one letter or digit.
 - MX checks each barcode with RockMaker and saves it as RockMaker spells it. If RockMaker has no such plate yet, or cannot be asked, the barcode is saved as typed and a note says so.
 - A barcode can belong to only one plate.
+- If CrystalEye is not installed in this MFF, barcodes are still saved but not linked ("CrystalEye is not installed here."), and plate formats and screens are typed by hand.
 <!-- /staff -->
