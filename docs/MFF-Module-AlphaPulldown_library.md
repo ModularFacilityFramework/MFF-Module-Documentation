@@ -5,6 +5,8 @@ One copy of every UniProt proteome and of the features built from it, shared by 
 ## Where the folders are set
 Since 0.1.37 the library folder and the genetic database folder are **not** Setup settings. They come from core's `.env`: `MODULE_ALPHAPULLDOWN_LIBRARY_DIR` and `MODULE_ALPHAPULLDOWN_GENETIC_DB_DIR` (listed in the manifest's `"config"`; both required, no default). Restart core's backend after setting them. For example `/absolute/path/to/alphapulldown_library/` and `/absolute/path/to/databases`; the production values: see the internal notes. In Setup, developers and administrators set the feature set tag and the precompute service's Slurm settings; neither folder can be set there.
 
+Optional keys `MODULE_ALPHAPULLDOWN_MAMBA_EXE` (the micromamba program) and `MODULE_ALPHAPULLDOWN_MAMBA_ROOT_PREFIX` (the folder holding the environments) say where jobs find micromamba. Job scripts do not run an interactive shell: they set micromamba up themselves. Without the keys a job uses what it inherits or finds on PATH, and failing that asks a throwaway shell for those two values; if micromamba is still not found it stops with exit code 7.
+
 ## Layout
 ```
 <library>/README.txt

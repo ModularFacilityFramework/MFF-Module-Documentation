@@ -1,8 +1,11 @@
 ---
 title: What's new
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
+
+## 05/12/2026 (version 0.1.68)
+- Job output of new runs no longer starts with two "bash:" warnings.
 
 ## 04/12/2026 (version 0.1.67)
 - A precompute run shows how long it has been going and an estimated end time.
