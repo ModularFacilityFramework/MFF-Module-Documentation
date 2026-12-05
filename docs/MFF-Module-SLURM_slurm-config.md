@@ -429,11 +429,15 @@ Answers are as for other jobs. Reasons for a refusal: `403` `caller_not_allowed`
 ### `GET /jobs/:jobId`
 
 Current status: `{ jobId, state, reason, exitCode, submittedAt, startedAt,
-endedAt }`, from `sacct -j <jobId> --json` (covers active *and*
+endedAt, restarts }`, from `sacct -j <jobId> --json` (covers active *and*
 completed/failed jobs, unlike `squeue`). Scoped to that job's original
 submitter or an mff-core admin - `403 { error: 'Not your job', ... }`
 otherwise, `404 { error: 'Unknown job', ... }` if `jobId` was never
 submitted through this API at all.
+
+`restarts` (0.1.69 on) is how many times Slurm has requeued the job.
+
+A job that Slurm requeues after a preemption or a node failure is not reported as finished: it answers `PENDING`, `RUNNING` or `COMPLETING`, and can be cancelled. `exitCode` means something only for a finished state. If accounting says `PREEMPTED` or `NODE_FAIL` and the controller cannot be asked, the answer is `502`: try again.
 
 A service job belongs to its module: it can be read and cancelled through that module for any of its users (the module decides which), and by an administrator or developer. It is not readable by its sender through another module or directly.
 
