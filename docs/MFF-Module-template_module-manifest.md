@@ -12,3 +12,6 @@ The manifest schema itself (what each field means, how it's enforced) is core's 
 
 ## Optional: `parent`
 `"parent": "<module id>"` in `module.manifest.json` makes a module install into that module (core v0.1.283+). The template does not set it. Behaviour is core's contract (see `docs/MFF-Core_module-manifest.md`); the template's README summarises it.
+
+## Optional: `optionalCalls`
+From core v0.1.316, `optionalCalls` in `module.manifest.json` lets a module make delegated calls to another module without requiring it; `callModule` to a module that is not installed also returns `notInstalled: true`. The template does not set it. Format and behaviour are core's contract (see `docs/MFF-Core_module-manifest.md`).
