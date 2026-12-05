@@ -4,6 +4,9 @@ audience: all
 updated: 05/12/2026
 ---
 
+## 05/12/2026 (version 0.1.74)
+- Precompute and Redo templates now always give way to other work. A job that is put back in the queue starts again by itself and is not counted as failed.
+
 ## 05/12/2026 (version 0.1.73)
 - Someone given the Genetic databases page in ABCFold can now use it there without access in AlphaPulldown.
 

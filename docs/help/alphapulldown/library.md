@@ -96,7 +96,9 @@ Computes the input features (sequence search, MSA, and templates) for **every pr
 
 Before you start you see how many proteins there are, how many are already done, and an **estimate** of time and disk space. A "rough guess" means nothing has been measured here yet. Choose **all proteins** or **reviewed only**. **Timing test (20 proteins)** runs 20 proteins of different lengths, to get real figures first.
 
-This is a facility service for everyone. The work runs as cluster jobs under the facility's service account, with settings chosen by the facility (cpu partition by default). The log records who started, stopped or resumed it, and anyone with this right can stop or resume any run. You can leave the page.
+This is a facility service for everyone. The work runs as cluster jobs under the facility's service account, with settings chosen by the facility. The log records who started, stopped or resumed it, and anyone with this right can stop or resume any run. You can leave the page.
+
+**Other work goes first.** Precompute jobs run in the low-priority queue **bulk**. When someone else's job needs the room, one of them is stopped and put back in the queue; it starts again by itself later. Proteins already done are skipped. Only the protein that was being searched at that moment is started again, and nothing half-written is kept. This is normal, not a failure: you do not need to press anything.
 
 A finished feature file is never deleted, so a protein's searches are not computed again. Redo templates (Genetic databases tab) replaces a file with one that has the same searches and newer templates.
 
@@ -111,5 +113,7 @@ Updating the PDB structures does not stop a precompute run from continuing or be
 
 ## Progress, statistics and log {#precompute-log}
 The row and the ID window show two counts. **Proteins**: done, in progress, waiting (or left, once the run is not going) and failed; each protein is counted once. **SLURM jobs** (while the run is going): how many are running and queued, and about how many proteins each job does. A job works through its proteins one after another, so the number of proteins in progress is about the number of running jobs, including jobs that are still starting up. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.
+
+When jobs have given way to other work, the SLURM jobs line ends with **put back in the queue N times** and the statistics show **Gave way**. In the list of proteins, one that was cut off and waits to be searched again shows **requeued**. None of these count as failed. The **Estimated end** moves later while jobs are waiting.
 
 While a run is going the window shows **Running for** (since it was last started or resumed) and **Estimated end**, with the time left. The estimate adds up the proteins each job still has to do, with as many jobs at once as are running now, and moves as jobs and proteins finish. Once 10 proteins are done it uses this run's own times (the median for each length group). Before that it says it is still an initial estimate (from earlier searches here) or an initial guess (15 minutes per protein). Early estimates are rough: short proteins finish first. The cluster being busier or freer later also changes it.

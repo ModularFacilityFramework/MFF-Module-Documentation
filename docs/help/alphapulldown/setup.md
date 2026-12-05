@@ -1,7 +1,7 @@
 ---
 title: Setup
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 Your own settings for the jobs of later steps; **nothing in the current tabs starts a job with them**. Precompute features does not use them.
@@ -36,5 +36,5 @@ Press **Save settings**. These settings are yours alone.
 Only developers and administrators see this section. **Feature set tag** is part of the name of every feature set. Change it whenever the genetic databases or the AlphaPulldown software are updated, so features built the old and the new way are kept apart. Press **Save library settings**.
 
 ## Precompute service (staff) {#for-staff-service}
-Only developers and administrators see this. It sets what the cluster jobs of **Precompute features** ask for: environment manager and name, partition (cpu by default), CPUs, memory and wall time per protein. The environment must work for the facility's service account. Press **Save service settings**.
+Only developers and administrators see this. It sets what the cluster jobs of **Precompute features** ask for: environment manager and name, CPUs, memory and wall time per protein. The queue cannot be chosen: these jobs always go to **bulk**, where other work goes first. The environment must work for the facility's service account. Press **Save service settings**.
 <!-- /staff -->
