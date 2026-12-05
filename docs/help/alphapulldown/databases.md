@@ -27,4 +27,4 @@ Check reads a database to see that it is complete, and for the PDB that the stru
 It is shown as running, and Update is off until it ends.
 
 ## Redo templates {#redo-templates}
-Features made before the PDB files last changed used the older templates. Redo templates computes only the template part again for those proteins and keeps the sequence searches, so it is much quicker than precomputing. It sends jobs to the cluster. It is not possible while the PDB files are being updated or while that proteome is being precomputed. Only people allowed to precompute see this part.
+Features made before the PDB files last changed used the older templates. Redo templates computes only the template part again for those proteins and keeps the sequence searches, so it is much quicker than precomputing. Updating the PDB never makes the sequence searches run again; they are only run again if the sequence databases or the software change. It sends jobs to the cluster. It is not possible while the PDB files are being updated or while that proteome is being precomputed. Only people allowed to precompute see this part.

@@ -4,6 +4,9 @@ audience: all
 updated: 05/12/2026
 ---
 
+## 05/12/2026 (version 0.1.72)
+- Updating the PDB structures never makes stored sequence searches run again. Only the templates need redoing.
+
 ## 05/12/2026 (version 0.1.70)
 - New tab Genetic databases: see the databases and their dates, update and check them, and redo templates of older features.
 - A precompute run is no longer stopped when the PDB files are updated.
