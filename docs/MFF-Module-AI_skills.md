@@ -47,7 +47,9 @@ Module `ai` 0.1.52 and later.
   - `cryosparc-standard-pipeline` (group cryoEM, command /cryosparc);
   - `pdb-structure-gif` (groups MX and cryoEM, command /pdbgif);
   - `mff-database` (group General, Advanced only);
-  - `structural-biology-writing` (group General).
+  - `structural-biology-writing` (group General);
+  - `cryosparc-picking-2d` (command /pick), `cryosparc-ab-initio-refine` (command /refine) and `cryosparc-validation` (command /validate), with the apoferritin training project's reference numbers as reference files;
+  - `structure-literature-check` (command /literature).
 - When the stored text differs from the module's version, the banner shows "Update". Update saves the module's text and files as a **new version**; History keeps the old one.
 - `mff-database` is about MFF's MariaDB:
   - production databases are `MFF_core` and `mff_module_<id>`; development databases are `*_dev` and `nucleodev_*`; the old app's databases are named separately;

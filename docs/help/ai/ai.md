@@ -1,7 +1,7 @@
 ---
 title: The AI tab
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 The AI tab has sub-tabs. Everyone with access sees **Chat**, described here. **Training data** and **Setup** appear only for people the facility has given those pages, and have help pages of their own.
@@ -52,6 +52,27 @@ Skills are written instructions for particular tasks, made by the facility. They
 - Under an answer, **Skill used: …** names the skill the AI followed. Click it to read the skill. If no skill fitted, it says so.
 - Type **/** in the box to see skill shortcuts. For example `/cryosparc` followed by your dataset name starts the cryoSPARC skill.
 - Skills work only with a model that can use tools. With another model loaded, the AI answers without them.
+
+### cryoSPARC from the chat {#cryosparc}
+With **Use cryoEM skills** on, the AI can work in cryoSPARC for you, always with your own rights:
+- **Read:** your projects, workspaces and jobs, and a job's results: particles, resolution, FSC, B-factor, 2D classes, local resolution.
+- **Pre-process a dataset:** `/cryosparc` and the dataset name (import, motion correction, CTF, curate, denoise).
+- **Pick and classify:** `/pick` (blob picker, extract, 2D classes, select 2D classes).
+- **Make and refine a map:** `/refine` (ab initio, non-uniform refinement with octahedral symmetry, CTF refinement).
+- **Check a map:** `/validate` (compares with the reference numbers, local resolution, the validation table and the processing paragraph of your methods).
+- **Is it published?:** `/literature` (PDB, EMDB and papers, with the date of the search).
+
+How a job starts:
+1. The AI prepares **one job** as a plan. Nothing is made yet.
+2. It shows you the plan and asks **Queue this in cryoSPARC?**
+3. Only your click on **Yes, queue it**, as your next message and within 15 minutes, starts that plan, once. The CryoEM module checks your click again before it queues the job.
+4. The next job needs the previous one to be finished: come back and ask, or ask the AI to check.
+
+Good to know:
+- Only these job types can be run, only with their own settings, in a workspace you can write to. The AI never stops, clears, deletes or moves anything.
+- At most 4 jobs started by the AI can be queued or running for you at once.
+- Only the person whose cryoSPARC account MFF signs in with can queue jobs; others can read.
+- **2D classes:** the AI cannot see the class pictures. Look at them in cryoSPARC (the AI gives the link) and tell it the class numbers to keep. The numbers start at 0; check that they match the class cards.
 
 ### Writing help {#writing}
 Ask for materials and methods, a paper section, a grant section or a validation table. The AI gathers the facts from your facility records first, writes a full draft, and marks every fact it could not check as **[to check]**. It then lists those items so you can fill them in. References are taken only from database or literature searches, never from memory.

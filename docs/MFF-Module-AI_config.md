@@ -18,7 +18,8 @@ Add these by hand, then restart the backend. There is no page for them.
 | `MODULE_AI_WHISPER_URL` | no | Whisper speech to text on the AI server, e.g. `http://<gpu host>:<port>` |
 | `MODULE_AI_MARIADB_RO_HOST`, `MODULE_AI_MARIADB_RO_PORT`, `MODULE_AI_MARIADB_RO_USER`, `MODULE_AI_MARIADB_RO_PASSWORD` | no | the dedicated read-only MariaDB account for the database tool (Advanced only) |
 | `MODULE_AI_MSSQL_RO_HOST`, `MODULE_AI_MSSQL_RO_PORT`, `MODULE_AI_MSSQL_RO_USER`, `MODULE_AI_MSSQL_RO_PASSWORD`, `MODULE_AI_MSSQL_RO_DATABASE` | no | the read-only MSSQL account for `db_query_mssql` (Advanced only); host default `127.0.0.1`, port default 1433 |
-| `MODULE_AI_VLLM_API_KEY` | no | only if vLLM was started with a key |
+| `MODULE_AI_VLLM_API_KEY` | no | only if vLLM was started with a key. From 0.1.58 it is sent to vLLM, the guard and Whisper; the GPU host's services read it as `VLLM_API_KEY` (module README, "The AI GPU host") |
+| `MODULE_AI_CRYOSPARC_URL` | no | the site's cryoSPARC web address, for links in the AI's cryoSPARC answers (none: no links) |
 | `MODULE_AI_CTL_SSH_PORT` | no | default 22 |
 | `MODULE_AI_STORAGE_SUBDIR` | no | folder in each person's workspace, default `module-AI` |
 | `MODULE_AI_REQUEST_TIMEOUT_S` | no | default 60 |
@@ -99,7 +100,7 @@ Qwen3.6-27B can run in three modes. Each mode is its own keyword in the vLLM con
 - The two FP8 KV modes use `--attention-backend TRITON_ATTN`. FlashInfer cannot build its FP8-KV kernels in the GPU server's vLLM environment (nvcc 13.3 against CUDA 13.0 headers). That is also why a long prompt is read about half as fast in those modes.
 - The first start of a mode at a new context length compiles for about 10 minutes. After that the compile cache is used, and a switch takes about 2 to 3 minutes.
 - Before 26/11/2026 every model was served with `--max-model-len 32768`. Mistral and DeepSeek still are.
-- The controller's table (keyword, model folder, `--max-model-len`, flags) lives in `<controller source>/vllm_controller.cpp`. A copy is kept in the module repo at `tools/<gpu host>/vllm_controller.cpp`. Changing it means rebuilding the controller (`g++ -std=c++17 -O2 -pthread`) and restarting `vllm-controller.service`, which reloads the default model.
+- The controller's table (keyword, model folder, `--max-model-len`, flags) lives in `<controller source>/vllm_controller.cpp`. A copy is kept in the module repo at `tools/gpu-host/vllm_controller.cpp`. Changing it means rebuilding the controller (`g++ -std=c++17 -O2 -pthread`) and restarting `vllm-controller.service`, which reloads the default model.
 - `ai-ctl info` now also returns `controller_context` (keyword -> `--max-model-len`) and each model folder's `quant_method`.
 
 Setup -> Model (switch permission as before):
@@ -137,6 +138,11 @@ Setup -> Model (switch permission as before):
   - the Slurm module cannot be reached (for example, slurm older than 0.1.46).
 - The AI is told that partitions share nodes, so figures are never added across partitions, and that "free" does not promise a job will start.
 - Tested against a stand-in built to the slurm module's contract; not yet against the live cluster, which needs slurm 0.1.49 or newer and ai 0.1.33 or newer deployed.
+
+## cryoSPARC job tools and click confirmations
+- Tools: `cryosparc_job_types`, `cryosparc_job_plan`, `cryosparc_job_start`, `cryosparc_job_results`. They need cryoem 0.1.100 or later (`MFF-Module-CryoEM_ai-routes.md`) and core v0.1.316 or later (for cryoem's `optionalCalls`).
+- Route `GET /ai/external/clicks/:token`: only for the CryoEM module (a delegated or background call, as the same person). It returns `{userId, planId, confirmation, clickedAt, answerId}` once, within 15 minutes, then `404`.
+- New table `ai_click_confirmations`.
 
 ## Date and time
 - Every request, for every model (Qwen, Mistral, DeepSeek), starts its system prompt with a line made fresh for that request. It gives the current date and time in Europe/London (with GMT/BST), today's date in ISO form `YYYY-MM-DD` (a machine format inside the text sent to the model's API), and when the user's message was sent, and tells the model never to say it does not know the date or time.
@@ -191,7 +197,7 @@ Setup -> Model (switch permission as before):
   - Each server is added once, at start-up (and checked every 10 minutes until it answers, to put its family tool in use). A server the user removes on the Tool servers tab is never added again.
   - Example (placeholder address): `MODULE_AI_MCP_SERVERS="pdbe_api=PDBe API|http://<host>:<port>/api/|on;pdbe_search=PDBe Search|http://<host>:<port>/search/"`
   - The facility's own servers and addresses: see the internal notes.
-- The facility's servers run on the backend host, `127.0.0.1` only, as the system user `aimcp`. Install and rollback: `tools/<backend host>/mcp-install.sh` and `mcp-rollback.sh` in the module repo.
+- The facility's servers run on the backend host, `127.0.0.1` only, as the system user `aimcp`. Install and rollback: `tools/backend-host/mcp-install.sh` and `mcp-rollback.sh` in the module repo.
   - `ai-mcp-pdbe.service`: the official PDBe MCP servers from EMBL-EBI (pdbe-mcp-server 2.0.1, Apache-2.0), at `http://127.0.0.1:<port>/api/` (46 PDBe API tools: entries, molecules, ligands, validation, UniProt mappings, best structures, AI summaries, ...) and `http://127.0.0.1:<port>/search/` (2 tools: PDBe Solr search and its schema).
   - `ai-mcp-biomcp.service`: BioMCP (biomcp-cli 0.9.3, MIT, GenomOncology; not the unrelated PyPI "biomcp"), at `http://127.0.0.1:<port>/mcp`. It has 7 read-only tools over PubMed, Europe PMC, PubTator3, UniProt, InterPro, STRING, PDB, AlphaFold and more. No API keys are set, and each data source keeps its own terms of use.
 - After a deploy, add the three servers on Setup → Tool servers (or list them in `MODULE_AI_MCP_SERVERS`) and tick the PDBe and BioMCP families. The PDBe tool's description is about 9,400 characters (48 one-line operations), BioMCP's about 2,800, in every question where they are offered.
@@ -203,7 +209,7 @@ Setup -> Model (switch permission as before):
   - Files the program saves in `/work/out` (at most 10, 20 MB in all) are given to the person as new chat files, and images are shown in the answer.
   - stdout and stderr go back to the AI.
 - Isolation: each run is a bubblewrap sandbox (no network; its own process tree; no `/home`, `/etc` or other files; only `/usr` read-only and a fresh work folder) inside a systemd user scope: 2 GB memory with no swap, 64 processes, 2 CPUs, stopped after 60 s, plus prlimit for CPU seconds and a 50 MB file size. At most 2 runs at once; the work folder is deleted afterwards.
-- Runtime: `/usr/local/ai-sandbox` on the backend host (Python venv, root-owned, read-only for the sandbox; package versions in `requirements.lock`). Installed by `tools/<backend host>/sandbox-install.sh`, which also enables lingering for the backend's user so its systemd user manager is always there; rollback: `sandbox-rollback.sh`.
+- Runtime: `/usr/local/ai-sandbox` on the backend host (Python venv, root-owned, read-only for the sandbox; package versions in `requirements.lock`). Installed by `tools/backend-host/sandbox-install.sh`, which also enables lingering for the backend's user so its systemd user manager is always there; rollback: `sandbox-rollback.sh`.
 - `read_structure_file` summarises an attached file with gemmi 0.7.5, in the same sandbox:
   - MTZ: space group, cell, resolution range, reflections, columns, datasets;
   - mmCIF/PDB: space group, cell, chains, ligands, waters, entities, and R factors, resolution and method from the header;
@@ -213,7 +219,7 @@ Setup -> Model (switch permission as before):
 ## OCR
 - Scanned PDFs: a PDF with no text layer is read at upload with ocrmypdf 16.7 (Tesseract 5.5, English), first 30 pages, in the code sandbox (4 CPUs, 4 GB, 2 minutes). The model gets the text marked "read by OCR; may contain errors". If even OCR finds nothing, the upload is refused with a message.
 - Images: every uploaded image is also read with Tesseract in the sandbox. The text is kept only when it has real words. A model that can see images (Qwen, Mistral) reads the image itself; a model that cannot (DeepSeek) gets the OCR text instead of "an image this model cannot see".
-- Installed from Debian on the backend host by `tools/<backend host>/ocr-install.sh` (`ocrmypdf`, `tesseract-ocr`, `tesseract-ocr-eng` and dependencies). `ocr-rollback.sh` removes exactly the packages that script added. More languages: one `tesseract-ocr-<lang>` package each.
+- Installed from Debian on the backend host by `tools/backend-host/ocr-install.sh` (`ocrmypdf`, `tesseract-ocr`, `tesseract-ocr-eng` and dependencies). `ocr-rollback.sh` removes exactly the packages that script added. More languages: one `tesseract-ocr-<lang>` package each.
 
 ## Speech to text
 - What the user sees: a 🎤 Speak button in the chat. The browser records (MediaRecorder; it needs `https`) and the module sends the recording to Whisper on the AI server. The text is added to the question box for the person to check and send. When sent, the question goes through the guard like any other.
@@ -227,7 +233,7 @@ Setup -> Model (switch permission as before):
   - service: `ai-whisper.service` on `<gpu host>:<port>` (private address), started 150 s after the controller and guard;
   - a facility vocabulary hint (Krios, apoferritin, HEPES, ...) helps with technical words;
   - speed: about 0.2–0.7 s for 8 s of speech;
-  - files: `tools/<gpu host>/whisper_server.py`, `whisper-install.sh`, `whisper-rollback.sh` (`--all` also removes the venv and model).
+  - files: `tools/gpu-host/whisper_server.py`, `whisper-install.sh`, `whisper-rollback.sh` (`--all` also removes the venv and model).
 - Config key `MODULE_AI_WHISPER_URL` (optional), for example `http://<gpu host>:<port>`.
 
 ## Database tools (Advanced only)
@@ -248,7 +254,7 @@ Setup -> Model (switch permission as before):
 - Statements: one `SELECT` or `WITH … SELECT` only. Refused: `INTO`, `EXEC`, `sp_` and `xp_` procedures, `OPENROWSET`, `OPENQUERY`, `WAITFOR`, `BULK`, DDL and DML, and `;`.
 - Limits: run in a transaction that is rolled back, `LOCK_TIMEOUT` 5 s, query timeout 10 s, at most 200 rows.
 - Config keys: `MODULE_AI_MSSQL_RO_HOST` (default `127.0.0.1`), `MODULE_AI_MSSQL_RO_PORT` (default 1433), `MODULE_AI_MSSQL_RO_USER`, `MODULE_AI_MSSQL_RO_PASSWORD`, `MODULE_AI_MSSQL_RO_DATABASE`.
-- It runs through `backend/lib/mssql_query.py` with pymssql 2.4.6 (LGPL-2.1) in `/usr/local/ai-dbtools` on the backend host (`tools/<backend host>/dbtools-install.sh`, with a rollback), because the Node driver now needs Node 22.
+- It runs through `backend/lib/mssql_query.py` with pymssql 2.4.6 (LGPL-2.1) in `/usr/local/ai-dbtools` on the backend host (`tools/backend-host/dbtools-install.sh`, with a rollback), because the Node driver now needs Node 22.
 
 ## Background jobs
 Other facility programs can give the AI jobs. The first is Nucleo, the job and instrument engine, which uses it for image analysis and for writing such as materials and methods. They use two internal routes:
@@ -273,7 +279,7 @@ Rules:
 
 ## Data
 - Per person, in their workspace: `module-AI/chats/<id>/` (chat.json, messages.jsonl, files/), `module-AI/trash/`, `module-AI/uploads-tmp/`. Folders 0700, files 0600.
-- Database tables: `ai_settings`, `ai_usage`, `ai_storage_users`, `ai_model_switch_log`, `ai_tool_log`, `ai_benchmark_prompts`, `ai_benchmark_runs`, `ai_benchmark_models`, `ai_benchmark_results`. No chat text.
+- Database tables: `ai_settings`, `ai_usage`, `ai_storage_users`, `ai_model_switch_log`, `ai_tool_log`, `ai_benchmark_prompts`, `ai_benchmark_runs`, `ai_benchmark_models`, `ai_benchmark_results`, `ai_click_confirmations`. No chat text.
   - `ai_skills`: skills (the whole SKILL.md, name, description, module tag, on/off).
   - `ai_skill_files`: the reference files of each skill.
   - `ai_skill_log`: one row per skill load (answer id, user, skill, file, model keyword; never any question or answer text).

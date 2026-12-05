@@ -1,7 +1,7 @@
 ---
 title: Setup
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 The Setup sub-tab of the AI tab is for the people who run the AI. Only people the facility has given the page "Setup" see it. Changes apply to everyone at once. The sub-tab you were on is kept if you leave the page or reload it.
@@ -20,6 +20,7 @@ The tools the AI may use: web search, files, structures, cryoSPARC, publications
 - Each tool says what it does and its risk: reads only, makes new files, or reads the person's MFF data.
 - Switch each tool on or off. A tool that works with MFF data always works with the asking person's own rights.
 - Below: the MFF documents the AI can read, and who may read each.
+- The cryoSPARC job tools (job types, plan, start, results) need the CryoEM module 0.1.100 or later. The start tool queues jobs only after the person's click.
 
 ## Tool servers {#toolservers}
 Outside tool servers and the tools each one offers. Add a server, switch it on or off, choose which of its tools are used, or remove it.
@@ -37,6 +38,7 @@ Skills are short written instructions the AI follows for one kind of task.
 - **History** keeps every saved version of a skill, and can restore one.
 - **Groups always on** lists the skill groups offered in every chat without a button. "General" by default.
 - Only a model that can use tools uses skills.
+- Ready-made cryoSPARC skills: cryosparc-picking-2d (/pick), cryosparc-ab-initio-refine (/refine), cryosparc-validation (/validate), with the apoferritin training project's reference numbers as reference files, and structure-literature-check (/literature). Add them with **Add**; update cryosparc-standard-pipeline with **Update**.
 
 ## Safety {#safety}
 The safety check on questions and answers: its settings, how many checks of each kind were made, and the questions and answers it stopped.

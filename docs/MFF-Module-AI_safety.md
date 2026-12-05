@@ -13,7 +13,7 @@ Which checks apply at each level: see the internal notes.
 
 ## The checks
 1. Guard model: Qwen3Guard-Gen-0.6B (Qwen's own, 1.52 GB).
-   - It runs as `vllm-guard.service` on the GPU server, `--gpu-memory-utilization 0.06`, `--max-model-len 8192`, beside the main model. A copy of the unit is in the module repo at `tools/<gpu host>/vllm-guard.service`. It starts 120 s after the controller.
+   - It runs as `vllm-guard.service` on the GPU server, `--gpu-memory-utilization 0.06`, `--max-model-len 8192`, beside the main model. A copy of the unit is in the module repo at `tools/gpu-host/vllm-guard.service`. It starts 120 s after the controller.
    - Config: `MODULE_AI_GUARD_URL`, for example `http://<gpu host>:<port>`. Optional; without it there is no guard check, and Setup → Safety says so.
    - It reads every question at the Standard level. Unsafe → a fixed refusal naming the category (Violent, Non-violent Illegal Acts such as hacking, Jailbreak, ...).
    - It reads every answer: while it is written and once at the end. Unsafe → the answer is stopped and replaced by "This answer was stopped by the safety check"; its thinking and any files it made are dropped.
