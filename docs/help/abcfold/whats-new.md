@@ -4,6 +4,10 @@ audience: all
 updated: 05/12/2026
 ---
 
+## 05/12/2026 (version 0.1.124)
+- Updating the PDB databases no longer makes stored MSAs old.
+- Being granted the Genetic databases page is now enough to use it.
+
 ## 05/12/2026 (version 0.1.122)
 - New **Genetic databases** tab: see, check and update the search databases (with the right).
 
