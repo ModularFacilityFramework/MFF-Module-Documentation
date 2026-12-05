@@ -1,8 +1,11 @@
 ---
 title: What's new
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
+
+## 05/12/2026 (version 0.1.100)
+- The AI chat can queue a single cryoSPARC job from a short list after you answer "Yes, queue it", and can read a job's results. See Questions.
 
 ## 04/12/2026 (version 0.1.99)
 - CryoEM is one page, whether you open it from the left menu or from the Dashboard. TemControl is on that page; it no longer has a separate entry of its own in the left menu.

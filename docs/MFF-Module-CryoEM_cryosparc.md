@@ -95,5 +95,5 @@ Try it on a throwaway project made for the purpose, with dummy or copied data an
 `TEST_PATH`. There is no test cryoSPARC: never try an action on real data. Switch on one action at a time.
 
 ## Tables
-`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log), `cryoem_added_folders`.
+`cryoem_cs_folders`, `cryoem_cs_links`, `cryoem_cs_state`, `cryoem_cs_actions` (the action log), `cryoem_added_folders`, `cryoem_cs_ai_jobs` (new in 0.1.100: single jobs queued from the AI chat, see `MFF-Module-CryoEM_ai-routes.md`).
 Created when the module is updated and its schema applied.
