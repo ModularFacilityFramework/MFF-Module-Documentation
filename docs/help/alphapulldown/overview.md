@@ -1,7 +1,7 @@
 ---
 title: AlphaPulldown: overview
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 AlphaPulldown screens one protein or complex of interest, the **bait**, against a list of other proteins, the **candidates**, to predict which of them may interact with it.
@@ -18,6 +18,7 @@ AlphaPulldown screens one protein or complex of interest, the **bait**, against 
 | Modelling (ABCFold) | Further modelling of promising pairs | Not yet |
 | Summary | The ranked results | Not yet |
 | Setup | Your own job settings, for the later steps | Settings can be saved |
+| Genetic databases | The sequence and structure databases predictions search: their age, updates and checks | Yes, for staff and granted roles |
 
 Facility staff decide which tabs you see. A tab shown as **(locked)** opens when the step before it is done.
 

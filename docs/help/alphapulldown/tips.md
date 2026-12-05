@@ -62,3 +62,13 @@ updated: 04/12/2026
 
 ## page-access
 - roles (staff): Tick to let a role see a tab. Only developers and administrators can change it.
+
+## databases
+- name: The database, what it holds and where it is in the database folder.
+- usedBy: Which step of a prediction reads it.
+- bytes: Space it takes on disk.
+- files: How many files it holds.
+- release: The version named by its source.
+- dataDate: How recent the entries in it are.
+- updatedAt: When the files here last changed.
+- status: Whether it is current, being updated, or needs attention.

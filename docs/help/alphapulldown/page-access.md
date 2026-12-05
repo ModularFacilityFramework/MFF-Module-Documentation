@@ -1,7 +1,7 @@
 ---
 title: Page Access
 audience: staff
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 Choose which roles see which AlphaPulldown tabs.
@@ -17,3 +17,5 @@ Staff who manage users always see every tab, whatever is ticked, except **Speed 
 Page Access controls the tabs only. What a person may read or change in a project is decided by the project's own members.
 
 The right **Library: precompute features** is for staff and granted roles.
+
+The tab **Genetic databases** is for staff by default. It allows updating the databases.

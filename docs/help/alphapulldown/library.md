@@ -1,7 +1,7 @@
 ---
 title: Library
 audience: all
-updated: 04/12/2026
+updated: 05/12/2026
 ---
 
 The Library holds UniProt proteomes. There is one copy of each, shared by everyone, so a proteome someone else downloaded is already there for you.
@@ -106,6 +106,8 @@ A finished feature file is never replaced or deleted, so a protein is not comput
 - **Resume** does only the missing and failed proteins. Use it after a stop, a failure or a restart.
 - A protein already done with the same databases is skipped.
 - If the cluster does not accept the job, you see why and nothing is started. Ask staff.
+
+Updating the PDB structures does not stop a precompute run from continuing or being resumed. Features made before the update can have their templates redone on the [Genetic databases](alphapulldown/databases#redo-templates) tab.
 
 ## Progress, statistics and log {#precompute-log}
 The row and the ID window show two counts. **Proteins**: done, in progress, waiting (or left, once the run is not going) and failed; each protein is counted once. **SLURM jobs** (while the run is going): how many are running and queued, and about how many proteins each job does. A job works through its proteins one after another, so the number of proteins in progress is about the number of running jobs, including jobs that are still starting up. The window also shows times per protein (average, median, slowest, by length), CPU-hours, disk used, failed proteins with their reason, every protein with its job, and who started, stopped or resumed. **Download the log (CSV)** keeps all of it.

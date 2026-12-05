@@ -60,5 +60,11 @@ set.json holds the configuration and, written by the first job that builds into 
 ## Permissions
 Folder permissions and which accounts need access to the library: see the internal notes.
 
+## Genetic databases tab (0.1.70)
+- Routes: `GET /genetic-databases`, `POST /genetic-databases/:id/update` and `/check`, `GET /genetic-database-jobs`, `POST /genetic-database-jobs/:id/stop` and `/resume`, `GET /genetic-database-jobs/:id/log` (also used by ABCFold through `callModule`).
+- Redo templates: `GET /feature-runs/templates` and `POST /feature-runs/:id/redo-templates`.
+- New table `alphapulldown_database_jobs`.
+- The updater keeps its files in `.database-updates/` in the database folder, needs `rsync` and `zstd`, and runs as a systemd user unit (lingering), so it outlives a backend restart.
+
 ## Operations
 Add a proteome: Library tab, search UniProt, "Add to library". (Adding proteins to a project was done in the old Sequences tab, which is no longer in the interface; its routes remain.) Update after a database or software change: bump the tag in Setup. Remove: Library tab, staff, only when unused.
